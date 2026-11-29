@@ -850,7 +850,8 @@ function parsePdfAcademia(paginas, nombre, claves) {
   const norm = s => s.replace(/\s+/g, ' ').trim(), veces = {};
   paginas.forEach(p => new Set(p.map(norm)).forEach(l => { veces[l] = (veces[l] || 0) + 1; }));
   const minRep = Math.max(2, Math.ceil(paginas.length * 0.6));
-  const lineas = [].concat.apply([], paginas.map(p => p.filter(l => { const n = norm(l); return n && !(veces[n] >= minRep && paginas.length > 1) && !/www\.|P[áa]gina\s*\|/i.test(n); })));
+  const marca = n => /^([a-dA-D]\)|\d{1,3}\s*[.\-–)])/.test(n);          // una opción «d) Todas son verdaderas.» se repite en muchas páginas y no es una cabecera
+  const lineas = [].concat.apply([], paginas.map(p => p.filter(l => { const n = norm(l); return n && !(veces[n] >= minRep && paginas.length > 1 && !marca(n)) && !/www\.|P[áa]gina\s*\|/i.test(n); })));
   if (!lineas.some(l => /[A-Za-zÁÉÍÓÚáéíóúñ]{3}/.test(l))) return { data: null, errors: ['Este PDF no tiene texto que se pueda leer (es una imagen o un escaneo). Pásalo a JSON con ChatGPT/Claude y súbelo con «Subir archivo».'], warnings };
   // cabecera de la tabla: SOLUCIÓN/SOLUCIONES, RESPUESTAS, CLAVE, PLANTILLA… (la última que haya)
   let iSol = -1; lineas.forEach((l, i) => { if (/^\s*(SOLUCI[ÓO]N(ES)?|RESPUESTAS?(\s+CORRECTAS)?|CLAVES?|PLANTILLA)\b/i.test(l.trim()) && l.trim().length < 60) iSol = i; });
