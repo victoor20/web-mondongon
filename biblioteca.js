@@ -12,6 +12,10 @@ const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', odt: 'application/vnd.oasis.opendocument.text',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 
+const EXT_AUDIO = ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'aac', 'opus', 'flac'], EXT_IMG = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp'];
+const bibMime = ext => MIME[ext] || (EXT_AUDIO.includes(ext) ? 'audio/' + (ext === 'mp3' ? 'mpeg' : ext) : EXT_IMG.includes(ext) ? 'image/' + (ext === 'jpg' ? 'jpeg' : ext) : '');
+const bibModo = d => !d ? '' : d.ext === 'pdf' ? 'pdf' : EXT_AUDIO.includes(d.ext) ? 'audio' : EXT_IMG.includes(d.ext) ? 'img' : '';   // lo que abre el visor propio
+
 let bibDocs = jget(localStorage, BIB.clave, {});
 const bibLista = () => Object.values(bibDocs).filter(d => d && !d.del);
 const bibCuenta = tema => bibLista().filter(d => d.tema === tema).length;

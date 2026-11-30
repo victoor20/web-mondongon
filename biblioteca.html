@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261226"></script>
+<script src="puerta.js?v=20261227"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261226">
+<link rel="stylesheet" href="style.css?v=20261227">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261226"></script>
-<script src="vistas.js?v=20261226"></script>
-<script src="biblioteca.js?v=20261226"></script>
+<script src="app.js?v=20261227"></script>
+<script src="vistas.js?v=20261227"></script>
+<script src="biblioteca.js?v=20261227"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -393,9 +393,9 @@ function filaDoc(d) {
   cuerpo.append(meta);
   f.append(cuerpo);
   const ac = el('div', 'doc-ac');
-  const ab = el('button', 'mini azul', 'Abrir'); ab.type = 'button';
+  const modo = bibModo(d), ab = el('button', 'mini azul', modo === 'audio' ? 'Escuchar' : modo === 'img' ? 'Ver' : 'Abrir'); ab.type = 'button';
   ab.addEventListener('click', async () => {
-    if (d.ext === 'pdf') { location.href = 'visor.html?id=' + encodeURIComponent(d.id); return; }   // el visor propio, en la misma pestaña
+    if (modo) { location.href = 'visor.html?id=' + encodeURIComponent(d.id); return; }   // el visor propio (PDF, audio e imágenes), en la misma pestaña
     ab.disabled = true; msg(''); await bibAbrir(d, t => msg(t, true)); ab.disabled = false; copias = await bibCopiasIds(); renderMaterial();
   });
   ac.append(ab);
@@ -941,6 +941,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261226"></script>
+<script src="temporizador.js?v=20261227"></script>
 </body>
 </html>

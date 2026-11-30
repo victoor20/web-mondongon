@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261226"></script>
+<script src="puerta.js?v=20261227"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor - Mi Academia</title>
@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261226">
+<link rel="stylesheet" href="style.css?v=20261227">
 <style>
 .vis-diag{margin:.8rem 0 0;padding:.6rem .75rem;border-radius:10px;background:var(--sel-bg);color:var(--tinta);font:.72rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .vis-diag b{display:block;margin:0 0 .3rem;font:700 .78rem/1.3 var(--sans)}
@@ -48,6 +48,15 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
       <button type="button" id="v-ancho" aria-label="Ajustar al ancho de la pantalla" aria-pressed="true" disabled>Ancho</button>
       <button type="button" id="v-pagina" aria-label="Ver la página entera" aria-pressed="false" disabled>Página</button>
     </div>
+    <div class="vis-zoom vis-img-ctl" role="group" aria-label="Tamaño de la imagen">
+      <button type="button" id="i-menos" aria-label="Reducir">−</button>
+      <label class="z"><input type="number" id="i-z" min="5" max="800" step="5" inputmode="numeric" aria-label="Tamaño en por ciento" value="100"> %</label>
+      <button type="button" id="i-mas" aria-label="Ampliar">+</button>
+      <button type="button" id="i-ancho" aria-label="Ajustar al ancho de la pantalla">Ancho</button>
+      <button type="button" id="i-entera" aria-label="Ver la imagen entera">Entera</button>
+      <button type="button" id="i-real" aria-label="Tamaño real">100 %</button>
+      <button type="button" id="i-gira" aria-label="Girar 90 grados">Girar</button>
+    </div>
     <div class="vis-busca" id="v-busca" role="search">
       <input type="search" id="v-q" placeholder="Buscar en el documento" aria-label="Buscar en el documento" autocomplete="off" enterkeyhint="search">
       <button type="button" id="v-prev" aria-label="Resultado anterior" disabled>↑</button>
@@ -57,12 +66,24 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
     </div>
   </div>
   <div class="vis-msg" id="v-msg" role="status" aria-live="polite"></div>
-  <div class="vis-doc" id="v-doc"><div class="vis-pags" id="v-pags"></div></div>
+  <section class="aud" id="v-aud" hidden aria-label="Reproductor de audio">
+    <input type="range" class="aud-pos" id="a-pos" min="0" max="1000" step="1" value="0" aria-label="Posición del audio" disabled>
+    <div class="aud-t"><span id="a-act">0:00</span><span id="a-tot">–</span></div>
+    <div class="aud-ctl">
+      <button type="button" id="a-atras" aria-label="Retroceder 15 segundos">−15</button>
+      <button type="button" class="aud-play" id="a-play" aria-label="Reproducir"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path id="a-ico" fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+      <button type="button" id="a-adel" aria-label="Adelantar 15 segundos">+15</button>
+    </div>
+    <p class="fine aud-vl">Velocidad</p>
+    <div class="aud-vel" id="a-vel" role="group" aria-label="Velocidad de reproducción"></div>
+    <p class="fine aud-nota">Se guarda por dónde vas. Barra espaciadora: pausa. Flechas ← →: 15 segundos.</p>
+  </section>
+  <div class="vis-doc" id="v-doc"><div class="vis-pags" id="v-pags"></div><div class="vis-imgwrap" id="v-imgw" hidden><img id="v-im" alt=""></div></div>
   <noscript><p class="vis-msg">Este visor necesita JavaScript.</p></noscript>
   <script nomodule>document.getElementById('v-msg').textContent = 'Este navegador es demasiado antiguo para el visor. Vuelve a la Biblioteca y usa «Descargar».';</script>
 </div>
-<script src="app.js?v=20261226"></script>
-<script src="biblioteca.js?v=20261226"></script>
+<script src="app.js?v=20261227"></script>
+<script src="biblioteca.js?v=20261227"></script>
 <script type="module">
 const VIS = { clave: 'ma2_visor', ancho: 900, min: .5, max: 3, paso: .25, maxPx: 16e6 };
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -125,6 +146,9 @@ async function abrir() {
     try { blob = await bibDescargar(doc); } catch (e) { aviso(bibErrTexto(e), true, [el('br'), enlaceVolver()]); return; }
   }
   $('v-desc').disabled = false; $('v-desc').addEventListener('click', descargar);
+  const modo = bibModo(doc);
+  if (modo === 'audio') { await abreAudio(); return; }
+  if (modo === 'img') { await abreImagen(); return; }
   if (doc.ext !== 'pdf') { aviso('Este archivo no es un PDF y el visor no puede mostrarlo. Puedes descargarlo.', false, [el('br'), botonDescargar()]); return; }
   try { await cargaScript('vendor/pdfjs3/pdf.min.js'); lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs3/pdf.worker.min.js', location.href).href; }
   catch (e) { await falla('cargar pdf.js', e, 'Este navegador no puede cargar el visor. Puedes descargar el archivo.'); return; }
@@ -371,8 +395,89 @@ addEventListener('resize', () => { if (!n || innerWidth === ancho0) return; anch
   };
   [cierra, abre].forEach(b => b.addEventListener('click', alterna)); pinta();
 }
+/* ---- audio: reproductor propio (el archivo sale de la copia del dispositivo, así que también suena sin conexión) ---- */
+const tFmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const ICO_PLAY = 'M8 5v14l11-7z', ICO_PAUSA = 'M6 5h4v14H6zM14 5h4v14h-4z';
+async function abreAudio() {
+  document.body.dataset.modo = 'audio'; $('v-aud').hidden = false; aviso('');
+  const au = new Audio(), url = URL.createObjectURL(new Blob([blob], { type: blob.type || bibMime(doc.ext) }));
+  au.preload = 'auto'; au.preservesPitch = true; au.webkitPreservesPitch = true; au.src = url;
+  const pos = $('a-pos'), act = $('a-act'), tot = $('a-tot'), play = $('a-play');
+  let arrastra = false, tGuarda = 0, listo = false;
+  const guarda = fin => { const q = guardado(); q[id] = Object.assign(q[id] || {}, { t: fin ? 0 : au.currentTime }); jset(localStorage, VIS.clave, q); };
+  const dur = () => isFinite(au.duration) ? au.duration : 0;
+  const muestra = t => { act.textContent = tFmt(t); if (!arrastra && dur()) pos.value = Math.round(t / dur() * 1000); pos.setAttribute('aria-valuetext', tFmt(t) + (dur() ? ' de ' + tFmt(dur()) : '')); };
+  const salta = s => { if (!listo) return; au.currentTime = Math.min(dur() || 1e9, Math.max(0, au.currentTime + s)); };
+  const alterna = () => { if (au.paused) { const p = au.play(); if (p && p.catch) p.catch(() => aviso('No he podido reproducir este audio.', true, [el('br'), botonDescargar()])); } else au.pause(); };
+  const VELS = [.75, 1, 1.25, 1.5, 1.75, 2], v0 = guardado()._vel;
+  const botsV = VELS.map(v => { const b = el('button', '', String(v).replace('.', ',') + '×'); b.type = 'button'; b.addEventListener('click', () => ponVel(v)); $('a-vel').append(b); return [v, b]; });
+  function ponVel(v) { au.playbackRate = v; botsV.forEach(([x, b]) => b.setAttribute('aria-pressed', String(x === v))); const q = guardado(); q._vel = v; jset(localStorage, VIS.clave, q); }
+  ponVel(VELS.includes(+v0) ? +v0 : 1);
+  au.addEventListener('loadedmetadata', () => {
+    listo = true; tot.textContent = dur() ? tFmt(dur()) : '–'; pos.disabled = false;
+    const t = (guardado()[id] || {}).t; if (t > 3 && dur() && t < dur() - 3) { au.currentTime = t; muestra(t); }
+  });
+  au.addEventListener('timeupdate', () => { muestra(au.currentTime); const ahora = Date.now(); if (ahora - tGuarda > 3000) { tGuarda = ahora; guarda(); } });
+  const estado = () => { const p = !au.paused; $('a-ico').setAttribute('d', p ? ICO_PAUSA : ICO_PLAY); play.setAttribute('aria-label', p ? 'Pausar' : 'Reproducir'); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = p ? 'playing' : 'paused'; } catch (e) { /* nada */ } };
+  au.addEventListener('play', estado); au.addEventListener('pause', () => { estado(); guarda(); });
+  au.addEventListener('ended', () => { estado(); guarda(true); });
+  au.addEventListener('error', () => aviso('Este navegador no puede reproducir este audio. Puedes descargarlo.', true, [el('br'), botonDescargar()]));
+  play.addEventListener('click', alterna);
+  $('a-atras').addEventListener('click', () => salta(-15)); $('a-adel').addEventListener('click', () => salta(15));
+  pos.addEventListener('input', () => { arrastra = true; if (dur()) act.textContent = tFmt(pos.value / 1000 * dur()); });
+  pos.addEventListener('change', () => { if (dur()) au.currentTime = pos.value / 1000 * dur(); arrastra = false; });
+  addEventListener('keydown', e => {
+    if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === ' ') { e.preventDefault(); alterna(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); salta(-15); } else if (e.key === 'ArrowRight') { e.preventDefault(); salta(15); }
+  });
+  addEventListener('pagehide', () => guarda());
+  try {                                                             // controles de la pantalla de bloqueo y de los auriculares
+    if (navigator.mediaSession) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: doc.titulo, artist: 'Mi Academia' });
+      [['play', alterna], ['pause', () => au.pause()], ['seekbackward', () => salta(-15)], ['seekforward', () => salta(15)], ['seekto', d => { if (d && isFinite(d.seekTime)) au.currentTime = d.seekTime; }]]
+        .forEach(([a, f]) => { try { navigator.mediaSession.setActionHandler(a, f); } catch (e) { /* no admitido */ } });
+    }
+  } catch (e) { /* nada */ }
+  estado(); play.focus();
+}
+
+/* ---- imágenes: zoom, ajustes y giro ---- */
+async function abreImagen() {
+  document.body.dataset.modo = 'img'; aviso('');
+  const im = $('v-im'), w = $('v-imgw'), url = URL.createObjectURL(new Blob([blob], { type: blob.type || bibMime(doc.ext) }));
+  im.alt = doc.titulo; w.hidden = false;
+  try { await new Promise((ok, ko) => { im.onload = ok; im.onerror = () => ko(new Error('imagen no válida')); im.src = url; }); }
+  catch (e) { w.hidden = true; aviso('No he podido mostrar esta imagen en este navegador. Puedes descargarla.', true, [el('br'), botonDescargar()]); return; }
+  const nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, K = { min: .05, max: 8 };
+  let k = 1, rot = 0, fit = 'entera';
+  const clamp = v => Math.min(K.max, Math.max(K.min, v));
+  const dims = () => rot % 180 ? [nh, nw] : [nw, nh];
+  const alto = () => (innerHeight || 800) - barra.offsetHeight - 24, ancho = () => $('v-doc').clientWidth || 320;
+  const aplica = () => {
+    const [aw, ah] = dims();
+    w.style.width = Math.round(aw * k) + 'px'; w.style.height = Math.round(ah * k) + 'px';
+    im.style.width = Math.round(nw * k) + 'px'; im.style.height = Math.round(nh * k) + 'px'; im.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)';
+    if (document.activeElement !== $('i-z')) $('i-z').value = Math.round(k * 100);
+    $('i-ancho').setAttribute('aria-pressed', String(fit === 'ancho')); $('i-entera').setAttribute('aria-pressed', String(fit === 'entera')); $('i-real').setAttribute('aria-pressed', String(fit === 'real'));
+    $('i-menos').disabled = k <= K.min + 1e-6; $('i-mas').disabled = k >= K.max - 1e-6;
+  };
+  const ajusta = modo => { const [aw, ah] = dims(); fit = modo; k = clamp(modo === 'ancho' ? ancho() / aw : modo === 'real' ? 1 : Math.min(1, ancho() / aw, alto() / ah)); aplica(); };
+  const zoom = f => { fit = ''; k = clamp(k * f); aplica(); };
+  $('i-menos').addEventListener('click', () => zoom(1 / 1.25)); $('i-mas').addEventListener('click', () => zoom(1.25));
+  $('i-ancho').addEventListener('click', () => ajusta('ancho')); $('i-entera').addEventListener('click', () => { k = 1e9; ajusta('entera'); });
+  $('i-real').addEventListener('click', () => ajusta('real'));
+  $('i-gira').addEventListener('click', () => { rot = (rot + 90) % 360; ajusta('entera'); });
+  const escribe = () => { const v = Math.round(+$('i-z').value); if (v) { fit = ''; k = clamp(v / 100); } aplica(); };
+  $('i-z').addEventListener('change', escribe); $('i-z').addEventListener('keydown', e => { if (e.key === 'Enter') { escribe(); $('i-z').blur(); } });
+  w.addEventListener('dblclick', () => ajusta(fit === 'real' ? 'entera' : 'real'));
+  $('v-doc').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.1 : 1 / 1.1); } }, { passive: false });
+  let tR = 0, a0 = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === a0) return; a0 = innerWidth; clearTimeout(tR); tR = setTimeout(() => { if (fit) ajusta(fit); }, 250); });
+  ajusta('entera');
+}
+
 abrir().catch(e => falla('abrir el visor', e, 'Ha ocurrido un error inesperado en el visor.'));
 </script>
-<script src="temporizador.js?v=20261226"></script>
+<script src="temporizador.js?v=20261227"></script>
 </body>
 </html>
