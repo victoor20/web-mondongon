@@ -1,0 +1,108 @@
+{
+  "titulo": "Academia. B4-T07 Entrenamiento (10 preguntas)",
+  "tema": "IV-7",
+  "fecha": "2026-11-30",
+  "preguntas": [
+    {
+      "q": "Cuando se trate de funcionarios civiles de la Administración del Estado, ¿cuántos años deberán haber completado de servicios efectivos al Estado para que cause en su favor derecho a la pensión ordinaria de jubilación o retiro?",
+      "opciones": [
+        "Deberá haber completado treinta años de servicios efectivos al Estado.",
+        "Deberá haber completado quince años de servicios efectivos al Estado.",
+        "Deberá haber completado veinte años de servicios efectivos al Estado.",
+        "Deberá haber completado diez años de servicios efectivos al Estado."
+      ],
+      "correcta": 1
+    },
+    {
+      "q": "La incapacidad que inhabilita por completo al funcionario para toda profesión u oficio se considera:",
+      "opciones": [
+        "Gran invalidez.",
+        "Incapacidad permanente absoluta para todo trabajo.",
+        "Incapacidad permanente total para la función habitual.",
+        "Incapacidad permanente completa."
+      ],
+      "correcta": 1
+    },
+    {
+      "q": "En el caso de los funcionarios mutualistas que presten servicios en organismos o entidades del sector público, serán responsables del ingreso de la cuota:",
+      "opciones": [
+        "La Caja Pagadora de la Dirección General del Tesoro y Política Financiera.",
+        "Las habilitaciones u oficinas pagadoras.",
+        "Los órganos competentes de las Administraciones de las comunidades autónomas.",
+        "El Ministerio de Hacienda y Función Pública."
+      ],
+      "correcta": 1
+    },
+    {
+      "q": "¿Por quién será acordada la jubilación forzosa de funcionarios civiles de la Administración del Estado cuando el funcionario esté destinado al momento de la jubilación en servicios centrales de la Administración del Estado?",
+      "opciones": [
+        "Por la correspondiente Consejería o Departamento de Función Pública.",
+        "Por el Director general de la Función Pública del Ministerio de Hacienda y Función Pública.",
+        "Por el Subsecretario del Departamento ministerial que corresponda.",
+        "Por el Delegado del Gobierno o Gobernador Civil que corresponda."
+      ],
+      "correcta": 2
+    },
+    {
+      "q": "Las lesiones y alteraciones de la salud que no puedan ser calificadas, ni como accidente en acto de servicio, ni como enfermedad profesional tendrán la consideración de:",
+      "opciones": [
+        "Accidente y enfermedad comunes.",
+        "Accidente y enfermedad por razón de servicio.",
+        "Accidente y enfermedad temporal.",
+        "Incapacidad temporal por razón de servicio."
+      ],
+      "correcta": 0
+    },
+    {
+      "q": "En el caso de que hubiera beneficiarios menores o incapacitados judicialmente, cuya patria potestad o tutela estuviera atribuida a una persona contra la que se hubiera dictado resolución judicial de la que se deriven indicios racionales de criminalidad o sentencia condenatoria firme por la comisión del delito doloso de homicidio en cualquiera de sus formas, ¿quién pondrá en conocimiento del Ministerio Fiscal la existencia de la pensión?",
+      "opciones": [
+        "El Director general de la Función Pública del Ministerio de Hacienda y Función Pública.",
+        "El Subdirector general de la Función Pública del Ministerio de Hacienda y Función Pública.",
+        "El Subsecretario del Departamento ministerial que corresponda.",
+        "La Dirección General de Costes de Personal y Pensiones Públicas."
+      ],
+      "correcta": 3
+    },
+    {
+      "q": "Quedan obligatoriamente incluidos en el campo de aplicación del Régimen especial de la Seguridad Social de los Funcionarios Civiles del Estado:",
+      "opciones": [
+        "Los funcionarios de Administración Militar.",
+        "Los funcionarios de la Administración de Justicia.",
+        "Los funcionarios de nuevo ingreso y en prácticas de las Comunidades Autónomas.",
+        "Los funcionarios en prácticas que aspiren a incorporarse a Cuerpos de la Administración Civil del Estado, en la forma que reglamentariamente se determine."
+      ],
+      "correcta": 3
+    },
+    {
+      "q": "Señala la respuesta incorrecta. Pueden ser incluidos como beneficiarios del mutualismo administrativo los siguientes familiares o asimilados a cargo de un mutualista en alta:",
+      "opciones": [
+        "Los ascendientes, cualquiera que sea su condición legal, e incluso adoptivos, tanto del mutualista como de su cónyuge, y los cónyuges por ulteriores nupcias de tales ascendientes.",
+        "El cónyuge del mutualista.",
+        "Cualquiera persona relacionada con el mutualista que se determine de acuerdo con lo dispuesto en el Régimen General de la Seguridad Social.",
+        "Los ascendientes, hijos y hermanos."
+      ],
+      "correcta": 3
+    },
+    {
+      "q": "La cotización a la Mutualidad General incluye:",
+      "opciones": [
+        "La cuota individual correspondiente a cada mutualista y la aportación del Estado.",
+        "La cuota individual correspondiente a cada mutualista exclusivamente.",
+        "La cuota individual correspondiente a cada mutualista y la aportación al Estado.",
+        "La aportación al Estado por cada mutualista."
+      ],
+      "correcta": 0
+    },
+    {
+      "q": "¿Cuándo tendrá el huérfano mayor de veintiún años derecho a la pensión de orfandad con carácter vitalicio?",
+      "opciones": [
+        "Cuando se incapacitase para todo trabajo antes de cumplir los veintidós o veinticuatro años de edad, según corresponda.",
+        "Cuando se incapacitase para todo trabajo antes de cumplirlos, dieciocho años de edad, según corresponda.",
+        "Cuando se incapacitase para todo trabajo, independientemente de la edad.",
+        "Cuando se incapacitase para todo trabajo antes de cumplir los veinticinco años de edad."
+      ],
+      "correcta": 3
+    }
+  ],
+  "fuente": "Academia (Entrenamiento)"
+}
