@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261225"></script>
+<script src="puerta.js?v=20261226"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Añadir test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225">
+<link rel="stylesheet" href="style.css?v=20261226">
 </head>
 <body data-pagina="tests" data-angosto>
 <div class="wrap">
@@ -34,6 +34,29 @@
       <input type="file" id="file" accept=".md,.txt,.json,.pdf,text/plain,text/markdown,application/json,application/pdf" class="hide">
     </div>
     <div id="resultado"></div>
+
+    <details class="mas">
+      <summary>Pasar capturas de la academia a JSON</summary>
+      <p class="fine">Haz capturas de la revisión del test en la plataforma (si bajas el zoom del navegador al 50 %, caben varias preguntas por captura). Copia esta petición, pégala en Claude o ChatGPT junto con las capturas, y sube a «Subir archivo» el .json que te devuelva (o pega el texto en el cuadro de arriba y pulsa «Leer documento»).</p>
+      <pre class="codigo" id="promptcap">Te adjunto capturas de pantalla de un test de entrenamiento de mi academia, con la revisión hecha. Quiero que lo conviertas en un archivo JSON descargable (si no puedes adjuntar archivos, dame solo el JSON, sin texto alrededor ni bloque de código).
+
+Cómo leer las capturas:
+- Cada pregunta tiene su enunciado y cuatro opciones A, B, C y D.
+- La respuesta CORRECTA es la que está en verde: marcada con «Correcta» (si acerté) o con «era la correcta» (si fallé). Si en una pregunta hay una opción en rojo con «Tu respuesta», esa es mi respuesta equivocada y NO es la correcta: la correcta es la verde.
+- Ignora los botones y etiquetas de Difícil, Dudosa, Dominada, Reportar y el número de pregunta.
+- Copia los textos tal cual, con sus tildes, sin las letras A) B) delante y corrigiendo solo erratas evidentes.
+
+Estructura exacta del JSON:
+{"titulo":"Academia. B4-T07 Entrenamiento (N preguntas)","tema":"IV-7","fecha":"AAAA-MM-DD","fuente":"Academia","preguntas":[{"q":"Enunciado","opciones":["texto A","texto B","texto C","texto D"],"correcta":1}]}
+
+- "correcta" es la posición de la opción correcta: 0 = A, 1 = B, 2 = C, 3 = D.
+- "tema": la etiqueta que sale en las capturas, por ejemplo B4T07 = bloque 4, tema 7 = «IV-7». Los bloques son I, II, III, IV, V y VI (B1 = I, B2 = II, B3 = III, B4 = IV, B5 = V, B6 = VI). Si no hay etiqueta, deja "tema":"".
+- "fecha": la de hoy en formato AAAA-MM-DD.
+- Pon las preguntas en el orden de las capturas y no te saltes ninguna.
+
+Antes de responder, comprueba que has incluido todas las preguntas, que cada una tiene 4 opciones y que la correcta de cada una es la que está en verde.</pre>
+      <button type="button" class="btn small ghost" id="copycap">Copiar petición</button> <span class="fine" id="copycapmsg" aria-live="polite"></span>
+    </details>
 
     <details class="mas">
       <summary>Qué formato espera la web</summary>
@@ -114,7 +137,7 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
   </section>
 </div>
 
-<script src="app.js?v=20261225"></script>
+<script src="app.js?v=20261226"></script>
 <script>
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
@@ -175,6 +198,7 @@ async function copyFrom(id, msgId) {
 }
 $('copy').addEventListener('click', () => copyFrom('prompt', 'copymsg'));
 $('copyfmt').addEventListener('click', () => copyFrom('fmt', 'copyfmtmsg'));
+$('copycap').addEventListener('click', () => copyFrom('promptcap', 'copycapmsg'));
 
 function showIssues(box, errors, warnings) {
   if (errors.length) {
