@@ -8,13 +8,14 @@ const TIPOS = ['Temario', 'Esquema', 'Anexo', 'Test PDF', 'Audio', 'Ley', 'Apunt
 const ixTipo = t => { const i = TIPOS.indexOf(t); return i < 0 ? 98 : i; };   // los tipos propios van después de los de siempre
 const ORIGENES = ['Academia', 'Propio'];
 const origenDe = d => (d && d.origen) || 'Propio';           // el material anterior a esta función es tuyo
-const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4',
+const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4', csv: 'text/csv', md: 'text/markdown', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', xls: 'application/vnd.ms-excel', ods: 'application/vnd.oasis.opendocument.spreadsheet', odp: 'application/vnd.oasis.opendocument.presentation',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', odt: 'application/vnd.oasis.opendocument.text',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
 
+const EXT_DOC = ['xlsx', 'xlsm', 'xls', 'csv', 'ods', 'docx', 'pptx', 'odt', 'odp', 'txt', 'md'];     // los muestra el visor con librerías propias
 const EXT_AUDIO = ['mp3', 'm4a', 'wav', 'ogg', 'oga', 'aac', 'opus', 'flac'], EXT_IMG = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'avif', 'bmp'];
 const bibMime = ext => MIME[ext] || (EXT_AUDIO.includes(ext) ? 'audio/' + (ext === 'mp3' ? 'mpeg' : ext) : EXT_IMG.includes(ext) ? 'image/' + (ext === 'jpg' ? 'jpeg' : ext) : '');
-const bibModo = d => !d ? '' : d.ext === 'pdf' ? 'pdf' : EXT_AUDIO.includes(d.ext) ? 'audio' : EXT_IMG.includes(d.ext) ? 'img' : '';   // lo que abre el visor propio
+const bibModo = d => !d ? '' : d.ext === 'pdf' ? 'pdf' : EXT_AUDIO.includes(d.ext) ? 'audio' : EXT_IMG.includes(d.ext) ? 'img' : EXT_DOC.includes(d.ext) ? 'doc' : 'otro';   // todo se abre en el visor propio; 'otro' = sin vista previa, solo descargar
 
 let bibDocs = jget(localStorage, BIB.clave, {});
 const bibLista = () => Object.values(bibDocs).filter(d => d && !d.del);

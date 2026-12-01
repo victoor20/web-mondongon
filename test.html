@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261229"></script>
+<script src="puerta.js?v=20261230"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261229">
+<link rel="stylesheet" href="style.css?v=20261230">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -157,8 +157,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261229"></script>
-<script src="descarga.js?v=20261229"></script>
+<script src="app.js?v=20261230"></script>
+<script src="descarga.js?v=20261230"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -310,7 +310,7 @@ function pintaHistorial() {
   box.classList.toggle('hide', !h.length); if (!h.length) return;
   $('hist-n').textContent = '(' + h.length + ')';
   const body = $('hist-body'); body.replaceChildren();
-  const conDet = h.filter(x => Array.isArray(x.det));
+  const conDet = h.filter(x => histDet(x));
   if (conDet.length >= 2 && T !== 'mixto') {
     const evo = el('details', 'hist-evo'); evo.append(el('summary', '', 'Evolución por pregunta'));
     evo.addEventListener('toggle', () => { if (evo.open && !evo._ok) { evo._ok = true; pintaEvolucion(evo, conDet); } });
@@ -327,13 +327,14 @@ function filaIntento(x, n) {
   return d;
 }
 async function pintaIntento(box, x) {
-  if (!Array.isArray(x.det)) { box.append(el('p', 'fine hist-nota', 'Este intento es anterior al historial detallado: solo se conserva el resumen.')); return; }
-  const mp = await mapaPreguntas(x.det.map(d => d[0])), chips = el('div', 'chips'), lista = el('div', 'hist-lista');
+  const det = histDet(x);
+  if (!det) { box.append(el('p', 'fine hist-nota', 'Este intento es anterior al historial detallado: solo se conserva el resumen.')); return; }
+  const mp = await mapaPreguntas(det.map(d => d[0])), chips = el('div', 'chips'), lista = el('div', 'hist-lista');
   let f = x.wrong || x.blank ? 'wrong' : 'all';
   const estado = d => d[1] < 0 ? 'blank' : d[2] ? 'correct' : 'wrong';
   const pinta = () => {
     lista.replaceChildren(); let hay = 0;
-    x.det.forEach((d, i) => {
+    det.forEach((d, i) => {
       const st = estado(d); if (f === 'wrong' && st === 'correct' || f === 'correct' && st !== 'correct') return; hay++;
       lista.append(cardIntento(mp.get(d[0]), d, i + 1));
     });
@@ -362,9 +363,9 @@ function cardIntento(q, d, i) {
   return card;
 }
 async function pintaEvolucion(box, intentos) {                      // una fila por pregunta y una columna por intento: ✓ acierto · ✗ error · – en blanco
-  const cols = intentos.slice(-8), keys = [...new Set(cols.flatMap(x => x.det.map(d => d[0])))], mp = await mapaPreguntas(keys);
+  const cols = intentos.slice(-8), dets = cols.map(histDet), keys = [...new Set(dets.flatMap(d => d.map(e => e[0])))], mp = await mapaPreguntas(keys);
   const num = new Map(histIntentos().map((x, i) => [x.date, i + 1])), filas = keys.map(k => {
-    const est = cols.map(x => { const d = x.det.find(e => e[0] === k); return d ? (d[1] < 0 ? 'b' : d[2] ? 'a' : 'e') : null; });
+    const est = cols.map((x, ci) => { const d = dets[ci].find(e => e[0] === k); return d ? (d[1] < 0 ? 'b' : d[2] ? 'a' : 'e') : null; });
     return { k, est, fallos: est.filter(e => e === 'e' || e === 'b').length };
   }).sort((a, b) => b.fallos - a.fallos);
   const solo = el('label', 'opcion hist-solo'), chk = el('input'); chk.type = 'checkbox'; chk.checked = true; solo.append(chk, el('span', '', 'Solo las que he fallado alguna vez'));
@@ -657,7 +658,7 @@ function finishExam() {
     const ar = {};                                                 // acierto por artículo (para la vista Estructura): clave = número, o L+número en la LOTC
     exam.forEach(q => new Set(refInfo(q).map(r => (r.norma === 'LOTC' ? 'L' : '') + r.n)).forEach(k => { const a = ar[k] = ar[k] || [0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; }));
     addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, neta: Math.round((right - wrong / 3) * 100) / 100, total: exam.length, elapsed, mode, byTema, ar,
-      det: exam.map(q => [q.key, q.selected === null ? -1 : q.selected, q.selected === q.correcta ? 1 : 0]) });   // detalle: [pregunta, tu respuesta (−1 = en blanco), acierto]
+      ...detPack(T, exam) });                                         // detalle pregunta a pregunta (compacto)
   }
   cursoDel(CURSO);
 

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261229"></script>
+<script src="puerta.js?v=20261230"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor - Mi Academia</title>
@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261229">
+<link rel="stylesheet" href="style.css?v=20261230">
 <style>
 .vis-diag{margin:.8rem 0 0;padding:.6rem .75rem;border-radius:10px;background:var(--sel-bg);color:var(--tinta);font:.72rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .vis-diag b{display:block;margin:0 0 .3rem;font:700 .78rem/1.3 var(--sans)}
@@ -48,6 +48,10 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
       <button type="button" id="v-ancho" aria-label="Ajustar al ancho de la pantalla" aria-pressed="true" disabled>Ancho</button>
       <button type="button" id="v-pagina" aria-label="Ver la página entera" aria-pressed="false" disabled>Página</button>
     </div>
+    <div class="vis-zoom vis-doc-ctl" role="group" aria-label="Tamaño del texto">
+      <button type="button" id="d-menos" aria-label="Texto más pequeño">A−</button>
+      <button type="button" id="d-mas" aria-label="Texto más grande">A+</button>
+    </div>
     <div class="vis-zoom vis-img-ctl" role="group" aria-label="Tamaño de la imagen">
       <button type="button" id="i-menos" aria-label="Reducir">−</button>
       <label class="z"><input type="number" id="i-z" min="5" max="800" step="5" inputmode="numeric" aria-label="Tamaño en por ciento" value="100"> %</label>
@@ -66,6 +70,7 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
     </div>
   </div>
   <div class="vis-msg" id="v-msg" role="status" aria-live="polite"></div>
+  <section class="vt" id="v-texto" hidden aria-label="Contenido del documento"></section>
   <section class="aud" id="v-aud" hidden aria-label="Reproductor de audio">
     <input type="range" class="aud-pos" id="a-pos" min="0" max="1000" step="1" value="0" aria-label="Posición del audio" disabled>
     <div class="aud-t"><span id="a-act">0:00</span><span id="a-tot">–</span></div>
@@ -82,8 +87,8 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
   <noscript><p class="vis-msg">Este visor necesita JavaScript.</p></noscript>
   <script nomodule>document.getElementById('v-msg').textContent = 'Este navegador es demasiado antiguo para el visor. Vuelve a la Biblioteca y usa «Descargar».';</script>
 </div>
-<script src="app.js?v=20261229"></script>
-<script src="biblioteca.js?v=20261229"></script>
+<script src="app.js?v=20261230"></script>
+<script src="biblioteca.js?v=20261230"></script>
 <script type="module">
 const VIS = { clave: 'ma2_visor', ancho: 900, min: .5, max: 3, paso: .25, maxPx: 16e6 };
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -149,7 +154,8 @@ async function abrir() {
   const modo = bibModo(doc);
   if (modo === 'audio') { await abreAudio(); return; }
   if (modo === 'img') { await abreImagen(); return; }
-  if (doc.ext !== 'pdf') { aviso('Este archivo no es un PDF y el visor no puede mostrarlo. Puedes descargarlo.', false, [el('br'), botonDescargar()]); return; }
+  if (modo === 'doc') { await abreDoc(); return; }
+  if (doc.ext !== 'pdf') { aviso('Este tipo de archivo no tiene vista previa aquí. Puedes descargarlo.', false, [el('br'), botonDescargar()]); return; }
   try { await cargaScript('vendor/pdfjs3/pdf.min.js'); lib = window.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs3/pdf.worker.min.js', location.href).href; }
   catch (e) { await falla('cargar pdf.js', e, 'Este navegador no puede cargar el visor. Puedes descargar el archivo.'); return; }
   try { pdf = await lib.getDocument({ data: new Uint8Array(await leerBuf(blob)), isEvalSupported: false }).promise; }
@@ -441,6 +447,109 @@ async function abreAudio() {
   estado(); play.focus();
 }
 
+/* ---- documentos: hojas de cálculo, Word, PowerPoint, OpenDocument y texto (lectores locales, también sin conexión) ---- */
+const VEND = 'vendor/docs/';
+const NS_TXT = 'urn:oasis:names:tc:opendocument:xmlns:text:1.0', NS_DRAW = 'urn:oasis:names:tc:opendocument:xmlns:drawing:1.0';
+function limpiaHtml(html, destino) {                                // el HTML que sale de un Word se limpia: sin scripts, sin eventos, sin enlaces peligrosos
+  const d = new DOMParser().parseFromString(html, 'text/html');
+  d.querySelectorAll('script,style,iframe,object,embed,link,meta,form,base').forEach(n => n.remove());
+  d.querySelectorAll('*').forEach(n => {
+    [...n.attributes].forEach(a => {
+      const k = a.name.toLowerCase(), v = a.value.trim().toLowerCase();
+      if (k.startsWith('on') || ((k === 'href' || k === 'src' || k === 'xlink:href') && !(v.startsWith('data:image/') || v.startsWith('#') || v.startsWith('http://') || v.startsWith('https://') || v.startsWith('mailto:')))) n.removeAttribute(a.name);
+    });
+    if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
+    if (n.tagName === 'IMG' && !(n.getAttribute('src') || '').startsWith('data:image/')) n.remove();
+  });
+  destino.append(...[...d.body.childNodes].map(x => document.adoptNode(x)));
+}
+async function textoDe(b) {                                         // UTF-8, y si no lo es, Windows-1252
+  const buf = await leerBuf(b); let t = new TextDecoder('utf-8').decode(buf);
+  if (t.includes('�')) t = new TextDecoder('windows-1252').decode(buf);
+  return t;
+}
+async function verHoja(box) {
+  await cargaScript(VEND + 'xlsx.full.min.js');
+  let wb;
+  if (doc.ext === 'csv') {
+    const t = await textoDe(blob), l = t.split(/\r?\n/, 1)[0] || '', FS = [';', '\t', ','].map(c => [c, l.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+    wb = XLSX.read(t, { type: 'string', FS: FS, raw: true });
+  } else wb = XLSX.read(await leerBuf(blob), { type: 'array', cellDates: true });
+  const nombres = wb.SheetNames, MAXF = 3000, MAXC = 60;
+  const tabs = el('div', 'vt-hojas', ''), cont = el('div', 'vt-hoja-cont');
+  const pinta = i => {
+    tabs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    cont.replaceChildren();
+    const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombres[i]], { header: 1, raw: false, defval: '', blankrows: false });
+    if (!filas.length) { cont.append(el('p', 'vacio-msg', 'Esta hoja está vacía.')); return; }
+    const nc = Math.min(MAXC, Math.max.apply(null, filas.slice(0, MAXF).map(f => f.length))), t = el('table', 'vt-tabla'), th = el('thead'), tb = el('tbody');
+    filas.slice(0, MAXF).forEach((f, r) => {
+      const tr = el('tr');
+      for (let c = 0; c < nc; c++) { const td = el(r === 0 ? 'th' : 'td'); td.textContent = f[c] == null ? '' : String(f[c]); tr.append(td); }
+      (r === 0 ? th : tb).append(tr);
+    });
+    t.append(th, tb); const w = el('div', 'vt-scroll'); w.append(t); cont.append(w);
+    if (filas.length > MAXF) cont.append(el('p', 'fine', `Se muestran las primeras ${MAXF} filas de ${filas.length}. Descarga el archivo para verlo entero.`));
+  };
+  if (nombres.length > 1) nombres.forEach((n, i) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => pinta(i)); tabs.append(b); });
+  if (nombres.length > 1) box.append(tabs);
+  box.append(cont); pinta(0);
+}
+async function verDocx(box) {
+  await cargaScript(VEND + 'mammoth.browser.min.js');
+  const r = await mammoth.convertToHtml({ arrayBuffer: await leerBuf(blob) });
+  const d = el('div', 'vt-docx'); limpiaHtml(r.value, d);
+  if (!d.textContent.trim() && !d.querySelector('img')) d.append(el('p', 'vacio-msg', 'Este documento no tiene texto que mostrar.'));
+  box.append(d);
+}
+async function verPptx(box) {
+  await cargaScript(VEND + 'jszip.min.js');
+  const z = await JSZip.loadAsync(await leerBuf(blob)), num = s => +(/(\d+)\.xml$/.exec(s) || [0, 0])[1];
+  const nombres = Object.keys(z.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a, b) => num(a) - num(b));
+  if (!nombres.length) throw new Error('sin diapositivas');
+  box.append(el('p', 'fine', 'Se muestra el texto de las diapositivas. Para ver el diseño original, descarga el archivo.'));
+  for (let i = 0; i < nombres.length; i++) {
+    const x = new DOMParser().parseFromString(await z.file(nombres[i]).async('string'), 'application/xml');
+    const ps = [...x.getElementsByTagName('a:p')].map(p => [...p.getElementsByTagName('a:t')].map(t => t.textContent).join('')).filter(s => s.trim());
+    const c = el('article', 'hoja vt-diap'); c.append(el('h3', '', 'Diapositiva ' + (i + 1)));
+    if (ps.length) ps.forEach(s => c.append(el('p', '', s))); else c.append(el('p', 'fine', 'Sin texto (solo imágenes o formas).'));
+    box.append(c);
+  }
+}
+async function verOdf(box) {                                        // .odt (texto) y .odp (presentación): se lee el texto
+  await cargaScript(VEND + 'jszip.min.js');
+  const z = await JSZip.loadAsync(await leerBuf(blob)), f = z.file('content.xml'); if (!f) throw new Error('sin contenido');
+  const x = new DOMParser().parseFromString(await f.async('string'), 'application/xml');
+  const txt = n => [...n.childNodes].map(c => c.nodeType === 3 ? c.nodeValue : c.localName === 'tab' ? '\t' : c.localName === 'line-break' ? '\n' : c.localName === 's' ? ' ' : txt(c)).join('');
+  const bloque = (raiz, destino) => [...raiz.getElementsByTagNameNS(NS_TXT, '*')].filter(n => (n.localName === 'h' || n.localName === 'p')).forEach(n => {
+    const s = txt(n).trim(); if (s) destino.append(el(n.localName === 'h' ? 'h3' : 'p', '', s));
+  });
+  if (doc.ext === 'odp') {
+    [...x.getElementsByTagNameNS(NS_DRAW, 'page')].forEach((p, i) => { const c = el('article', 'hoja vt-diap'); c.append(el('h3', '', 'Diapositiva ' + (i + 1))); bloque(p, c); box.append(c); });
+  } else { const d = el('div', 'vt-docx'); bloque(x.documentElement, d); box.append(d); }
+  if (!box.textContent.trim()) box.append(el('p', 'vacio-msg', 'Este documento no tiene texto que mostrar.'));
+}
+async function abreDoc() {
+  document.body.dataset.modo = 'doc'; aviso('');
+  const box = $('v-texto'); box.hidden = false;
+  let tam = +guardado()._dtam || 1;
+  const aplica = () => { box.style.setProperty('--dz', tam); $('d-menos').disabled = tam <= .7; $('d-mas').disabled = tam >= 2; };
+  $('d-menos').addEventListener('click', () => { tam = Math.max(.7, Math.round((tam - .15) * 100) / 100); aplica(); const q = guardado(); q._dtam = tam; jset(localStorage, VIS.clave, q); });
+  $('d-mas').addEventListener('click', () => { tam = Math.min(2, Math.round((tam + .15) * 100) / 100); aplica(); const q = guardado(); q._dtam = tam; jset(localStorage, VIS.clave, q); });
+  aplica();
+  const e = doc.ext;
+  try {
+    if (['xlsx', 'xlsm', 'xls', 'csv', 'ods'].includes(e)) await verHoja(box);
+    else if (e === 'docx') await verDocx(box);
+    else if (e === 'pptx') await verPptx(box);
+    else if (e === 'odt' || e === 'odp') await verOdf(box);
+    else { const p = el('pre', 'vt-pre'); p.textContent = await textoDe(blob); box.append(p); }
+  } catch (err) {
+    box.hidden = true; box.replaceChildren();
+    aviso(String(err && err.message).indexOf('No se pudo cargar') === 0 ? 'No he podido cargar el lector de este tipo de archivo. Abre la web con conexión una vez y vuelve a probar, o descárgalo.' : 'No he podido mostrar este archivo: puede estar dañado o ser de un formato muy antiguo. Puedes descargarlo.', true, [el('br'), botonDescargar()]);
+  }
+}
+
 /* ---- imágenes: zoom, ajustes y giro ---- */
 async function abreImagen() {
   document.body.dataset.modo = 'img'; aviso('');
@@ -478,6 +587,6 @@ async function abreImagen() {
 
 abrir().catch(e => falla('abrir el visor', e, 'Ha ocurrido un error inesperado en el visor.'));
 </script>
-<script src="temporizador.js?v=20261229"></script>
+<script src="temporizador.js?v=20261230"></script>
 </body>
 </html>

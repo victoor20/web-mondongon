@@ -331,10 +331,20 @@ async function refrescarTodo(btn) {
    Lo borrado queda como «tumba» ({del:true,t}) para que el borrado también se sincronice. */
 const nowT = () => Date.now();
 const getHist = () => jget(localStorage, LS.hist, []);
+const DET_PRESUPUESTO = 1200000;                                   // bytes máximos de detalle pregunta a pregunta en el historial (unos 1.300 simulacros de 100 preguntas)
 function addHist(entry) {
   const h = getHist(); h.unshift(entry);
-  const g = h.slice(0, 1000); g.forEach((e, i) => { if (i >= 150 && e.det) delete e.det; });   // el detalle pregunta a pregunta se conserva en los 150 intentos más recientes
+  const g = h.slice(0, 1000); let uso = 0;
+  g.forEach(e => { if (!e.det) return; uso += JSON.stringify(e.det).length; if (uso > DET_PRESUPUESTO) delete e.det; });   // si se pasa, se pierde el detalle de los más antiguos; el resumen se conserva
   jset(localStorage, LS.hist, g);
+}
+function detPack(id, exam) {                                       // detalle compacto de un intento: «clave|respuesta+acierto» (la clave sin el id del test si todas lo llevan)
+  const pref = id + '#', dp = exam.every(q => q.key.startsWith(pref));
+  return { dp: dp, det: exam.map(q => (dp ? q.key.slice(pref.length) : q.key) + '|' + (q.selected === null ? '-' : q.selected) + (q.selected === q.correcta ? 1 : 0)) };
+}
+function histDet(x) {                                              // [[clave, respuesta (−1 = blanco), acierto]] de un intento, o null si solo tiene resumen
+  if (!x || !Array.isArray(x.det)) return null;
+  return x.det.map(d => { if (Array.isArray(d)) return d; const i = d.lastIndexOf('|'), k = d.slice(0, i), t = d.slice(i + 1); return [x.dp ? x.id + '#' + k : k, t[0] === '-' ? -1 : +t[0], +t[1]]; });
 }
 const vivos = raw => { const o = {}; Object.entries(raw || {}).forEach(([k, v]) => { if (v && !v.del) o[k] = v; }); return o; };
 const getErr = () => vivos(jget(localStorage, LS.err, {}));      // errores: preguntas falladas
@@ -626,7 +636,16 @@ function syncNow() {
       for (let i = 0; i < 3; i++) {
         const g = await fetch(url, { headers: ghHeaders(), cache: 'no-store' });
         let remote = null, sha;
-        if (g.status === 200) { const j = await g.json(); sha = j.sha; try { remote = JSON.parse(fromB64utf8(j.content)); } catch (e) { remote = null; } }
+        if (g.status === 200) {
+          const j = await g.json(); sha = j.sha; let txt = '';
+          try { if (j.content && j.encoding !== 'none') txt = fromB64utf8(j.content); } catch (e) { txt = ''; }
+          if (!txt && j.size > 0) {                                  // GitHub no da en base64 los archivos de más de 1 MB: se pide en bruto
+            const r2 = await fetch(url, { headers: { ...ghHeaders(), 'Accept': 'application/vnd.github.raw' }, cache: 'no-store' });
+            if (r2.ok) txt = await r2.text();
+          }
+          try { remote = JSON.parse(txt); } catch (e) { remote = null; }
+          if (remote === null && j.size > 0) return setSync('error');   // nunca se sobrescribe lo que no se ha podido leer
+        }
         else if (g.status === 404) {                               // ¿no existe el archivo o no existe/no se ve el repositorio?
           const rr = await fetch(`https://api.github.com/repos/${CFG.user}/${CFG.datos.repo}`, { headers: ghHeaders() });
           if (rr.status === 401) return setSync('token');
