@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261232"></script>
+<script src="puerta.js?v=20261233"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor - Mi Academia</title>
@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261232">
+<link rel="stylesheet" href="style.css?v=20261233">
 <style>
 .vis-diag{margin:.8rem 0 0;padding:.6rem .75rem;border-radius:10px;background:var(--sel-bg);color:var(--tinta);font:.72rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .vis-diag b{display:block;margin:0 0 .3rem;font:700 .78rem/1.3 var(--sans)}
@@ -87,8 +87,8 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
   <noscript><p class="vis-msg">Este visor necesita JavaScript.</p></noscript>
   <script nomodule>document.getElementById('v-msg').textContent = 'Este navegador es demasiado antiguo para el visor. Vuelve a la Biblioteca y usa «Descargar».';</script>
 </div>
-<script src="app.js?v=20261232"></script>
-<script src="biblioteca.js?v=20261232"></script>
+<script src="app.js?v=20261233"></script>
+<script src="biblioteca.js?v=20261233"></script>
 <script type="module">
 const VIS = { clave: 'ma2_visor', ancho: 900, min: .5, max: 3, paso: .25, maxPx: 16e6 };
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -486,7 +486,7 @@ async function verHoja(box) {
     const ws = wb.Sheets[nombres[i]];
     if (!ws || !ws['!ref']) { cont.append(el('p', 'vacio-msg', 'Esta hoja está vacía.')); return; }
     const rg = XLSX.utils.decode_range(ws['!ref']), nf = Math.min(rg.e.r - rg.s.r + 1, MAXF), nc = Math.min(rg.e.c - rg.s.c + 1, MAXC);
-    const barra = el('div', 'vt-fbarra'), nom = el('b', 'vt-fnom', ''), fx = el('span', 'vt-ftxt', 'Toca una celda para ver su fórmula o su valor.');
+    const barra = el('div', 'vt-fbarra'), nom = el('b', 'vt-fnom', ''), fx = el('span', 'vt-ftxt', 'Toca una celda para ver su fórmula o su valor; con el teclado, muévete con las flechas.');
     barra.append(nom, fx);
     const t = el('table', 'vt-tabla'), th = el('thead'), tb = el('tbody'), cab = el('tr'); cab.append(el('th', 'vt-esq', ''));
     for (let c = 0; c < nc; c++) cab.append(el('th', '', XLSX.utils.encode_col(rg.s.c + c)));
@@ -497,7 +497,7 @@ async function verHoja(box) {
       for (let c = 0; c < nc; c++) {
         const dir = XLSX.utils.encode_cell({ r: rg.s.r + r, c: rg.s.c + c }), cel = ws[dir], td = el('td');
         const val = cel ? (cel.w != null ? String(cel.w) : cel.v != null ? String(cel.v) : '') : '';
-        td.dataset.a = dir; td.tabIndex = 0;
+        td.dataset.a = dir; td.tabIndex = -1;
         if (cel && cel.f) { conF++; td.classList.add('tf'); td.dataset.f = '=' + cel.f; }
         td.dataset.v = val; td.textContent = formulas && cel && cel.f ? '=' + cel.f : val;
         tr.append(td);
@@ -506,8 +506,21 @@ async function verHoja(box) {
     }
     t.append(th, tb);
     const elige = td => { if (!td || !td.dataset.a) return; t.querySelectorAll('td.sel').forEach(x => x.classList.remove('sel')); td.classList.add('sel'); nom.textContent = td.dataset.a; fx.textContent = td.dataset.f ? td.dataset.f + (td.dataset.v ? '   →   ' + td.dataset.v : '') : (td.dataset.v || '(vacía)'); };
-    t.addEventListener('click', e => elige(e.target.closest('td')));
-    t.addEventListener('keydown', e => { if (e.key === 'Enter') elige(e.target.closest('td')); });
+    const vaA = (td, df, dc) => {                                   // celda vecina: flechas, Inicio/Fin y Re Pág/Av Pág
+      const tr = td.parentElement, i = Array.prototype.indexOf.call(tr.children, td), f = Array.prototype.indexOf.call(tb.children, tr);
+      const nf = Math.max(0, Math.min(tb.children.length - 1, f + df)), r2 = tb.children[nf], c2 = Math.max(1, Math.min(r2.children.length - 1, dc === 'ini' ? 1 : dc === 'fin' ? r2.children.length - 1 : i + dc));
+      return r2.children[c2];
+    };
+    const ve = td => { if (!td) return; t.querySelectorAll('td[tabindex="0"]').forEach(x => { x.tabIndex = -1; }); td.tabIndex = 0; elige(td); td.focus({ preventScroll: false }); td.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+    t.addEventListener('click', e => { const td = e.target.closest('td'); if (td) ve(td); });
+    t.addEventListener('keydown', e => {
+      const td = e.target.closest('td'); if (!td) return;
+      const K = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], PageUp: [-10, 0], PageDown: [10, 0], Home: [0, 'ini'], End: [0, 'fin'] }[e.key];
+      if (e.key === 'Enter') { e.preventDefault(); elige(td); return; }
+      if (!K) return; e.preventDefault();
+      ve(e.ctrlKey && e.key === 'Home' ? tb.firstChild.children[1] : e.ctrlKey && e.key === 'End' ? tb.lastChild.lastChild : vaA(td, K[0], K[1]));
+    });
+    const primera = tb.firstChild && tb.firstChild.children[1]; if (primera) primera.tabIndex = 0;
     const w = el('div', 'vt-scroll'); w.append(t); cont.append(barra, w);
     cont.append(el('p', 'fine', conF ? `${conF} ${conF === 1 ? 'celda con fórmula' : 'celdas con fórmula'} (marcadas con una esquina de color). Pulsa «Ver fórmulas» para mostrarlas en la tabla.` : 'Esta hoja no tiene fórmulas.'));
     if (rg.e.r - rg.s.r + 1 > MAXF) cont.append(el('p', 'fine', `Se muestran las primeras ${MAXF} filas de ${rg.e.r - rg.s.r + 1}. Descarga el archivo para verlo entero.`));
@@ -608,6 +621,6 @@ async function abreImagen() {
 
 abrir().catch(e => falla('abrir el visor', e, 'Ha ocurrido un error inesperado en el visor.'));
 </script>
-<script src="temporizador.js?v=20261232"></script>
+<script src="temporizador.js?v=20261233"></script>
 </body>
 </html>

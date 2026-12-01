@@ -949,7 +949,9 @@ a.bib-bloque .fine{color:var(--tinta);opacity:.78}
 .vt-fbarra{display:flex;align-items:baseline;gap:.7rem;margin:0 0 .5rem;padding:.45rem .7rem;border:1px solid var(--linea);border-radius:10px;background:var(--hoja);font:500 .88rem/1.4 var(--sans)}
 .vt-fnom{flex:none;min-width:2.6rem;color:var(--azul)}
 .vt-ftxt{min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
-.vt-hojas .vt-bf{margin-left:auto;border-style:dashed}
+.vt-hojas .vt-bf{margin-left:auto;border:2px solid var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.vt-hojas .vt-bf::before{content:"ƒx";margin-right:.45rem;font-style:italic;font-family:Georgia,serif}
+.vt-hojas .vt-bf[aria-pressed="true"]{background:var(--ok);color:#fff}
 .fc-st-dificil{background:var(--ko-bg);color:var(--ko)}
 .fc-meta-f{color:var(--muted);font-size:.8rem}
 [data-modo=img] .vis-barra .vis-img-ctl{display:inline-flex}

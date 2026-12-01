@@ -1097,7 +1097,7 @@ registrarSW();
 montarShell();
 montarAvisoRed();
 if (!/\/test\.html$/.test(location.pathname)) setTimeout(() => { autoOffline(); }, 4000);          // en un test en curso no se toca la red
-window.addEventListener('online', () => setTimeout(() => { autoOffline(); }, 1500));
+if (!/\/test\.html$/.test(location.pathname)) window.addEventListener('online', () => setTimeout(() => { autoOffline(); }, 1500));
 pintaAvisoToken();
 
 applyTema(getPrefs().tema);
