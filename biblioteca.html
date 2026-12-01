@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261231"></script>
+<script src="puerta.js?v=20261232"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261231">
+<link rel="stylesheet" href="style.css?v=20261232">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261231"></script>
-<script src="vistas.js?v=20261231"></script>
-<script src="biblioteca.js?v=20261231"></script>
+<script src="app.js?v=20261232"></script>
+<script src="vistas.js?v=20261232"></script>
+<script src="biblioteca.js?v=20261232"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -786,7 +786,7 @@ function renderTarjetas() {
   const resumen = l => { const h = l.filter(tarjetaToca).length; return l.length + (l.length === 1 ? ' tarjeta' : ' tarjetas') + (h ? ' · ' + h + ' hoy' : ''); };
   const prog = l => { const p = el('span', 'fc-prog'), i = el('i'); i.style.width = Math.round(l.filter(k => tjEstado(k) === 'dominada').length / l.length * 100) + '%'; p.title = 'Dominadas'; p.setAttribute('aria-hidden', 'true'); p.append(i); return p; };
   const botones = (l, txt, sinPrincipal) => {                       // estudiar solo lo de este grupo
-    const ac = el('div', 'fc-grp-ac'), h = l.filter(tarjetaToca), b1 = el('button', 'btn small fc-est', 'Estudiar ' + (txt === 'este bloque' ? 'bloque' : 'tema')); b1.title = 'Estudiar ' + txt + ' (' + l.length + ')'; b1.setAttribute('aria-label', b1.title);
+    const ac = el('div', 'fc-grp-ac'), h = l.filter(tarjetaToca), b1 = el('button', 'btn small fc-est', (txt === 'este bloque' ? 'Estudiar todo el bloque' : 'Estudiar tema')); b1.title = 'Estudiar ' + txt + ' (' + l.length + ')'; b1.setAttribute('aria-label', b1.title);
     b1.type = 'button'; b1.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cierraTj(); cierraLote(); empieza(l.map(k => k.id)); }); if (!sinPrincipal) ac.append(b1);
     if (h.length && h.length < l.length) { const b2 = el('button', 'btn small ghost', 'Solo las de hoy (' + h.length + ')'); b2.type = 'button'; b2.addEventListener('click', () => { cierraTj(); cierraLote(); empieza(h.map(k => k.id)); }); ac.append(b2); }
     return sinPrincipal ? { ac, b1 } : ac;
@@ -960,6 +960,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261231"></script>
+<script src="temporizador.js?v=20261232"></script>
 </body>
 </html>

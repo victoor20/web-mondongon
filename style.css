@@ -913,6 +913,10 @@ a.bib-bloque .fine{color:var(--tinta);opacity:.78}
 .fc-est:hover{background:var(--azul);color:var(--on-azul)}
 .fc-bq .fc-bq-sum.con-est .fc-bq-nom{flex:1 1 12rem}
 .fc-bq .fc-bq-sum.con-est .fc-prog{margin-left:0}
+.fc-bq-est{background:var(--azul);border-color:var(--azul);color:var(--on-azul);font-weight:700;padding:.3rem .85rem;min-height:2.1rem;font-size:.85rem}
+.fc-bq-est:hover{background:var(--azul);color:var(--on-azul);filter:brightness(1.12)}
+.fc-tm .fc-est{border:1px solid transparent;background:var(--azul-t);color:var(--tinta);font-weight:600;font-size:.74rem;min-height:1.65rem;padding:.1rem .55rem}
+.fc-tm .fc-est:hover{background:var(--azul);color:var(--on-azul)}
 .fc-est::before{content:"";flex:none;border-left:.55em solid currentColor;border-top:.34em solid transparent;border-bottom:.34em solid transparent}
 .vis-zoom #i-ancho,.vis-zoom #i-entera,.vis-zoom #i-real,.vis-zoom #i-gira{font-size:.8rem}
 .vis-barra .vis-img-ctl{display:none;flex-wrap:wrap}
