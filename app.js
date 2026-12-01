@@ -527,7 +527,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
@@ -537,9 +537,14 @@ function delTarjeta(id) {
 function repasaTarjeta(id, sabia) {
   const raw = tarjetasRaw(), k = raw[id]; if (!k || k.del) return;
   const c = sabia ? Math.min((k.c || 0) + 1, CAJAS.length - 1) : 0, f = new Date(); f.setDate(f.getDate() + CAJAS[c]);
-  raw[id] = { ...k, c: c, s: hoyISO(f), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();
+  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? {} : { f: (k.f || 0) + 1, d: 1 }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
 }
 
+const esDificil = k => !!k.d;
+function marcaDificil(id, v) {                                      // meter o sacar una tarjeta de Difíciles a mano (no borra el contador de fallos)
+  const raw = tarjetasRaw(), k = raw[id]; if (!k || k.del) return;
+  raw[id] = { ...k, d: v ? 1 : 0, t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();
+}
 function statsFor(id) {                                              // resultados de un test concreto
   const h = getHist().filter(x => x.id === id);
   if (!h.length) return null;
@@ -950,6 +955,19 @@ async function guardarOffline(items, onProgreso) {
   return meta;
 }
 
+/* guardado automático para usar sin conexión: al abrir la web con internet, este dispositivo se guarda solo los tests y los archivos de Biblioteca */
+const cargaBibJs = () => window.bibAuto ? Promise.resolve() : new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'biblioteca.js'; s.onload = ok; s.onerror = () => ko(new Error('biblioteca.js')); document.head.append(s); });
+let _autoOff = false;
+async function autoOffline(forzar) {
+  if (_autoOff || navigator.onLine === false) return; _autoOff = true;
+  try {
+    const off = offInfo();
+    if (forzar || !off.t || Date.now() - off.t > OFF.maxEdad) { const { items } = await loadCatalog(); await guardarOffline(items); }
+    if (getToken()) { await cargaBibJs(); await bibAuto(forzar); }
+  } catch (e) { /* sin red o sin permiso: se reintenta en la próxima visita */ }
+  finally { _autoOff = false; try { window.dispatchEvent(new Event('ma-bib')); } catch (e) { /* nada */ } }
+}
+
 // Aviso cuando no hay conexión, y sincronización al volver
 let _pideInstalar = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _pideInstalar = e; document.dispatchEvent(new Event('ma-puede-instalar')); });
@@ -1078,6 +1096,8 @@ function mdHtml(txt, suelto) {                                      // suelto: s
 registrarSW();
 montarShell();
 montarAvisoRed();
+if (!/\/test\.html$/.test(location.pathname)) setTimeout(() => { autoOffline(); }, 4000);          // en un test en curso no se toca la red
+window.addEventListener('online', () => setTimeout(() => { autoOffline(); }, 1500));
 pintaAvisoToken();
 
 applyTema(getPrefs().tema);

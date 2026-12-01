@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261230"></script>
+<script src="puerta.js?v=20261231"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261230">
+<link rel="stylesheet" href="style.css?v=20261231">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -80,6 +80,7 @@
       <div class="tj-fila">
         <button type="button" class="btn small" id="t-repasar">Estudiar hoy</button>
         <button type="button" class="btn small ghost" id="t-todas">Estudiar todas</button>
+        <button type="button" class="btn small ghost" id="t-dif">Difíciles</button>
         <label class="tj-sel">De <select id="t-filtro" aria-label="Filtrar por tema"></select></label>
       </div>
       <div class="fc-ops">
@@ -97,7 +98,7 @@
       </div>
       <div class="bib-barra">
         <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
-        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option></select>
+        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option></select>
       </div>
       <div id="t-ets-f" class="fc-chips hide" role="group" aria-label="Filtrar por etiqueta"></div>
     </section>
@@ -163,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261230"></script>
-<script src="vistas.js?v=20261230"></script>
-<script src="biblioteca.js?v=20261230"></script>
+<script src="app.js?v=20261231"></script>
+<script src="vistas.js?v=20261231"></script>
+<script src="biblioteca.js?v=20261231"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -717,7 +718,7 @@ const etqTodas = () => { const t = ETQ_BASE.slice(); tjEtiquetas().forEach(e => 
 const normEt = v => { v = v.trim(); return etqTodas().find(x => x.toLowerCase() === v.toLowerCase()) || v; };
 const filtraTj = lista => {
   const t = $('t-filtro').value, e = $('t-est').value, q = normaBusca($('t-q').value.trim());
-  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || tjEstado(k) === e) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
+  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
 };
 const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
 const SVG = {
@@ -770,11 +771,12 @@ function renderTarjetas() {
     const b = el('button', 'fc-chip' + (e === tjEtq ? ' on' : ''), e || 'Todas las etiquetas'); b.type = 'button'; b.setAttribute('aria-pressed', e === tjEtq ? 'true' : 'false');
     b.addEventListener('click', () => { tjEtq = e; renderTarjetas(); }); fe.append(b);
   });
-  const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dom = vis.filter(k => tjEstado(k) === 'dominada').length;
+  const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dom = vis.filter(k => tjEstado(k) === 'dominada').length, dif = vis.filter(esDificil).length;
   $('t-repasar').textContent = pend ? 'Estudiar hoy (' + pend + ')' : 'Estudiar hoy';
   $('t-todas').textContent = vis.length ? 'Estudiar todas (' + vis.length + ')' : 'Estudiar todas';
   $('t-repasar').disabled = $('t-todas').disabled = !vis.length;
-  $('t-listacab').classList.toggle('hide', !todas.length); const st = $('t-stats'); st.classList.toggle('hide', !todas.length); tjCifras(st, [['Tarjetas', vis.length], ['Para hoy', pend], ['Dominadas', dom]]);
+  $('t-dif').textContent = dif ? 'Difíciles (' + dif + ')' : 'Difíciles'; $('t-dif').disabled = !dif;
+  $('t-listacab').classList.toggle('hide', !todas.length); const st = $('t-stats'); st.classList.toggle('hide', !todas.length); tjCifras(st, [['Tarjetas', vis.length], ['Para hoy', pend], ['Dominadas', dom], ['Difíciles', dif]]);
   if (!todas.length) {
     const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Todavía no tienes tarjetas'), el('p', '', 'Crea una con «Nueva tarjeta» o pega varias de golpe. Cada tarjeta tiene la pregunta delante y la respuesta detrás: pruébate, gírala y marca si la sabías. Las que fallas vuelven antes. Se sincronizan entre tus dispositivos.')); box.append(v); return;
   }
@@ -818,7 +820,9 @@ function renderTarjetas() {
 function itemTj(k) {
   const w = el('div', 'fc-item'), m = el('div', 'fc-meta'), e = tjEstado(k);
   m.append(el('span', 'fc-st fc-st-' + e, ESTADO_TX[e]), el('span', '', e === 'nueva' ? 'Sin repasar' : tarjetaToca(k) ? 'Toca hoy' : 'Próximo repaso: ' + fechaCorta(k.s)));
-  const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar');
+  if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f));
+  const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'), bD = el('button', 'mini', esDificil(k) ? 'Quitar de difíciles' : 'Marcar difícil');
+  bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); renderTarjetas(); });
   bE.type = 'button'; bB.type = 'button';
   bE.addEventListener('click', () => abreTj(k));
   let tB = 0;
@@ -826,7 +830,7 @@ function itemTj(k) {
     if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
     clearTimeout(tB); delTarjeta(k.id); if (tjEdit === k.id) cierraTj(); renderTarjetas(); quitaEst(k.id);
   });
-  ac.append(bE, bB); w.append(carta(k, false), m, ac); return w;
+  ac.append(bE, bD, bB); w.append(carta(k, false), m, ac); return w;
 }
 
 /* formulario: tarjeta nueva o editada */
@@ -934,6 +938,7 @@ function pintaFin(m) {
   renderTarjetas(); b3.focus({ preventScroll: true });
 }
 $('t-repasar').addEventListener('click', () => estudiar(false));
+$('t-dif').addEventListener('click', () => { const l = filtraTj(getTarjetas()).filter(esDificil); if (!l.length) return; cierraTj(); cierraLote(); empieza(l.map(k => k.id)); });
 $('t-todas').addEventListener('click', () => estudiar(true));
 $('t-azar').checked = !!getPrefs().tjAzar; $('t-inv').checked = !!getPrefs().tjInv;
 $('t-azar').addEventListener('change', () => setPref('tjAzar', $('t-azar').checked));
@@ -955,6 +960,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261230"></script>
+<script src="temporizador.js?v=20261231"></script>
 </body>
 </html>

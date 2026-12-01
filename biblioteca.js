@@ -70,6 +70,33 @@ async function bibGuardaCopia(id, blob) { try { const c = await caches.open(BIB.
 async function bibQuitaCopia(id) { try { const c = await caches.open(BIB.cache); await c.delete(copiaReq(id)); } catch (e) { /* nada */ } }
 async function bibCopiasIds() { try { const c = await caches.open(BIB.cache); return new Set((await c.keys()).map(r => r.url.split('/__bib/')[1])); } catch (e) { return new Set(); } }
 
+/* guardado automático: cada dispositivo se baja solo los archivos de Biblioteca que le falten (los más recientes primero) hasta el tope */
+const BIB_TOPE = 300 * 1048576, BIB_AUTO = 'ma2_bibauto', BIB_DATOS = 'ma2_bibdatos';
+const bibAutoEstado = () => jget(localStorage, BIB_AUTO, {});
+const conDatosMoviles = () => { try { const c = navigator.connection; return !!c && !!(c.saveData || c.type === 'cellular'); } catch (e) { return false; } };
+let _bibAuto = null;
+function bibAuto(forzar) {
+  if (_bibAuto) return _bibAuto;
+  _bibAuto = (async () => {
+    if (!getToken() || navigator.onLine === false) return null;
+    const e0 = bibAutoEstado(); let refrescado = false;
+    if (forzar || Date.now() - (e0.tl || 0) > 15 * 60000) { if (await bibRefrescar() !== 'ok') return null; refrescado = true; }
+    const ids = await bibCopiasIds();
+    if (refrescado) for (const id of Array.from(ids)) if (!bibDocs[id] || bibDocs[id].del) { await bibQuitaCopia(id); ids.delete(id); }   // archivos que ya no existen
+    const docs = bibLista().slice().sort((a, b) => (b.t || 0) - (a.t || 0));
+    let usado = docs.filter(d => ids.has(d.id)).reduce((s, d) => s + (d.bytes || 0), 0), fallo = '';
+    const movil = conDatosMoviles() && localStorage.getItem(BIB_DATOS) !== '1';
+    if (!movil) for (const d of docs) {
+      if (ids.has(d.id) || usado + (d.bytes || 0) > BIB_TOPE) continue;
+      try { await bibDescargar(d); usado += d.bytes || 0; ids.add(d.id); }
+      catch (e) { if (e.message === '401' || navigator.onLine === false) { fallo = e.message === '401' ? 'token' : 'red'; break; } }
+    }
+    const est = { tl: refrescado ? Date.now() : (e0.tl || 0), t: Date.now(), n: docs.filter(d => ids.has(d.id)).length, total: docs.length, usado, falta: docs.filter(d => !ids.has(d.id)).length, movil, fallo };
+    jset(localStorage, BIB_AUTO, est); return est;
+  })().catch(() => null).finally(() => { _bibAuto = null; });
+  return _bibAuto;
+}
+
 async function bibDescargar(d) {
   const r = await fetch(ghFileUrl(CFG.datos.repo, bibRuta(d)), { headers: { ...ghHeaders(), 'Accept': 'application/vnd.github.raw' } });
   if (!r.ok) throw new Error(String(r.status));

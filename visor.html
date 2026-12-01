@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261230"></script>
+<script src="puerta.js?v=20261231"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor - Mi Academia</title>
@@ -18,7 +18,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261230">
+<link rel="stylesheet" href="style.css?v=20261231">
 <style>
 .vis-diag{margin:.8rem 0 0;padding:.6rem .75rem;border-radius:10px;background:var(--sel-bg);color:var(--tinta);font:.72rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .vis-diag b{display:block;margin:0 0 .3rem;font:700 .78rem/1.3 var(--sans)}
@@ -87,8 +87,8 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
   <noscript><p class="vis-msg">Este visor necesita JavaScript.</p></noscript>
   <script nomodule>document.getElementById('v-msg').textContent = 'Este navegador es demasiado antiguo para el visor. Vuelve a la Biblioteca y usa «Descargar».';</script>
 </div>
-<script src="app.js?v=20261230"></script>
-<script src="biblioteca.js?v=20261230"></script>
+<script src="app.js?v=20261231"></script>
+<script src="biblioteca.js?v=20261231"></script>
 <script type="module">
 const VIS = { clave: 'ma2_visor', ancho: 900, min: .5, max: 3, paso: .25, maxPx: 16e6 };
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -476,24 +476,45 @@ async function verHoja(box) {
     wb = XLSX.read(t, { type: 'string', FS: FS, raw: true });
   } else wb = XLSX.read(await leerBuf(blob), { type: 'array', cellDates: true });
   const nombres = wb.SheetNames, MAXF = 3000, MAXC = 60;
+  let hoja = 0, formulas = false;
   const tabs = el('div', 'vt-hojas', ''), cont = el('div', 'vt-hoja-cont');
+  const btnF = el('button', 'vt-bf', 'Ver fórmulas'); btnF.type = 'button'; btnF.setAttribute('aria-pressed', 'false');
+  btnF.addEventListener('click', () => { formulas = !formulas; btnF.setAttribute('aria-pressed', String(formulas)); btnF.textContent = formulas ? 'Ver valores' : 'Ver fórmulas'; pinta(hoja); });
   const pinta = i => {
-    tabs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    hoja = i; tabs.querySelectorAll('button:not(.vt-bf)').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
     cont.replaceChildren();
-    const filas = XLSX.utils.sheet_to_json(wb.Sheets[nombres[i]], { header: 1, raw: false, defval: '', blankrows: false });
-    if (!filas.length) { cont.append(el('p', 'vacio-msg', 'Esta hoja está vacía.')); return; }
-    const nc = Math.min(MAXC, Math.max.apply(null, filas.slice(0, MAXF).map(f => f.length))), t = el('table', 'vt-tabla'), th = el('thead'), tb = el('tbody');
-    filas.slice(0, MAXF).forEach((f, r) => {
-      const tr = el('tr');
-      for (let c = 0; c < nc; c++) { const td = el(r === 0 ? 'th' : 'td'); td.textContent = f[c] == null ? '' : String(f[c]); tr.append(td); }
-      (r === 0 ? th : tb).append(tr);
-    });
-    t.append(th, tb); const w = el('div', 'vt-scroll'); w.append(t); cont.append(w);
-    if (filas.length > MAXF) cont.append(el('p', 'fine', `Se muestran las primeras ${MAXF} filas de ${filas.length}. Descarga el archivo para verlo entero.`));
+    const ws = wb.Sheets[nombres[i]];
+    if (!ws || !ws['!ref']) { cont.append(el('p', 'vacio-msg', 'Esta hoja está vacía.')); return; }
+    const rg = XLSX.utils.decode_range(ws['!ref']), nf = Math.min(rg.e.r - rg.s.r + 1, MAXF), nc = Math.min(rg.e.c - rg.s.c + 1, MAXC);
+    const barra = el('div', 'vt-fbarra'), nom = el('b', 'vt-fnom', ''), fx = el('span', 'vt-ftxt', 'Toca una celda para ver su fórmula o su valor.');
+    barra.append(nom, fx);
+    const t = el('table', 'vt-tabla'), th = el('thead'), tb = el('tbody'), cab = el('tr'); cab.append(el('th', 'vt-esq', ''));
+    for (let c = 0; c < nc; c++) cab.append(el('th', '', XLSX.utils.encode_col(rg.s.c + c)));
+    th.append(cab);
+    let conF = 0;
+    for (let r = 0; r < nf; r++) {
+      const tr = el('tr'); tr.append(el('th', 'vt-rn', String(rg.s.r + r + 1)));
+      for (let c = 0; c < nc; c++) {
+        const dir = XLSX.utils.encode_cell({ r: rg.s.r + r, c: rg.s.c + c }), cel = ws[dir], td = el('td');
+        const val = cel ? (cel.w != null ? String(cel.w) : cel.v != null ? String(cel.v) : '') : '';
+        td.dataset.a = dir; td.tabIndex = 0;
+        if (cel && cel.f) { conF++; td.classList.add('tf'); td.dataset.f = '=' + cel.f; }
+        td.dataset.v = val; td.textContent = formulas && cel && cel.f ? '=' + cel.f : val;
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    t.append(th, tb);
+    const elige = td => { if (!td || !td.dataset.a) return; t.querySelectorAll('td.sel').forEach(x => x.classList.remove('sel')); td.classList.add('sel'); nom.textContent = td.dataset.a; fx.textContent = td.dataset.f ? td.dataset.f + (td.dataset.v ? '   →   ' + td.dataset.v : '') : (td.dataset.v || '(vacía)'); };
+    t.addEventListener('click', e => elige(e.target.closest('td')));
+    t.addEventListener('keydown', e => { if (e.key === 'Enter') elige(e.target.closest('td')); });
+    const w = el('div', 'vt-scroll'); w.append(t); cont.append(barra, w);
+    cont.append(el('p', 'fine', conF ? `${conF} ${conF === 1 ? 'celda con fórmula' : 'celdas con fórmula'} (marcadas con una esquina de color). Pulsa «Ver fórmulas» para mostrarlas en la tabla.` : 'Esta hoja no tiene fórmulas.'));
+    if (rg.e.r - rg.s.r + 1 > MAXF) cont.append(el('p', 'fine', `Se muestran las primeras ${MAXF} filas de ${rg.e.r - rg.s.r + 1}. Descarga el archivo para verlo entero.`));
   };
   if (nombres.length > 1) nombres.forEach((n, i) => { const b = el('button', '', n); b.type = 'button'; b.addEventListener('click', () => pinta(i)); tabs.append(b); });
-  if (nombres.length > 1) box.append(tabs);
-  box.append(cont); pinta(0);
+  if (doc.ext !== 'csv') tabs.append(btnF);
+  box.append(tabs, cont); pinta(0);
 }
 async function verDocx(box) {
   await cargaScript(VEND + 'mammoth.browser.min.js');
@@ -587,6 +608,6 @@ async function abreImagen() {
 
 abrir().catch(e => falla('abrir el visor', e, 'Ha ocurrido un error inesperado en el visor.'));
 </script>
-<script src="temporizador.js?v=20261230"></script>
+<script src="temporizador.js?v=20261231"></script>
 </body>
 </html>
