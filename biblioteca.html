@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261233"></script>
+<script src="puerta.js?v=20261234"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261233">
+<link rel="stylesheet" href="style.css?v=20261234">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261233"></script>
-<script src="vistas.js?v=20261233"></script>
-<script src="biblioteca.js?v=20261233"></script>
+<script src="app.js?v=20261234"></script>
+<script src="vistas.js?v=20261234"></script>
+<script src="biblioteca.js?v=20261234"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -357,25 +357,27 @@ function vistaBloque(box, sub) {
     const c = el('div', 'bib-tb'); listaDocs(c, docs.filter(esGeneral), 'general', ''); w.append(c);
   } else {
     b.temas.forEach(t => {
-      const todosT = docs.filter(d => d.tema === t.id), lista = todosT.filter(d => d.tipo !== 'Ejercicios'), ej = todosT.filter(d => d.tipo === 'Ejercicios'), det = el('details', 'bib-tema'); det.id = 'bt-' + t.id;
+      const todosT = docs.filter(d => d.tema === t.id), aparte = GRUPOS.map(g => ({ g, l: todosT.filter(d => d.tipo === g.tipo) })).filter(x => x.l.length), lista = todosT.filter(d => !GRUPOS.some(g => g.tipo === d.tipo)), det = el('details', 'bib-tema'); det.id = 'bt-' + t.id;
       det.open = !!abierto[t.id];                                   // todo plegado al entrar; se abre lo que tú abras
       det.addEventListener('toggle', () => { abierto[t.id] = det.open; });
-      let d2 = null; const bEj = ej.length ? el('button', 'tej', 'Ejercicios (' + ej.length + ')') : null;
-      if (bEj) {                                                    // lleva directo a los ejercicios de este tema
-        bEj.type = 'button'; bEj.title = 'Ir a los ejercicios de este tema';
-        bEj.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; if (d2) { d2.open = true; abierto['ej-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
-      }
-      const sum = el('summary', 'bib-ts');
-      sum.append(el('span', 'tid', codigoTema(t.id)), el('span', 'tname', t.corto), el('span', 'tn' + (lista.length ? '' : ' cero'), lista.length ? plural(lista.length, 'documento', 'documentos') : (ej.length ? '' : 'sin documentos')), bEj || '', el('span', 'chev'));
+      const sum = el('summary', 'bib-ts'), apartes = [];            // Ejercicios y Tests van agrupados aparte, cada uno con su botón de color
+      sum.append(el('span', 'tid', codigoTema(t.id)), el('span', 'tname', t.corto), el('span', 'tn' + (lista.length ? '' : ' cero'), lista.length ? plural(lista.length, 'documento', 'documentos') : (aparte.length ? '' : 'sin documentos')));
+      aparte.forEach(({ g, l }) => {
+        const bt = el('button', 'tej ' + g.cls, g.chip + ' (' + l.length + ')'); bt.type = 'button'; bt.title = 'Ir a ' + g.donde + ' de este tema';
+        const d2 = el('details', 'bib-ej ' + g.cls); apartes.push({ g, l, d2 });
+        bt.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; d2.open = true; abierto[g.clave + '-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+        sum.append(bt);
+      });
+      sum.append(el('span', 'chev'));
       det.append(sum);
       const c = el('div', 'bib-tb'); listaDocs(c, lista, t.id, t.id); det.append(c);
-      if (ej.length) {                                              // los ejercicios prácticos, aparte y plegados
-        const eb = el('div', 'bib-tb bib-ejw'), s2 = el('summary', '', 'Ejercicios prácticos (' + ej.length + ')');
-        d2 = el('details', 'bib-ej'); d2.append(s2); ej.slice().sort((x, y) => x.titulo.localeCompare(y.titulo, 'es', { numeric: true, sensitivity: 'base' })).forEach(d => d2.append(filaDoc(d)));
-        const sj = el('button', 'mini azul', 'Subir ejercicio'); sj.type = 'button'; sj.addEventListener('click', () => abrirForm(null, t.id, 'Ejercicios')); d2.append(sj);
-        d2.open = !!abierto['ej-' + t.id]; d2.addEventListener('toggle', () => { abierto['ej-' + t.id] = d2.open; });
+      apartes.forEach(({ g, l, d2 }) => {                           // cada grupo, aparte y plegado
+        const eb = el('div', 'bib-tb bib-ejw'), s2 = el('summary', '', g.titulo + ' (' + l.length + ')');
+        d2.append(s2); l.slice().sort((x, y) => x.titulo.localeCompare(y.titulo, 'es', { numeric: true, sensitivity: 'base' })).forEach(d => d2.append(filaDoc(d)));
+        const sj = el('button', 'mini azul', g.subir); sj.type = 'button'; sj.addEventListener('click', () => abrirForm(null, t.id, g.tipo)); d2.append(sj);
+        d2.open = !!abierto[g.clave + '-' + t.id]; d2.addEventListener('toggle', () => { abierto[g.clave + '-' + t.id] = d2.open; });
         eb.append(d2); det.append(eb);
-      }
+      });
       w.append(det);
     });
   }
@@ -385,6 +387,10 @@ function vistaBloque(box, sub) {
     if (r) { r.open = true; r.scrollIntoView({ block: 'center' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
   }
 }
+const GRUPOS = [                                                  // tipos que no se apilan con el resto del material de cada tema
+  { tipo: 'Ejercicios', clave: 'ej', cls: 'g-ej', chip: 'Ejercicios', titulo: 'Ejercicios prácticos', donde: 'los ejercicios', subir: 'Subir ejercicio' },
+  { tipo: 'Test PDF', clave: 'tp', cls: 'g-tp', chip: 'Tests', titulo: 'Tests', donde: 'los tests', subir: 'Subir test' },
+];
 function filaDoc(d) {
   const f = el('article', 'doc');
   f.append(el('span', 'doc-ext', d.ext.toUpperCase().slice(0, 4)));
@@ -960,6 +966,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261233"></script>
+<script src="temporizador.js?v=20261234"></script>
 </body>
 </html>

@@ -951,7 +951,7 @@ a.bib-bloque .fine{color:var(--tinta);opacity:.78}
 .vt-ftxt{min-width:0;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
 .vt-hojas .vt-bf{margin-left:auto;border:2px solid var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
 .vt-hojas .vt-bf::before{content:"ƒx";margin-right:.45rem;font-style:italic;font-family:Georgia,serif}
-.vt-hojas .vt-bf[aria-pressed="true"]{background:var(--ok);color:#fff}
+.vt-hojas .vt-bf[aria-pressed="true"]{background:var(--ok);color:var(--hoja)}
 .fc-st-dificil{background:var(--ko-bg);color:var(--ko)}
 .fc-meta-f{color:var(--muted);font-size:.8rem}
 [data-modo=img] .vis-barra .vis-img-ctl{display:inline-flex}
@@ -1451,6 +1451,9 @@ html.anim-hoja .textLayer{visibility:hidden}
 .tj-listacab{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:1.5rem 0 .7rem}
 .tj-listacab .tj-t{margin:0}
 .bib-ts button.tej{background:transparent;cursor:pointer}
+.bib-ts .tej.g-tp{border-color:var(--azul);color:var(--azul)}
+.bib-ts button.tej.g-tp:hover,.bib-ts button.tej.g-tp:focus-visible{background:var(--azul);color:var(--on-azul)}
+.bib-ej.g-tp>summary{color:var(--azul)}
 .bib-ts button.tej:hover,.bib-ts button.tej:focus-visible{background:var(--bc);color:var(--hoja)}
 .sk-btn{visibility:hidden}
 
