@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261227"></script>
+<script src="puerta.js?v=20261228"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261227">
+<link rel="stylesheet" href="style.css?v=20261228">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261227"></script>
-<script src="vistas.js?v=20261227"></script>
-<script src="biblioteca.js?v=20261227"></script>
+<script src="app.js?v=20261228"></script>
+<script src="vistas.js?v=20261228"></script>
+<script src="biblioteca.js?v=20261228"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -515,7 +515,17 @@ async function renderNotas(forzar) {
   libres.forEach(n => aT(n.tema && _temario.byId[n.tema] ? n.tema : 'General').push({ libre: n }));
   keys.forEach(k => { const q = qsNotas && qsNotas[k]; aT(q ? q.tema : 'General').push({ k: k, q: q, texto: notas[k] }); });
   const orden = Object.keys(_temario.byId), ids = Object.keys(grupos).sort((a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999));
-  const ab = notasAbiertas;
+  const ab = notasAbiertas, bN = {}, bCu = {};                       // los temas se agrupan en su bloque, plegado de entrada
+  ids.forEach(t => { const b = bloqueOf(t); if (b) bN[b] = (bN[b] || 0) + grupos[t].length; });
+  const cuerpoB = b => {
+    if (!b || !bN[b]) return null; if (bCu[b]) return bCu[b];
+    const bq = _temario.bloques.find(x => x.id === b); if (!bq) return null;
+    const B = el('details', 'fc-bq nt-bq'), s = el('summary', 'fc-bq-sum'), cu = el('div', 'fc-bq-cuerpo');
+    B.dataset.b = b; B.dataset.bq = b; B.open = notasBq.has(b);
+    s.append(el('span', 'fc-bq-cod', 'Bloque ' + b), el('span', 'fc-bq-nom', bq.titulo), el('span', 'notas-n', bN[b] + (bN[b] === 1 ? ' nota' : ' notas')));
+    s.addEventListener('click', () => setTimeout(() => { if (!$('n-q').value && !$('n-fet').value) { if (B.open) notasBq.add(b); else notasBq.delete(b); } }, 0));
+    B.append(s, cu); box.append(B); return (bCu[b] = cu);
+  };
   ids.forEach(t => {
     const g = el('details', 'nt-g'), tt = _temario.byId[t], num = grupos[t].length;
     g.dataset.b = bloqueOf(t) || 'x'; g.dataset.t = t; g.open = ab.has(t);
@@ -535,7 +545,7 @@ async function renderNotas(forzar) {
       if (n.q) { const a = el('a', 'mini', 'Abrir el test'); a.href = 'test.html?t=' + encodeURIComponent(n.q.testId); c.querySelector('.nota-cuerpo').append(a); }
       cuerpo.append(c);
     });
-    box.append(g);
+    (cuerpoB(bloqueOf(t)) || box).append(g);
   });
   const sel = $('n-fet'), prev = sel.value, ets = [];
   libres.forEach(n => { if (n.et && ets.indexOf(n.et) < 0) ets.push(n.et); });
@@ -544,7 +554,7 @@ async function renderNotas(forzar) {
   sel.value = ets.indexOf(prev) >= 0 ? prev : '';
   notasCargadas = true; filtraNotas();
 }
-const notasAbiertas = new Set();
+const notasAbiertas = new Set(), notasBq = new Set();
 const normaBusca = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function filtraNotas() {                                           // busca por texto y por etiqueta; abre los temas con resultados
   const q = normaBusca($('n-q').value.trim()), et = $('n-fet').value, activo = !!(q || et); let total = 0;
@@ -552,6 +562,9 @@ function filtraNotas() {                                           // busca por 
     let n = 0;
     g.querySelectorAll('details.nota-card').forEach(d => { const ok = (!q || (d.dataset.q || '').indexOf(q) >= 0) && (!et || d.dataset.et === et); d.hidden = !ok; if (ok) n++; });
     g.hidden = !n; total += n; g.open = activo ? n > 0 : notasAbiertas.has(g.dataset.t);
+  });
+  document.querySelectorAll('#notas details.nt-bq').forEach(B => {
+    const n = B.querySelectorAll('.nt-g:not([hidden])').length; B.hidden = !n; B.open = activo ? n > 0 : notasBq.has(B.dataset.bq);
   });
   $('n-nada').classList.toggle('hide', !activo || total > 0);
 }
@@ -661,7 +674,7 @@ function tarjetaLibre(n) {
 }
 $('n-todas').addEventListener('click', () => {                      // abrir o cerrar todos los temas y notas de golpe
   const ds = Array.prototype.slice.call(document.querySelectorAll('#notas details:not([hidden])')), abrir = ds.some(d => !d.open);
-  ds.forEach(d => { d.open = abrir; if (d.dataset.t && !$('n-q').value && !$('n-fet').value) { if (abrir) notasAbiertas.add(d.dataset.t); else notasAbiertas.delete(d.dataset.t); } });
+  ds.forEach(d => { d.open = abrir; if (!$('n-q').value && !$('n-fet').value) { if (d.dataset.bq) { if (abrir) notasBq.add(d.dataset.bq); else notasBq.delete(d.dataset.bq); } else if (d.dataset.t) { if (abrir) notasAbiertas.add(d.dataset.t); else notasAbiertas.delete(d.dataset.t); } } });
   $('n-todas').textContent = abrir ? 'Cerrar todo' : 'Abrir todo';
 });
 const ETQ_NOTAS = ['Apuntes', 'Fallos de test propio', 'Dudas', 'Resumen'];
@@ -771,7 +784,7 @@ function renderTarjetas() {
   const resumen = l => { const h = l.filter(tarjetaToca).length; return l.length + (l.length === 1 ? ' tarjeta' : ' tarjetas') + (h ? ' · ' + h + ' hoy' : ''); };
   const prog = l => { const p = el('span', 'fc-prog'), i = el('i'); i.style.width = Math.round(l.filter(k => tjEstado(k) === 'dominada').length / l.length * 100) + '%'; p.title = 'Dominadas'; p.setAttribute('aria-hidden', 'true'); p.append(i); return p; };
   const botones = (l, txt, sinPrincipal) => {                       // estudiar solo lo de este grupo
-    const ac = el('div', 'fc-grp-ac'), h = l.filter(tarjetaToca), b1 = el('button', 'btn small', 'Estudiar ' + txt + ' (' + l.length + ')');
+    const ac = el('div', 'fc-grp-ac'), h = l.filter(tarjetaToca), b1 = el('button', 'btn small fc-est', 'Estudiar'); b1.title = 'Estudiar ' + txt + ' (' + l.length + ')'; b1.setAttribute('aria-label', b1.title);
     b1.type = 'button'; b1.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cierraTj(); cierraLote(); empieza(l.map(k => k.id)); }); if (!sinPrincipal) ac.append(b1);
     if (h.length && h.length < l.length) { const b2 = el('button', 'btn small ghost', 'Solo las de hoy (' + h.length + ')'); b2.type = 'button'; b2.addEventListener('click', () => { cierraTj(); cierraLote(); empieza(h.map(k => k.id)); }); ac.append(b2); }
     return sinPrincipal ? { ac, b1 } : ac;
@@ -780,16 +793,17 @@ function renderTarjetas() {
     const g = el('details', 'nt-g fc-tm'), tt = _temario.byId[t], h = el('summary', 'notas-t nt-sum');
     g.dataset.b = bq; g.dataset.t = t; g.open = activo || tjAb.has(t);
     if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'Sin tema'));
-    h.append(prog(l), el('span', 'notas-n', resumen(l)));
+    const bt = botones(l, tt ? 'este tema' : 'las tarjetas sin tema', true);
+    h.append(bt.b1, prog(l), el('span', 'notas-n', resumen(l)));
     h.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (g.open) tjAb.add(t); else tjAb.delete(t); tjGuardaUi(); } etiquetaAbrir(); }, 0));
     const gr = el('div', 'fc-grid'); l.forEach(k => gr.append(itemTj(k)));
-    g.append(h, botones(l, tt ? 'este tema' : 'las tarjetas sin tema'), gr); return g;
+    g.append(h); if (bt.ac.childNodes.length) g.append(bt.ac); g.append(gr); return g;
   };
   _temario.bloques.filter(bq => porB[bq.id]).forEach(bq => {
     const temas = Object.keys(porB[bq.id]).sort((x, y) => ordenT.indexOf(x) - ordenT.indexOf(y)), todas = [].concat.apply([], temas.map(t => porB[bq.id][t]));
     const B = el('details', 'fc-bq'), s = el('summary', 'fc-bq-sum'), cu = el('div', 'fc-bq-cuerpo');
     B.dataset.b = bq.id; B.dataset.bq = bq.id; B.open = activo || !tjCe.has(bq.id);
-    const bb = temas.length > 1 ? botones(todas, 'este bloque', true) : null;
+    const bb = botones(todas, 'este bloque', true);
     s.append(el('span', 'fc-bq-cod', 'Bloque ' + bq.id), el('span', 'fc-bq-nom', bq.titulo));
     if (bb) { s.classList.add('con-est'); bb.b1.classList.add('fc-bq-est'); s.append(bb.b1); }
     s.append(prog(todas), el('span', 'notas-n', resumen(todas)));
@@ -941,6 +955,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261227"></script>
+<script src="temporizador.js?v=20261228"></script>
 </body>
 </html>

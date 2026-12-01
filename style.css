@@ -879,6 +879,11 @@ a.bib-bloque .fine{color:var(--tinta);opacity:.78}
 .vis-busca input:focus-visible,.vis-busca button:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .vis-cuenta{min-width:5.5rem;font-size:.82rem;color:var(--muted)}
 @media(max-width:560px){.vis-barra{padding:.5rem}.vis-t{flex:1 1 0}}
+.fc-est{flex:none;align-self:center;min-height:1.9rem;padding:.2rem .7rem;gap:.35rem;border-radius:8px;font-size:.8rem;background:transparent;color:var(--azul)}
+.fc-est:hover{background:var(--azul);color:var(--on-azul)}
+.fc-bq .fc-bq-sum.con-est .fc-bq-nom{flex:1 1 12rem}
+.fc-bq .fc-bq-sum.con-est .fc-prog{margin-left:0}
+.fc-est::before{content:"";flex:none;border-left:.55em solid currentColor;border-top:.34em solid transparent;border-bottom:.34em solid transparent}
 .vis-zoom #i-ancho,.vis-zoom #i-entera,.vis-zoom #i-real,.vis-zoom #i-gira{font-size:.8rem}
 .vis-barra .vis-img-ctl{display:none;flex-wrap:wrap}
 [data-modo] .vis-barra .vis-pag,[data-modo] .vis-barra .vis-zoom:not(.vis-img-ctl),[data-modo] #v-buscar,[data-modo] .vis-busca,[data-modo] .vis-pags{display:none}
