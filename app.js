@@ -331,7 +331,11 @@ async function refrescarTodo(btn) {
    Lo borrado queda como «tumba» ({del:true,t}) para que el borrado también se sincronice. */
 const nowT = () => Date.now();
 const getHist = () => jget(localStorage, LS.hist, []);
-function addHist(entry) { const h = getHist(); h.unshift(entry); jset(localStorage, LS.hist, h.slice(0, 1000)); }
+function addHist(entry) {
+  const h = getHist(); h.unshift(entry);
+  const g = h.slice(0, 1000); g.forEach((e, i) => { if (i >= 150 && e.det) delete e.det; });   // el detalle pregunta a pregunta se conserva en los 150 intentos más recientes
+  jset(localStorage, LS.hist, g);
+}
 const vivos = raw => { const o = {}; Object.entries(raw || {}).forEach(([k, v]) => { if (v && !v.del) o[k] = v; }); return o; };
 const getErr = () => vivos(jget(localStorage, LS.err, {}));      // errores: preguntas falladas
 const getDud = () => vivos(jget(localStorage, LS.dud, {}));      // dudas: preguntas con estrella
