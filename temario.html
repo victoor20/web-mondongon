@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261234"></script>
+<script src="puerta.js?v=20261235"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temario - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261234">
+<link rel="stylesheet" href="style.css?v=20261235">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -26,11 +26,102 @@
     <p class="entradilla">6 bloques y 45 temas. Abre un bloque para ver sus temas, practicar y repasar errores. El porcentaje es tu acierto en los últimos 3 intentos de cada tema.</p>
   </div>
   <div class="chips origen bib-or" id="t-origen"></div>
+  <details class="itin" id="itin"><summary class="itin-sum"><span class="itin-t">Itinerario de estudio de la academia</span><span class="itin-res" id="itin-res"></span><span class="chev"></span></summary><div id="itin-cuerpo"></div></details>
   <div id="temario"></div>
 </div>
-<script src="app.js?v=20261234"></script>
-<script src="vistas.js?v=20261234"></script>
+<script src="app.js?v=20261235"></script>
+<script src="vistas.js?v=20261235"></script>
 <script>
+const ITIN = [
+  ["B1T01 01", "Constitución Española", "I-1"],
+  ["B1T01 02", "Tribunal Constitucional", "I-1"],
+  ["B1T01 04", "Defensor del Pueblo", "I-1"],
+  ["B1T01 03", "Reforma de la Constitución", "I-1"],
+  ["B1T02", "Jefatura del Estado", "I-2"],
+  ["B1T03", "Cortes Generales", "I-3"],
+  ["B1T04", "El Poder Judicial", "I-4"],
+  ["B1T05", "Gobierno y Administración", "I-5"],
+  ["B3T01", "Las fuentes del derecho administrativo", "III-1"],
+  ["B4T01", "Personal al servicio de las AAPP", "IV-1"],
+  ["B4T02", "Selección de personal", "IV-2"],
+  ["B4T03", "El personal funcionario al servicio de las AAPP", "IV-3"],
+  ["B4T04", "Adquisición y pérdida de la condición de funcionario", "IV-4"],
+  ["B4T05", "Provisión de puestos de trabajo", "IV-5"],
+  ["B4T06", "Incompatibilidades. Régimen disciplinario", "IV-6"],
+  ["B4T07", "Régimen de SS de los funcionarios", "IV-7"],
+  ["B4T08", "Personal laboral al servicio de las AAPP", "IV-8"],
+  ["B4T09", "Régimen de SS del personal laboral", "IV-9"],
+  ["B3T02", "El acto administrativo", "III-2"],
+  ["B3T03 01", "Las Leyes del Procedimiento Administrativo (1)", "III-3"],
+  ["B3T03 02", "Las Leyes del Procedimiento Administrativo (2)", "III-3"],
+  ["B3T03 03", "Las Leyes del Procedimiento Administrativo (3)", "III-3"],
+  ["B3T03 04", "Las Leyes del Procedimiento Administrativo (4)", "III-3"],
+  ["B3T03 05", "Las Leyes del Procedimiento Administrativo (5)", "III-3"],
+  ["B3T06", "La responsabilidad patrimonial de las Administraciones públicas", "III-6"],
+  ["B5T01", "El presupuesto", "V-1"],
+  ["B5T02", "El presupuesto del Estado en España", "V-2"],
+  ["B5T03", "El procedimiento administrativo de ejecución del gasto", "V-3"],
+  ["B5T04", "Las retribuciones e indemnizaciones de los funcionarios", "V-4"],
+  ["B5T05", "Gastos para la compra de bienes y servicios", "V-5"],
+  ["B5T06", "Gestión económica y financiera de los contratos del sector público", "V-6"],
+  ["B1T06", "Gobierno Abierto", "I-6"],
+  ["B1T07", "Ley de Transparencia", "I-7"],
+  ["B1T08", "La AGE", "I-8"],
+  ["B1T09", "Organización territorial del Estado", "I-9"],
+  ["B1T10", "Administración local", "I-10"],
+  ["B3T05", "Procedimientos y formas de la actividad administrativa", "III-5"],
+  ["B2T01", "Atención al público", "II-1"],
+  ["B2T02", "Información administrativa", "II-2"],
+  ["B2T03", "Administración electrónica y servicios al ciudadano", "II-3"],
+  ["B2T04", "Protección de datos", "II-4"],
+  ["B3T04 01", "Los contratos del sector público (1)", "III-4"],
+  ["B3T04 03", "Los contratos del sector público (3)", "III-4"],
+  ["B3T04 02", "Los contratos del sector público (2)", "III-4"],
+  ["B1T11", "La Unión Europea", "I-11"],
+  ["B3T07", "Políticas Sociales", "III-7"],
+  ["B3T07 02", "Políticas de igualdad y contra la VG (2)", "III-7"],
+  ["B3T07 03", "Políticas de igualdad y contra la VG (3)", "III-7"],
+  ["B3T07 04", "Políticas de igualdad y contra la VG (4)", "III-7"],
+  ["B6T01", "Informática básica", "VI-1"],
+  ["B6T02", "Introducción al sistema operativo", "VI-2"],
+  ["B6T03", "El explorador de Windows", "VI-3"],
+  ["B6T04", "Procesadores de texto", "VI-4"],
+  ["B6T05", "Hojas de cálculo", "VI-5"],
+  ["B6T06", "Bases de datos", "VI-6"],
+  ["B6T07", "Correo electrónico", "VI-7"],
+  ["B6T08", "Red Internet", "VI-8"]
+];
+const itKey = i => 'p' + String(i + 1).padStart(2, '0');
+function renderItin() {
+  const cuerpo = $('itin-cuerpo'), raw = itinRaw(), hoy = hoyISO();
+  const hechos = ITIN.filter((x, i) => (raw[itKey(i)] || {}).d).length, sig = ITIN.findIndex((x, i) => !(raw[itKey(i)] || {}).d);
+  $('itin-res').textContent = hechos + ' de ' + ITIN.length + (sig >= 0 ? ' · toca: ' + ITIN[sig][0] : ' · completado');
+  cuerpo.replaceChildren();
+  const ctl = el('div', 'itin-ctl'), fi = el('input'), nd = el('input'), bR = el('button', 'mini azul', 'Repartir fechas'), bQ = el('button', 'mini', 'Quitar fechas');
+  fi.type = 'date'; fi.value = hoy; fi.setAttribute('aria-label', 'Primera fecha'); nd.type = 'number'; nd.min = 1; nd.max = 60; nd.value = 3; nd.setAttribute('aria-label', 'Días entre pasos');
+  bR.type = bQ.type = 'button';
+  bR.addEventListener('click', () => {                          // los pasos sin hacer, en orden, uno cada N días desde la fecha elegida
+    const n = Math.max(1, parseInt(nd.value, 10) || 1), base = new Date(fi.value + 'T12:00:00'); if (isNaN(base)) return;
+    let k = 0; ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).d) return; const d = new Date(base); d.setDate(d.getDate() + k * n); setItin(itKey(i), { f: hoyISO(d) }); k++; });
+    renderItin();
+  });
+  bQ.addEventListener('click', () => { ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).f) setItin(itKey(i), { f: '' }); }); renderItin(); });
+  ctl.append(el('span', 'fine', 'Un paso cada'), nd, el('span', 'fine', 'días desde'), fi, bR, bQ);
+  cuerpo.append(el('p', 'fine itin-nota', 'Orden de estudio previsto por la academia, de principio a fin. Marca cada paso al terminarlo y pon la fecha que quieras; los pasos con la fecha pasada y sin hacer se marcan en rojo.'), ctl);
+  const ol = el('ol', 'itin-l');
+  ITIN.forEach((x, i) => {
+    const k = itKey(i), v = raw[k] || {}, li = el('li', 'itin-p' + (v.d ? ' hecho' : '') + (i === sig ? ' sig' : '') + (!v.d && v.f && v.f < hoy ? ' atras' : ''));
+    const ck = el('input'); ck.type = 'checkbox'; ck.checked = !!v.d; ck.setAttribute('aria-label', 'Hecho: ' + x[1]);
+    ck.addEventListener('change', () => { setItin(k, { d: ck.checked ? 1 : 0 }); renderItin(); });
+    const a = el('a', 'itin-n', x[1]); a.href = '#tema-' + x[2]; a.title = 'Ir al tema ' + codigoTema(x[2]);
+    const fe = el('input', 'itin-f'); fe.type = 'date'; fe.value = v.f || ''; fe.setAttribute('aria-label', 'Fecha prevista: ' + x[1]);
+    fe.addEventListener('change', () => { setItin(k, { f: fe.value }); renderItin(); });
+    li.append(ck, el('span', 'itin-c', x[0]), a, el('span', 'itin-tm', codigoTema(x[2])), fe);
+    if (i === sig) li.append(el('span', 'itin-ahora', 'Toca ahora'));
+    ol.append(li);
+  });
+  cuerpo.append(ol);
+}
 function temaRow(t) {
   const c = cnt[t.id], a = TS[t.id], r = reciente(t.id), ne = errC[t.id] || 0, nd = dudC[t.id] || 0;
   const row = el('div', 'tema' + (c ? '' : ' vacio')); row.id = 'tema-' + t.id; row.title = t.oficial;
@@ -92,12 +183,12 @@ function irAHash() {
 function pintaOrigen() { chipsFuente($('t-origen'), () => { computeData(); renderTemario(); pintaOrigen(); }); }
 async function init() {
   usaFuente = true;
-  await loadTemario(); computeData(); renderTemario(); irAHash();
+  await loadTemario(); computeData(); renderTemario(); renderItin(); irAHash();
   await cargarCatalogo(); renderTemario(); pintaOrigen(); irAHash();
 }
 window.addEventListener('hashchange', irAHash);
 init();
 </script>
-<script src="temporizador.js?v=20261234"></script>
+<script src="temporizador.js?v=20261235"></script>
 </body>
 </html>
