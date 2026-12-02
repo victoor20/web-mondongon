@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261238"></script>
+<script src="puerta.js?v=20261239"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261238">
+<link rel="stylesheet" href="style.css?v=20261239">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,12 +164,12 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261238"></script>
-<script src="vistas.js?v=20261238"></script>
-<script src="biblioteca.js?v=20261238"></script>
+<script src="app.js?v=20261239"></script>
+<script src="vistas.js?v=20261239"></script>
+<script src="biblioteca.js?v=20261239"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
-let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
+let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false, notaPend = null;   // notaPend: nota que se abre al llegar a la pestaña Notas
 function leerRuta() {
   const p = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   return { tab: TABS.includes(p[0]) ? p[0] : 'material', sub: p[1] || '' };
@@ -184,7 +184,7 @@ function ruta(nav) {
     if (on && enfocarTab) b.focus();
   });
   enfocarTab = false;
-  if (vista.tab === 'notas') renderNotas();
+  if (vista.tab === 'notas') { renderNotas(); if (notaPend) { const p = notaPend; notaPend = null; abreNota(p[0], p[1]); } }
   if (vista.tab === 'tarjetas') renderTarjetas();
   if (vista.tab === 'material') {
     renderMaterial();
@@ -288,8 +288,8 @@ function renderMaterial() {
   if (enBloque) vistaBloque(box, vista.sub); else if (q) vistaBusqueda(box, q); else vistaBloques(box);
 }
 function vistaBusqueda(box, q) {
-  const docs = bibVisibles().filter(d => d.titulo.toLowerCase().includes(q));
-  if (!docs.length) { box.append(el('p', 'vacio-msg', 'Ningún documento coincide con la búsqueda.')); return; }
+  const docs = bibVisibles().filter(d => [d.titulo, d.tipo, d.origen, d.tema ? temaLabel(d.tema) : 'general'].join(' ').toLowerCase().includes(q));   // título, tipo, origen y tema
+  if (!docs.length) { box.append(el('p', 'vacio-msg', 'Ningún documento coincide con la búsqueda (hay ' + bibLista().length + ' en este dispositivo).')); return; }
   const grupos = {}; docs.forEach(d => { const t = esGeneral(d) ? '' : d.tema; (grupos[t] = grupos[t] || []).push(d); });
   const orden = Object.keys(_temario.byId);
   Object.keys(grupos).sort((a, b) => (a ? orden.indexOf(a) + 1 || 998 : 999) - (b ? orden.indexOf(b) + 1 || 998 : 999)).forEach(t => {
@@ -371,6 +371,12 @@ function vistaBloque(box, sub) {
         bt.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; d2.open = true; abierto[g.clave + '-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
         sum.append(bt);
       });
+      const ns = getLibres().filter(n => n.tema === t.id), dn = el('details', 'bib-ej g-nt');   // «Mis notas»: aparte de los documentos, con su chip solo si hay notas
+      if (ns.length) {
+        const bn = el('button', 'tej g-nt', 'Notas (' + ns.length + ')'); bn.type = 'button'; bn.title = 'Ir a tus notas de este tema';
+        bn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; dn.open = true; abierto['nt-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+        sum.append(bn);
+      }
       sum.append(el('span', 'chev'));
       det.append(sum);
       const c = el('div', 'bib-tb'); listaDocs(c, lista, t.id, t.id); det.append(c);
@@ -381,6 +387,11 @@ function vistaBloque(box, sub) {
         d2.open = !!abierto[g.clave + '-' + t.id]; d2.addEventListener('toggle', () => { abierto[g.clave + '-' + t.id] = d2.open; });
         eb.append(d2); det.append(eb);
       });
+      dn.append(el('summary', '', 'Mis notas (' + ns.length + ')'));
+      ns.forEach(n => dn.append(tarjetaLibre(n)));
+      const nb = el('button', 'mini azul', 'Nueva nota'); nb.type = 'button'; nb.addEventListener('click', () => abreNota(null, t.id)); dn.append(nb);
+      dn.open = !!abierto['nt-' + t.id]; dn.addEventListener('toggle', () => { abierto['nt-' + t.id] = dn.open; });
+      const nw = el('div', 'bib-tb bib-ejw'); nw.append(dn); det.append(nw);
       w.append(det);
     });
   }
@@ -676,7 +687,7 @@ function tarjetaLibre(n) {
   let tB = 0;
   bB.addEventListener('click', () => {                              // dos pulsaciones seguidas: sin ventanas emergentes
     if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
-    clearTimeout(tB); delLibre(n.id); if (libreEdit === n.id) cierraNota(); renderNotas(true);
+    clearTimeout(tB); delLibre(n.id); if (libreEdit === n.id) cierraNota(); renderNotas(true); if (vista.tab === 'material') renderMaterial();
   });
   ac.append(bE, bB);
   if (n.x) cuerpo.append(notaHtml(n.x));
@@ -697,11 +708,12 @@ function pintaChipsEtN() {
   });
 }
 $('n-et').addEventListener('input', pintaChipsEtN);
-function abreNota(n) {
+function abreNota(n, tema) {
+  if (vista.tab !== 'notas') { notaPend = [n, tema]; irA('notas'); return; }   // desde Material: el editor es el de la pestaña Notas
   libreEdit = n ? n.id : null;
   $('n-form-t').textContent = n ? 'Editar nota' : 'Nueva nota';
   $('n-ti').value = n ? n.ti || '' : ''; $('n-x').value = n ? n.x || '' : ''; $('n-et').value = n ? n.et || '' : '';
-  $('n-tema').value = n && n.tema && _temario.byId[n.tema] ? n.tema : ''; $('n-msg').textContent = ''; pintaChipsEtN(); $('n-x')._fmt();
+  $('n-tema').value = n && n.tema && _temario.byId[n.tema] ? n.tema : (tema && _temario.byId[tema] ? tema : ''); $('n-msg').textContent = ''; pintaChipsEtN(); $('n-x')._fmt();
   $('n-form').classList.remove('hide'); $('n-nueva').classList.add('hide');
   $('n-form').scrollIntoView({ block: 'nearest' }); $('n-x').focus();
 }
@@ -969,6 +981,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261238"></script>
+<script src="temporizador.js?v=20261239"></script>
 </body>
 </html>

@@ -1492,6 +1492,10 @@ html.anim-hoja .textLayer{visibility:hidden}
 .tj-listacab .tj-t{margin:0}
 .bib-ts button.tej{background:transparent;cursor:pointer}
 .bib-ts .tej.g-tp{border-color:var(--azul);color:var(--azul)}
+.bib-ts .tej.g-nt{border-color:var(--no);color:var(--no)}
+.bib-ts button.tej.g-nt:hover,.bib-ts button.tej.g-nt:focus-visible{background:var(--no);color:var(--on-azul)}
+.bib-ej.g-nt>summary{color:var(--no)}
+.bib-ej.g-nt .nota-card{margin-top:.5rem}
 .bib-ts button.tej.g-tp:hover,.bib-ts button.tej.g-tp:focus-visible{background:var(--azul);color:var(--on-azul)}
 .bib-ej.g-tp>summary{color:var(--azul)}
 .bib-ts button.tej:hover,.bib-ts button.tej:focus-visible{background:var(--bc);color:var(--hoja)}
