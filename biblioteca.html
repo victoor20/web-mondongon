@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261239"></script>
+<script src="puerta.js?v=20261240"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261239">
+<link rel="stylesheet" href="style.css?v=20261240">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,12 +164,12 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261239"></script>
-<script src="vistas.js?v=20261239"></script>
-<script src="biblioteca.js?v=20261239"></script>
+<script src="app.js?v=20261240"></script>
+<script src="vistas.js?v=20261240"></script>
+<script src="biblioteca.js?v=20261240"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
-let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false, notaPend = null;   // notaPend: nota que se abre al llegar a la pestaña Notas
+let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
 function leerRuta() {
   const p = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   return { tab: TABS.includes(p[0]) ? p[0] : 'material', sub: p[1] || '' };
@@ -184,7 +184,7 @@ function ruta(nav) {
     if (on && enfocarTab) b.focus();
   });
   enfocarTab = false;
-  if (vista.tab === 'notas') { renderNotas(); if (notaPend) { const p = notaPend; notaPend = null; abreNota(p[0], p[1]); } }
+  if (vista.tab === 'notas') renderNotas();
   if (vista.tab === 'tarjetas') renderTarjetas();
   if (vista.tab === 'material') {
     renderMaterial();
@@ -371,10 +371,10 @@ function vistaBloque(box, sub) {
         bt.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; d2.open = true; abierto[g.clave + '-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
         sum.append(bt);
       });
-      const ns = getLibres().filter(n => n.tema === t.id), dn = el('details', 'bib-ej g-nt');   // «Mis notas»: aparte de los documentos, con su chip solo si hay notas
+      const ns = getApuntes().filter(n => n.tema === t.id), dn = el('details', 'bib-ej g-ap');   // «Mis apuntes»: anotaciones tuyas de clase, aparte de los documentos y de las notas; chip solo si hay
       if (ns.length) {
-        const bn = el('button', 'tej g-nt', 'Notas (' + ns.length + ')'); bn.type = 'button'; bn.title = 'Ir a tus notas de este tema';
-        bn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; dn.open = true; abierto['nt-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+        const bn = el('button', 'tej g-ap', 'Apuntes (' + ns.length + ')'); bn.type = 'button'; bn.title = 'Ir a tus apuntes de este tema';
+        bn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; dn.open = true; abierto['ap-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
         sum.append(bn);
       }
       sum.append(el('span', 'chev'));
@@ -387,10 +387,10 @@ function vistaBloque(box, sub) {
         d2.open = !!abierto[g.clave + '-' + t.id]; d2.addEventListener('toggle', () => { abierto[g.clave + '-' + t.id] = d2.open; });
         eb.append(d2); det.append(eb);
       });
-      dn.append(el('summary', '', 'Mis notas (' + ns.length + ')'));
-      ns.forEach(n => dn.append(tarjetaLibre(n)));
-      const nb = el('button', 'mini azul', 'Nueva nota'); nb.type = 'button'; nb.addEventListener('click', () => abreNota(null, t.id)); dn.append(nb);
-      dn.open = !!abierto['nt-' + t.id]; dn.addEventListener('toggle', () => { abierto['nt-' + t.id] = dn.open; });
+      dn.append(el('summary', '', 'Mis apuntes (' + ns.length + ')'));
+      ns.forEach(n => dn.append(tarjetaApunte(n, dn, t.id)));
+      const nb = el('button', 'mini azul', 'Nuevo apunte'); nb.type = 'button'; nb.addEventListener('click', () => abreApunte(dn, t.id, null, nb)); dn.append(nb);
+      dn.open = !!abierto['ap-' + t.id]; dn.addEventListener('toggle', () => { abierto['ap-' + t.id] = dn.open; });
       const nw = el('div', 'bib-tb bib-ejw'); nw.append(dn); det.append(nw);
       w.append(det);
     });
@@ -400,6 +400,38 @@ function vistaBloque(box, sub) {
     const r = document.getElementById('bt-' + resaltar); resaltar = '';
     if (r) { r.open = true; r.scrollIntoView({ block: 'center' }); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
   }
+}
+/* apuntes de clase de un tema: tarjeta plegada con Editar / Borrar, y editor en línea con la misma barra de formato que las notas */
+function tarjetaApunte(n, dn, tema) {
+  const prim = String(n.x || '').split('\n').map(l => l.replace(/^[\s|*#>-]+/, '').trim()).find(l => l) || '';
+  const c = notaDesplegable(n.ti || (prim ? (prim.length > 90 ? prim.slice(0, 90).replace(/\s+\S*$/, '') + '…' : prim) : 'Apunte sin título'), '', false), cuerpo = c.querySelector('.nota-cuerpo');
+  if (n.x) cuerpo.append(notaHtml(n.x));
+  const ac = el('div', 'nota-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'); bE.type = 'button'; bB.type = 'button';
+  bE.addEventListener('click', () => abreApunte(dn, tema, n, null));
+  let tB = 0;
+  bB.addEventListener('click', () => {                              // dos pulsaciones seguidas, sin ventanas emergentes
+    if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
+    clearTimeout(tB); delApunte(n.id); renderMaterial();
+  });
+  ac.append(bE, bB); cuerpo.append(ac); return c;
+}
+function abreApunte(dn, tema, n, nb) {
+  const ya = document.getElementById('ap-form'); if (ya) ya.remove();
+  const f = el('form', 'bib-form ap-form'); f.id = 'ap-form'; f.autocomplete = 'off';
+  const lt = el('label', 'bf-f', 'Título (opcional)'), ti = el('input'); ti.type = 'text'; ti.maxLength = 120; ti.value = n ? n.ti || '' : ''; lt.append(ti);
+  const lx = el('div', 'bf-f'), lb = el('label', '', 'Apunte'), ta = el('textarea'); lb.htmlFor = 'ap-x'; ta.id = 'ap-x'; ta.rows = 9; ta.value = n ? n.x || '' : ''; lx.append(lb, ta);
+  const m = el('p', 'bib-msg'); m.setAttribute('role', 'alert');
+  const ac = el('div', 'bf-ac'), ok = el('button', 'btn', 'Guardar apunte'), ca = el('button', 'btn cancelar', 'Cancelar'); ok.type = 'submit'; ca.type = 'button';
+  ac.append(ok, ca); f.append(lt, lx, m, ac);
+  if (nb) nb.classList.add('hide');
+  dn.append(f); dn.open = true; abierto['ap-' + tema] = true; montaFormato('ap-x'); ta._fmt();
+  ca.addEventListener('click', () => renderMaterial());
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!ta.value.trim()) { m.textContent = 'Escribe el texto del apunte.'; ta.focus(); return; }
+    setApunte(n ? n.id : null, { ti: ti.value, x: ta.value, tema: tema }); renderMaterial();
+  });
+  f.scrollIntoView({ block: 'nearest' }); ta.focus();
 }
 const GRUPOS = [                                                  // tipos que no se apilan con el resto del material de cada tema
   { tipo: 'Ejercicios', clave: 'ej', cls: 'g-ej', chip: 'Ejercicios', titulo: 'Ejercicios prácticos', donde: 'los ejercicios', subir: 'Subir ejercicio' },
@@ -687,7 +719,7 @@ function tarjetaLibre(n) {
   let tB = 0;
   bB.addEventListener('click', () => {                              // dos pulsaciones seguidas: sin ventanas emergentes
     if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
-    clearTimeout(tB); delLibre(n.id); if (libreEdit === n.id) cierraNota(); renderNotas(true); if (vista.tab === 'material') renderMaterial();
+    clearTimeout(tB); delLibre(n.id); if (libreEdit === n.id) cierraNota(); renderNotas(true);
   });
   ac.append(bE, bB);
   if (n.x) cuerpo.append(notaHtml(n.x));
@@ -708,12 +740,11 @@ function pintaChipsEtN() {
   });
 }
 $('n-et').addEventListener('input', pintaChipsEtN);
-function abreNota(n, tema) {
-  if (vista.tab !== 'notas') { notaPend = [n, tema]; irA('notas'); return; }   // desde Material: el editor es el de la pestaña Notas
+function abreNota(n) {
   libreEdit = n ? n.id : null;
   $('n-form-t').textContent = n ? 'Editar nota' : 'Nueva nota';
   $('n-ti').value = n ? n.ti || '' : ''; $('n-x').value = n ? n.x || '' : ''; $('n-et').value = n ? n.et || '' : '';
-  $('n-tema').value = n && n.tema && _temario.byId[n.tema] ? n.tema : (tema && _temario.byId[tema] ? tema : ''); $('n-msg').textContent = ''; pintaChipsEtN(); $('n-x')._fmt();
+  $('n-tema').value = n && n.tema && _temario.byId[n.tema] ? n.tema : ''; $('n-msg').textContent = ''; pintaChipsEtN(); $('n-x')._fmt();
   $('n-form').classList.remove('hide'); $('n-nueva').classList.add('hide');
   $('n-form').scrollIntoView({ block: 'nearest' }); $('n-x').focus();
 }
@@ -981,6 +1012,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261239"></script>
+<script src="temporizador.js?v=20261240"></script>
 </body>
 </html>
