@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261237"></script>
+<script src="puerta.js?v=20261238"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261237">
+<link rel="stylesheet" href="style.css?v=20261238">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261237"></script>
-<script src="vistas.js?v=20261237"></script>
-<script src="biblioteca.js?v=20261237"></script>
+<script src="app.js?v=20261238"></script>
+<script src="vistas.js?v=20261238"></script>
+<script src="biblioteca.js?v=20261238"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -220,10 +220,10 @@ const bibVisibles = () => bibLista().filter(d => fOrigenMat === 'Todos' || orige
 function renderOrigenMat() {
   const box = $('f-origen'); box.replaceChildren();
   const hay = ORIGENES.filter(o => bibLista().some(d => origenDe(d) === o));
-  if (hay.length < 2) { fOrigenMat = 'Todos'; return; }
-  if (fOrigenMat !== 'Todos' && !hay.includes(fOrigenMat)) fOrigenMat = 'Todos';
-  box.append(el('span', 'rot', 'Origen'));
-  ['Todos', ...hay].forEach(o => {
+  if (hay.length < 2) fOrigenMat = 'Todos';
+  else if (fOrigenMat !== 'Todos' && !hay.includes(fOrigenMat)) fOrigenMat = 'Todos';
+  if (hay.length >= 2) box.append(el('span', 'rot', 'Origen'));
+  (hay.length >= 2 ? ['Todos', ...hay] : []).forEach(o => {
     const n = o === 'Todos' ? null : bibLista().filter(d => origenDe(d) === o).length;
     const c = el('button', 'chip' + (fOrigenMat === o ? ' on' : '') + (o !== 'Todos' ? ' o-' + slugOrigen(o) : ''), o); c.type = 'button';
     if (n !== null) c.append(el('span', 'n', String(n)));
@@ -231,6 +231,11 @@ function renderOrigenMat() {
     c.addEventListener('click', () => { fOrigenMat = o; renderMaterial(); });
     box.append(c);
   });
+  const ng = bibLista().filter(esGeneral).length, g = el('button', 'chip bib-gen' + (vista.sub === 'general' ? ' on' : ''), 'Recursos generales'); g.type = 'button';   // lo que no es de ningún tema: análisis de exámenes, material de la academia…
+  if (ng) g.append(el('span', 'n', String(ng)));
+  g.title = 'Documentos sin tema: análisis de exámenes, material de la academia…'; g.setAttribute('aria-pressed', String(vista.sub === 'general'));
+  g.addEventListener('click', () => irA('material/general'));
+  box.append(g);
 }
 const TIPO_NUEVO = '__nuevo';
 function tiposConocidos() {                                       // los de siempre y los que hayas escrito tú
@@ -312,8 +317,6 @@ function vistaBloques(box) {
     const n = docs.filter(d => !esGeneral(d) && bloqueOf(d.tema) === b.id).length;
     grid.append(tarjeta(b.id, b.id, b.titulo, `${plural(b.temas.length, 'tema', 'temas')}, ${n ? plural(n, 'documento', 'documentos') : 'sin documentos'}`));
   });
-  const g = docs.filter(esGeneral).length;
-  grid.append(tarjeta('x', 'G', 'General y recursos', g ? `${plural(g, 'documento', 'documentos')} sin tema` : 'Sin tema: análisis de exámenes, material de la academia… Sube aquí lo que no sea de un tema.'));   // siempre visible, aunque esté vacía
   box.append(grid);
 }
 function vistaBloque(box, sub) {
@@ -966,6 +969,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261237"></script>
+<script src="temporizador.js?v=20261238"></script>
 </body>
 </html>
