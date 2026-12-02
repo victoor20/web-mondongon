@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261235"></script>
+<script src="puerta.js?v=20261236"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temario - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261235">
+<link rel="stylesheet" href="style.css?v=20261236">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -29,8 +29,8 @@
   <details class="itin" id="itin"><summary class="itin-sum"><span class="itin-t">Itinerario de estudio de la academia</span><span class="itin-res" id="itin-res"></span><span class="chev"></span></summary><div id="itin-cuerpo"></div></details>
   <div id="temario"></div>
 </div>
-<script src="app.js?v=20261235"></script>
-<script src="vistas.js?v=20261235"></script>
+<script src="app.js?v=20261236"></script>
+<script src="vistas.js?v=20261236"></script>
 <script>
 const ITIN = [
   ["B1T01 01", "Constitución Española", "I-1"],
@@ -92,35 +92,50 @@ const ITIN = [
   ["B6T08", "Red Internet", "VI-8"]
 ];
 const itKey = i => 'p' + String(i + 1).padStart(2, '0');
+let itinVer = false, itinPlan = false;                         // por defecto solo se ven los próximos pasos; todo lo demás es opcional
+const fechaES = f => f ? f.split('-').reverse().join('/') : '';
 function renderItin() {
-  const cuerpo = $('itin-cuerpo'), raw = itinRaw(), hoy = hoyISO();
-  const hechos = ITIN.filter((x, i) => (raw[itKey(i)] || {}).d).length, sig = ITIN.findIndex((x, i) => !(raw[itKey(i)] || {}).d);
-  $('itin-res').textContent = hechos + ' de ' + ITIN.length + (sig >= 0 ? ' · toca: ' + ITIN[sig][0] : ' · completado');
+  const cuerpo = $('itin-cuerpo'), raw = itinRaw(), hoy = hoyISO(), hecho = i => !!(raw[itKey(i)] || {}).d;
+  const hechos = ITIN.filter((x, i) => hecho(i)).length, sig = ITIN.findIndex((x, i) => !hecho(i));
+  $('itin-res').textContent = hechos + ' de ' + ITIN.length + (sig >= 0 ? ' · toca: ' + ITIN[sig][1] : ' · completado');
   cuerpo.replaceChildren();
-  const ctl = el('div', 'itin-ctl'), fi = el('input'), nd = el('input'), bR = el('button', 'mini azul', 'Repartir fechas'), bQ = el('button', 'mini', 'Quitar fechas');
-  fi.type = 'date'; fi.value = hoy; fi.setAttribute('aria-label', 'Primera fecha'); nd.type = 'number'; nd.min = 1; nd.max = 60; nd.value = 3; nd.setAttribute('aria-label', 'Días entre pasos');
-  bR.type = bQ.type = 'button';
-  bR.addEventListener('click', () => {                          // los pasos sin hacer, en orden, uno cada N días desde la fecha elegida
-    const n = Math.max(1, parseInt(nd.value, 10) || 1), base = new Date(fi.value + 'T12:00:00'); if (isNaN(base)) return;
-    let k = 0; ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).d) return; const d = new Date(base); d.setDate(d.getDate() + k * n); setItin(itKey(i), { f: hoyISO(d) }); k++; });
-    renderItin();
-  });
-  bQ.addEventListener('click', () => { ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).f) setItin(itKey(i), { f: '' }); }); renderItin(); });
-  ctl.append(el('span', 'fine', 'Un paso cada'), nd, el('span', 'fine', 'días desde'), fi, bR, bQ);
-  cuerpo.append(el('p', 'fine itin-nota', 'Orden de estudio previsto por la academia, de principio a fin. Marca cada paso al terminarlo y pon la fecha que quieras; los pasos con la fecha pasada y sin hacer se marcan en rojo.'), ctl);
-  const ol = el('ol', 'itin-l');
-  ITIN.forEach((x, i) => {
-    const k = itKey(i), v = raw[k] || {}, li = el('li', 'itin-p' + (v.d ? ' hecho' : '') + (i === sig ? ' sig' : '') + (!v.d && v.f && v.f < hoy ? ' atras' : ''));
+  const barra = el('div', 'itin-barra'), rel = el('i'); rel.style.width = Math.round(hechos / ITIN.length * 100) + '%'; barra.append(rel);
+  cuerpo.append(barra, el('p', 'fine itin-nota', 'Orden de estudio de la academia. Marca cada paso cuando lo termines.'));
+  const fila = i => {
+    const k = itKey(i), v = raw[k] || {}, x = ITIN[i], li = el('li', 'itin-p' + (v.d ? ' hecho' : '') + (i === sig ? ' sig' : '') + (!v.d && v.f && v.f < hoy ? ' atras' : ''));
     const ck = el('input'); ck.type = 'checkbox'; ck.checked = !!v.d; ck.setAttribute('aria-label', 'Hecho: ' + x[1]);
     ck.addEventListener('change', () => { setItin(k, { d: ck.checked ? 1 : 0 }); renderItin(); });
-    const a = el('a', 'itin-n', x[1]); a.href = '#tema-' + x[2]; a.title = 'Ir al tema ' + codigoTema(x[2]);
-    const fe = el('input', 'itin-f'); fe.type = 'date'; fe.value = v.f || ''; fe.setAttribute('aria-label', 'Fecha prevista: ' + x[1]);
-    fe.addEventListener('change', () => { setItin(k, { f: fe.value }); renderItin(); });
-    li.append(ck, el('span', 'itin-c', x[0]), a, el('span', 'itin-tm', codigoTema(x[2])), fe);
-    if (i === sig) li.append(el('span', 'itin-ahora', 'Toca ahora'));
-    ol.append(li);
-  });
+    const a = el('a', 'itin-n', x[1]); a.href = '#tema-' + x[2]; a.title = 'Ir al tema ' + codigoTema(x[2]) + ' (academia: ' + x[0] + ')';
+    li.append(ck, el('span', 'itin-num', String(i + 1)), a);
+    if (itinPlan) {
+      const fe = el('input', 'itin-f'); fe.type = 'date'; fe.value = v.f || ''; fe.setAttribute('aria-label', 'Fecha prevista: ' + x[1]);
+      fe.addEventListener('change', () => { setItin(k, { f: fe.value }); renderItin(); });
+      li.append(fe);
+    } else if (v.f && !v.d) li.append(el('span', 'itin-fl', 'para el ' + fechaES(v.f)));
+    return li;
+  };
+  const idx = ITIN.map((x, i) => i).filter(i => itinVer || !hecho(i)).slice(0, itinVer ? ITIN.length : 3), ol = el('ol', 'itin-l');
+  idx.forEach(i => ol.append(fila(i)));
+  if (!idx.length) ol.append(el('li', 'itin-fin', 'Has completado todos los pasos.'));
   cuerpo.append(ol);
+  const acc = el('div', 'itin-acc'), bV = el('button', 'mini', itinVer ? 'Ver solo los próximos' : 'Ver los ' + ITIN.length + ' pasos'), bP = el('button', 'mini', itinPlan ? 'Ocultar fechas' : 'Poner fechas');
+  bV.type = bP.type = 'button';
+  bV.addEventListener('click', () => { itinVer = !itinVer; renderItin(); });
+  bP.addEventListener('click', () => { itinPlan = !itinPlan; renderItin(); });
+  acc.append(bV, bP); cuerpo.append(acc);
+  if (itinPlan) {                                                 // opcional: una fecha prevista por paso, a mano o repartida automáticamente
+    const ctl = el('div', 'itin-ctl'), fi = el('input'), nd = el('input'), bR = el('button', 'mini azul', 'Repartir fechas'), bQ = el('button', 'mini', 'Quitar fechas');
+    fi.type = 'date'; fi.value = hoy; fi.setAttribute('aria-label', 'Primera fecha'); nd.type = 'number'; nd.min = 1; nd.max = 60; nd.value = 3; nd.setAttribute('aria-label', 'Días entre pasos');
+    bR.type = bQ.type = 'button';
+    bR.addEventListener('click', () => {                          // los pasos sin hacer, en orden, uno cada N días desde la fecha elegida
+      const n = Math.max(1, parseInt(nd.value, 10) || 1), base = new Date(fi.value + 'T12:00:00'); if (isNaN(base)) return;
+      let k = 0; ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).d) return; const d = new Date(base); d.setDate(d.getDate() + k * n); setItin(itKey(i), { f: hoyISO(d) }); k++; });
+      renderItin();
+    });
+    bQ.addEventListener('click', () => { ITIN.forEach((x, i) => { if ((itinRaw()[itKey(i)] || {}).f) setItin(itKey(i), { f: '' }); }); renderItin(); });
+    cuerpo.append(el('p', 'fine itin-nota', 'Las fechas son opcionales: sirven para marcar en rojo lo que vas con retraso. Puedes poner una a cada paso o repartirlas todas de golpe.'), ctl);
+    ctl.append(el('span', 'fine', 'Un paso cada'), nd, el('span', 'fine', 'días desde'), fi, bR, bQ);
+  }
 }
 function temaRow(t) {
   const c = cnt[t.id], a = TS[t.id], r = reciente(t.id), ne = errC[t.id] || 0, nd = dudC[t.id] || 0;
@@ -189,6 +204,6 @@ async function init() {
 window.addEventListener('hashchange', irAHash);
 init();
 </script>
-<script src="temporizador.js?v=20261235"></script>
+<script src="temporizador.js?v=20261236"></script>
 </body>
 </html>
