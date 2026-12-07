@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261243"></script>
+<script src="puerta.js?v=20261244"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261243">
+<link rel="stylesheet" href="style.css?v=20261244">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -157,11 +157,12 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261243"></script>
-<script src="descarga.js?v=20261243"></script>
+<script src="app.js?v=20261244"></script>
+<script src="descarga.js?v=20261244"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
+const PTIPO = params.get('tipo');
 const ES_BANCO = T === 'errores' || T === 'dudosas';
 const CURSO = LS.curso + location.search;
 
@@ -243,15 +244,16 @@ async function prepMixto() {
   meta = { titulo: scopeName() ? 'Test mixto. ' + scopeName() : 'Test mixto', desc: descMixto(pool.length) };
 }
 async function prepBanco(tipo) {
-  const store = tipo === 'errores' ? getErr() : getDud();
+  const store = tipo === 'errores' ? getErr() : PTIPO === 'blanco' ? getBlancos() : PTIPO === 'duda' ? getDudasSolo() : getDud();
   const keys = new Set(Object.keys(store));
-  if (!keys.size) throw new Error(tipo === 'errores' ? 'No tienes errores pendientes de repasar.' : 'No tienes dudas marcadas con la estrella.');
+  if (!keys.size) throw new Error(tipo === 'errores' ? 'No tienes errores pendientes de repasar.' : PTIPO === 'blanco' ? 'No tienes preguntas en blanco.' : 'No tienes dudas marcadas con la estrella.');
   const all = (await allJsonTests()).flat().filter(q => keys.has(q.key) && scopeFilter(q));
   if (!all.length) throw new Error(scopeName() ? `No tienes ${tipo} pendientes en ${scopeName()}.` : `Las preguntas guardadas ya no están en los tests publicados.`);
   pool = all;
-  const base = tipo === 'errores' ? 'Repaso de errores' : 'Repaso de dudas';
+  const base = tipo === 'errores' ? 'Repaso de errores' : PTIPO === 'blanco' ? 'Repaso de preguntas en blanco' : 'Repaso de dudas';
   meta = { titulo: scopeName() ? `${base}. ${scopeName()}` : base,
     desc: tipo === 'errores' ? 'Si aciertas una pregunta aquí, sale de tu lista de errores. Si la fallas, se queda.'
+      : PTIPO === 'blanco' ? 'Son las preguntas que dejaste sin responder. Si esta vez la respondes, sale de la lista.'
       : 'Son las preguntas que marcaste con la estrella. Si esta vez no la marcas, se da por resuelta y sale de la lista.' };
 }
 
@@ -638,7 +640,7 @@ function finishExam() {
   if (completed) return;
   const blank = exam.filter(q => q.selected === null).length, dudas = exam.filter(q => q.stars.length).length;
   if (blank || dudas) {
-    const partes = [blank && `Quedan ${plural(blank, 'pregunta', 'preguntas')} sin responder${T === 'errores' ? '' : ' y se guardarán como dudas'}.`, dudas && `${plural(dudas, 'pregunta tiene', 'preguntas tienen')} estrella y se guardarán como dudas.`].filter(Boolean);
+    const partes = [blank && `Quedan ${plural(blank, 'pregunta', 'preguntas')} sin responder${T === 'errores' ? '' : ' y se guardarán en «En blanco»'}.`, dudas && `${plural(dudas, 'pregunta tiene', 'preguntas tienen')} estrella y se guardarán como dudas.`].filter(Boolean);
     if (!confirm(partes.join(' ') + ' ¿Finalizar y corregir?')) return;
   }
   completed = true; enExamen = false; clearInterval(ticker);

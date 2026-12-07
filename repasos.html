@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261243"></script>
+<script src="puerta.js?v=20261244"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Errores y dudas - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261243">
+<link rel="stylesheet" href="style.css?v=20261244">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -47,8 +47,8 @@
   </div>
   <div id="lista"><p class="vacio-msg">Cargando…</p></div>
 </div>
-<script src="app.js?v=20261243"></script>
-<script src="vistas.js?v=20261243"></script>
+<script src="app.js?v=20261244"></script>
+<script src="vistas.js?v=20261244"></script>
 <script>
 const F = { q: '', tipo: 'todos', est: 'pend', bloque: '', tema: '', orden: 'rec' };
 let datos = [], qs = {};
@@ -179,9 +179,10 @@ function pinta() {
   if (!datos.length) { box.append(el('p', 'vacio-msg', 'Todavía no tienes errores ni dudas. Aquí aparecerán, y se quedarán aunque los resuelvas.')); return; }
   if (!fil.length) { box.append(el('p', 'vacio-msg', F.est === 'pend' && cuentaPor(d => d.resuelto) ? 'No tienes nada pendiente con estos filtros. Mira «Resueltos» para ver lo que ya repasaste.' : 'No hay nada con estos filtros.')); return; }
   h.forEach(d => box.append(tarjeta(d)));
-  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDud()).length, ya = $('repasar-ya'); ya.replaceChildren();
+  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDudasSolo()).length, nBl = Object.keys(getBlancos()).length, ya = $('repasar-ya'); ya.replaceChildren();
   if (nErr) { const a = el('a', 'btn small', `Repasar errores (${nErr})`); a.href = 'test.html?t=errores'; ya.append(a); }
-  if (nDud) { const a = el('a', 'btn small ghost', `Repasar dudas y en blanco (${nDud})`); a.href = 'test.html?t=dudosas'; ya.append(a); }
+  if (nDud) { const a = el('a', 'btn small ghost', `Repasar dudas (${nDud})`); a.href = 'test.html?t=dudosas&tipo=duda'; ya.append(a); }
+  if (nBl) { const a = el('a', 'btn small ghost', `Repasar en blanco (${nBl})`); a.href = 'test.html?t=dudosas&tipo=blanco'; ya.append(a); }
 }
 const lim = (l, n) => (n ? l.slice(0, n) : l);
 $('q').addEventListener('input', () => { F.q = $('q').value; pinta(); });

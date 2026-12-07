@@ -359,7 +359,9 @@ function histDet(x) {                                              // [[clave, r
 }
 const vivos = raw => { const o = {}; Object.entries(raw || {}).forEach(([k, v]) => { if (v && !v.del) o[k] = v; }); return o; };
 const getErr = () => vivos(jget(localStorage, LS.err, {}));      // errores: preguntas falladas
-const getDud = () => vivos(jget(localStorage, LS.dud, {}));      // dudas: preguntas con estrella
+const getDud = () => vivos(jget(localStorage, LS.dud, {}));      // dudas: preguntas con estrella (y en blanco, con b:1)
+const getDudasSolo = () => Object.fromEntries(Object.entries(getDud()).filter(([, v]) => !v.b));
+const getBlancos = () => Object.fromEntries(Object.entries(getDud()).filter(([, v]) => v.b));
 function bankSet(store, key, entry) {                              // p = primera vez, rs = veces resuelta; nota = la de la última vez
   const raw = jget(localStorage, store, {}), ant = raw[key] || {};
   const e = { ...entry, p: ant.p || nowT(), rs: ant.rs || 0, t: nowT() };

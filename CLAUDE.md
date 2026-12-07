@@ -234,3 +234,4 @@ hace `git pull --ff-only` al empezar. Reglas:
 5. **Si va a tocar `sw.js` o la lista `PRECACHE`**, recordar al usuario que hay que subir `VERSION`.
 6. **No arrancar servidores ni procesos en segundo plano** (`npx serve`, `python -m http.server`…) salvo que el
    usuario lo pida; si hace falta uno de prueba, cerrarlo al terminar. El usuario no usa servidores locales.
+- **Tarjeta «En blanco» y tests de bloque (tanda 59)**: Dudas (solo con estrella, `getDudasSolo`) y En blanco (`b:1`, `getBlancos`) son tarjetas separadas en Tests e Inicio; `test.html?t=dudosas&tipo=duda|blanco` repasa cada una (sin `tipo` mezcla las dos). En tests.html, `itemTemas` de un test cuyo tema es `<bloque>-0` devuelve solo ese tema: no sale en los temas sueltos, ni en otros bloques, ni lleva «+N».
