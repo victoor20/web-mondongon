@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261246"></script>
+<script src="puerta.js?v=20261247"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tests - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261246">
+<link rel="stylesheet" href="style.css?v=20261247">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -58,8 +58,8 @@
     <div id="avisos"></div>
   </section>
 </div>
-<script src="app.js?v=20261246"></script>
-<script src="vistas.js?v=20261246"></script>
+<script src="app.js?v=20261247"></script>
+<script src="vistas.js?v=20261247"></script>
 <script>
 let fBloque = 'Todos', fTema = new URLSearchParams(location.search).get('tema'), fFuente = new URLSearchParams(location.search).get('fuente') || 'Todos', fEstado = 'Todos', pagina = 1;
 const ORDENES = {
@@ -145,7 +145,7 @@ function renderChips() {
     const cnt = t => items.filter(it => itemTemas(it).includes(t)).length, sl = el('select');
     sl.setAttribute('aria-label', 'Tema del bloque ' + bqSel.id);
     sl.append(new Option(`Todos los tests del bloque (${items.filter(it => itemTemas(it).some(t => bloqueOf(t) === bqSel.id)).length})`, ''));
-    temasConGeneral(bqSel).forEach(t => { const n = cnt(t.id); if (n) sl.append(new Option(`${codigoTema(t.id)} · ${t.corto} (${n})`, t.id)); });
+    temasConGeneral(bqSel).forEach(t => { const n = cnt(t.id); if (n) sl.append(new Option(`${codigoTema(t.id)}: ${t.corto} (${n})`, t.id)); });
     if (fTema && ![...sl.options].some(o => o.value === fTema)) sl.append(new Option(`${codigoTema(fTema)} (0)`, fTema));
     sl.value = fTema || '';
     sl.addEventListener('change', () => { fTema = sl.value || null; pagina = 1; renderChips(); renderList(); renderPractica(); });
@@ -239,7 +239,7 @@ function mixtoCard() {
         const n = mxCuenta(x => x === t.id); if (!n) return;
         const l = el('label', 'fc-op'), c = el('input'); c.type = 'checkbox'; c.id = 'mx-t-' + t.id; c.checked = mx.temas.has(t.id);
         c.addEventListener('change', () => { if (c.checked) mx.temas.add(t.id); else mx.temas.delete(t.id); repintaMixto(c.id); });
-        l.append(c, ` ${codigoTema(t.id)} · ${t.corto} (${n})`); li.append(l);
+        l.append(c, ` ${codigoTema(t.id)}: ${t.corto} (${n})`); li.append(l);
       });
       bx.append(li);
       if (mx.temas.size) { const q = el('button', 'btn small ghost', 'Quitar selección'); q.type = 'button'; q.addEventListener('click', () => { mx.temas.clear(); repintaMixto(); }); bx.append(q); }
@@ -282,6 +282,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261246"></script>
+<script src="temporizador.js?v=20261247"></script>
 </body>
 </html>

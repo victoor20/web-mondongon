@@ -160,7 +160,7 @@ const bloqueInfo = id => _temario.bloques.find(b => b.id === id) || null;
 function llenaTemasPlanos(sel) {
   _temario.bloques.forEach(b => {
     const ob = new Option(`Bloque ${b.id}: ${b.titulo} (tests globales)`, b.id + '-0'); ob.className = 'opt-bq'; sel.append(ob);
-    b.temas.forEach(t => { const o = new Option(`${codigoTema(t.id)}: ${t.corto}`, t.id); o.className = 'opt-tm'; sel.append(o); });
+    b.temas.forEach(t => { const o = new Option(`\u2003${codigoTema(t.id)}: ${t.corto}`, t.id); o.className = 'opt-tm'; sel.append(o); });
   });
 }
 const temasConGeneral = b => [_temario.byId[b.id + '-0'], ...b.temas].filter(Boolean);   // «General del bloque» + sus temas (para los desplegables de destino)
