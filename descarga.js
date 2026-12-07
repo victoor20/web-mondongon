@@ -21,7 +21,7 @@ const Descarga = (() => {
   function markdown(titulo, preg, conSol) {
     const o = ['# ' + limpia(titulo), '', `${preg.length} preguntas. Nombre: ____________________  Fecha: ____________`, '', '_' + REGLA + '_', ''];
     preg.forEach((q, i) => {
-      o.push(`**${i + 1}.** ${limpia(q.q)}`, '');
+      o.push(`**${i + 1}. ${limpia(q.q)}**`, '');
       q.opciones.forEach((t, j) => o.push(`- ${L[j]}) ${limpia(t)}`));
       o.push('');
     });
@@ -35,7 +35,7 @@ const Descarga = (() => {
 
   /* ---------- PDF: página lista para imprimir ---------- */
   function paginaHtml(titulo, preg, conSol) {
-    const q = preg.map((p, i) => `<section class="q"><p class="e"><b>${i + 1}.</b> ${esc(limpia(p.q))}</p>${p.opciones.map((t, j) => `<p class="o"><b>${L[j]})</b> ${esc(limpia(t))}</p>`).join('')}</section>`).join('');
+    const q = preg.map((p, i) => `<section class="q"><p class="e">${i + 1}. ${esc(limpia(p.q))}</p>${p.opciones.map((t, j) => `<p class="o">${L[j]}) ${esc(limpia(t))}</p>`).join('')}</section>`).join('');
     const tablas = [];                                              // soluciones en vertical: 1 - B, 2 - C… en tablas de 25 filas
     for (let a = 0; a < preg.length; a += 25) tablas.push('<table><tr><th>Pregunta</th><th>Respuesta</th></tr>' + preg.slice(a, a + 25).map((p, k) => `<tr><td>${a + k + 1}</td><td>${L[p.correcta]}</td></tr>`).join('') + '</table>');
     const sol = conSol ? `<section class="sol"><h2>Soluciones</h2><div class="tabs">${tablas.join('')}</div></section>` : '';
@@ -46,7 +46,7 @@ h1{font:700 17pt/1.25 Georgia,serif;margin:0 0 4mm}
 .dat{display:flex;justify-content:space-between;gap:8mm;border-top:1.5px solid #000;border-bottom:1.5px solid #000;padding:2.5mm 0;margin:0 0 3mm;font-size:10.5pt}
 .reg{font-size:9.5pt;color:#333;margin:0 0 6mm}
 .q{break-inside:avoid;page-break-inside:avoid;margin:0 0 5.5mm}
-.e{margin:0 0 1.6mm}.o{margin:0 0 1mm;padding-left:7mm;text-indent:-7mm}
+.e{margin:0 0 1.6mm;font-weight:700}.o{margin:0 0 1mm;padding-left:7mm;text-indent:-7mm}
 .sol{break-before:page;page-break-before:always}.sol h2{font:700 14pt Georgia,serif;margin:0 0 5mm}
 .tabs{display:flex;flex-wrap:wrap;gap:10mm;align-items:flex-start}.sol table{border-collapse:collapse;font-size:11pt}.sol th,.sol td{border:1px solid #000;padding:1mm 6mm;text-align:center}.sol th{background:#eee}
 </style></head><body><h1>${esc(limpia(titulo))}</h1>
@@ -89,8 +89,8 @@ h1{font:700 17pt/1.25 Georgia,serif;margin:0 0 4mm}
       par(run('Nombre: ______________________________     Fecha: ______________     ' + preg.length + ' preguntas', { sz: 21 }), { borde: 1, despues: 120 }),
       par(run(REGLA, { sz: 19 }), { despues: 260 })];
     preg.forEach((q, i) => {
-      cuerpo.push(par(run((i + 1) + '. ', { b: 1 }) + run(limpia(q.q)), { keep: 1, despues: 50 }));
-      q.opciones.forEach((t, j) => cuerpo.push(par(run(L[j] + ') ', { b: 1 }) + run(limpia(t)), { keep: j < q.opciones.length - 1, ind: 1, despues: j === q.opciones.length - 1 ? 220 : 30 })));
+      cuerpo.push(par(run((i + 1) + '. ' + limpia(q.q), { b: 1 }), { keep: 1, despues: 50 }));
+      q.opciones.forEach((t, j) => cuerpo.push(par(run(L[j] + ') ' + limpia(t)), { keep: j < q.opciones.length - 1, ind: 1, despues: j === q.opciones.length - 1 ? 220 : 30 })));
     });
     if (conSol) {
       cuerpo.push(par(run('Soluciones', { b: 1, sz: 28 }), { salto: 1, despues: 120 }));
