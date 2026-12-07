@@ -1,0 +1,1719 @@
+{
+  "titulo": "TEST: atajos de teclado, Explorador y navegación",
+  "tema": "VI-2",
+  "fecha": "2026-12-07",
+  "preguntas": [
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el historial del portapapeles, si está habilitado?",
+      "opciones": [
+        "Ctrl + V",
+        "Ctrl + Shift + V",
+        "Win + V",
+        "Win + Shift + V"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + V corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "Un usuario desea consultar el calendario, modificar el brillo y, finalmente, abrir la aplicación Configuración. ¿Qué secuencia de atajos respeta ese orden?",
+      "opciones": [
+        "Win + A; Win + N; Win + I",
+        "Win + N; Win + I; Win + A",
+        "Win + B; Win + A; Win + I",
+        "Win + N; Win + A; Win + I"
+      ],
+      "correcta": 3,
+      "explicacion": "Win + N abre notificaciones y calendario, Win + A abre configuración rápida y Win + I abre Configuración."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación acopla la ventana activa a la mitad inferior de la pantalla?",
+      "opciones": [
+        "Win + Shift + ↓",
+        "Win + Alt + ↓",
+        "Win + ↓",
+        "Win + Ctrl + ↓"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Alt + ↓ corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 5–7. Edición, multimedia y accesibilidad (p. 6–8)",
+      "q": "En un editor compatible se desea eliminar la palabra a la izquierda del cursor, deshacer la eliminación y rehacerla. ¿Qué secuencia procede?",
+      "opciones": [
+        "Ctrl + Supr; Ctrl + Y; Ctrl + Z",
+        "Ctrl + Supr; Ctrl + Z; Ctrl + Y",
+        "Ctrl + Retroceso; Ctrl + Y; Ctrl + Z",
+        "Ctrl + Retroceso; Ctrl + Z; Ctrl + Y"
+      ],
+      "correcta": 3,
+      "explicacion": "Retroceso con Ctrl borra hacia la izquierda; Ctrl + Z deshace y Ctrl + Y rehace."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué atajo acopla una ventana a la mitad izquierda de la pantalla?",
+      "opciones": [
+        "Win + ←",
+        "Win + Shift + ←",
+        "Alt + ←",
+        "Win + Ctrl + ←"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + ← corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el Centro de opiniones (Feedback Hub)?",
+      "opciones": [
+        "Win + H",
+        "Win + W",
+        "Win + F",
+        "Win + G"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + F corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra T?",
+      "opciones": [
+        "Sistema",
+        "Explorador de archivos",
+        "Visor de eventos",
+        "Aplicaciones instaladas"
+      ],
+      "correcta": 0,
+      "explicacion": "La guía asocia T a Sistema. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "¿Qué combinación activa la Lupa y permite aumentar el nivel de ampliación?",
+      "opciones": [
+        "Win + signo más",
+        "Win + signo menos",
+        "Win + Esc",
+        "Win + Ctrl + Intro"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + signo más corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra A?",
+      "opciones": [
+        "Aplicaciones instaladas",
+        "Escritorio",
+        "Terminal de Windows (Administrador)",
+        "Centro de movilidad"
+      ],
+      "correcta": 2,
+      "explicacion": "La guía asocia A a Terminal de Windows (Administrador). Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 12. Teclado físico (p. 12)",
+      "q": "Con un archivo seleccionado y sin utilizar el ratón, ¿qué combinación abre su menú contextual?",
+      "opciones": [
+        "Win + X",
+        "Ctrl + Shift + Esc",
+        "Shift + F10",
+        "Alt + Intro"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Shift + F10 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "Con la Lupa activa, ¿qué combinación reduce la ampliación?",
+      "opciones": [
+        "Win + signo más",
+        "Win + Esc",
+        "Win + signo menos",
+        "Win + Ctrl + Intro"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + signo menos corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "¿Cuál de estas asociaciones es INCORRECTA?",
+      "opciones": [
+        "Win + Alt + ↓: acoplar la ventana a la mitad inferior",
+        "Win + →: acoplar la ventana a la derecha",
+        "Win + Ctrl + →: cambiar al escritorio virtual de la derecha",
+        "Win + Shift + →: cambiar al escritorio virtual de la derecha"
+      ],
+      "correcta": 3,
+      "explicacion": "Win + Shift + → mueve la ventana a otro monitor; Ctrl sustituye a Shift para cambiar de escritorio virtual."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo abre Xbox Game Bar?",
+      "opciones": [
+        "Win + G",
+        "Win + Alt + B",
+        "Win + F",
+        "Win + Alt + R"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + G corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "En una aplicación compatible, ¿qué atajo permite pegar texto prescindiendo de su formato original?",
+      "opciones": [
+        "Ctrl + Shift + V",
+        "Win + V",
+        "Ctrl + V",
+        "Ctrl + Alt + V"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + Shift + V corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación selecciona la barra de direcciones del Explorador?",
+      "opciones": [
+        "Ctrl + E",
+        "Alt + P",
+        "Alt + Intro",
+        "Alt + D"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Alt + D corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "¿Qué anomalía contiene la relación de letras del menú Win + X de la guía?",
+      "opciones": [
+        "Asigna A tanto a Terminal como a Aplicaciones instaladas",
+        "Asigna O tanto a Opciones de energía como a Administrador de discos",
+        "Asigna T tanto a Sistema como a Terminal",
+        "Asigna M tanto a Administrador de discos como a Administrador de tareas"
+      ],
+      "correcta": 1,
+      "explicacion": "En la página 8 aparecen O y o para dos acciones distintas; la diferencia de mayúscula no permite establecer dos teclas de acceso inequívocas. No memorices esa asignación sin comprobarla."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación cierra la ventana activa de una aplicación de escritorio ordinaria?",
+      "opciones": [
+        "Win + Ctrl + F4",
+        "Alt + F4",
+        "Win + F4",
+        "Ctrl + Shift + Esc"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Alt + F4 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Supuestos de Explorador (p. 4)",
+      "q": "¿Cuál de las siguientes asociaciones del Explorador es INCORRECTA?",
+      "opciones": [
+        "Ctrl + T: abrir una pestaña",
+        "F11: alternar pantalla completa",
+        "F5: actualizar la ventana",
+        "Alt + P: seleccionar la barra de direcciones"
+      ],
+      "correcta": 3,
+      "explicacion": "Alt + P alterna la vista previa; la barra de direcciones se selecciona con Alt + D.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 11. Sistema y emergencias (p. 12)",
+      "q": "En una versión que todavía admite Windows Mixed Reality, ¿qué atajo alterna la entrada entre el visor y el escritorio?",
+      "opciones": [
+        "Win + G",
+        "Win + K",
+        "Win + P",
+        "Win + Y"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía recoge Win + Y para Mixed Reality; solo es aplicable a versiones y equipos que admitan esta plataforma."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "¿Qué combinación cierra la Lupa?",
+      "opciones": [
+        "Win + signo menos",
+        "Win + Esc",
+        "Ctrl + Esc",
+        "Win + U"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Esc corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué atajo acopla la ventana activa a la mitad superior de la pantalla?",
+      "opciones": [
+        "Win + Alt + ↑",
+        "Win + Ctrl + ↑",
+        "Win + Shift + ↑",
+        "Win + ↑"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + Alt + ↑ corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra M?",
+      "opciones": [
+        "Administrador de equipos",
+        "Sistema",
+        "Administrador de dispositivos",
+        "Administrador de tareas"
+      ],
+      "correcta": 2,
+      "explicacion": "La guía asocia M a Administrador de dispositivos. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§§ 5–7. Edición, multimedia y accesibilidad (p. 6–8)",
+      "q": "¿Qué secuencia permite abrir Recortes, guardar una captura completa directamente y comenzar una grabación con Game Bar, respectivamente?",
+      "opciones": [
+        "Win + Impr Pant; Win + Shift + S; Win + Alt + R",
+        "Win + Shift + S; Win + Impr Pant; Win + Alt + R",
+        "Win + Ctrl + S; Win + Impr Pant; Win + Alt + R",
+        "Win + Shift + S; Win + Impr Pant; Win + Alt + B"
+      ],
+      "correcta": 1,
+      "explicacion": "Recortes usa Shift + S, captura directa Impr Pant y grabación Alt + R, todos con Win."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Cuál de estas parejas contiene dos atajos que abren la búsqueda de Windows?",
+      "opciones": [
+        "Win + Q y Win + S",
+        "Win + Q y Win + R",
+        "Win + F y Win + R",
+        "Win + S y Win + F"
+      ],
+      "correcta": 0,
+      "explicacion": "La guía recoge tanto Win + Q como Win + S para abrir la búsqueda."
+    },
+    {
+      "ref": "§ 6. Capturas y multimedia (p. 7)",
+      "q": "¿Qué combinación guarda automáticamente una captura completa en un archivo de imagen en la carpeta de capturas?",
+      "opciones": [
+        "Win + Alt + R",
+        "Impr Pant",
+        "Win + Impr Pant",
+        "Win + Shift + S"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + Impr Pant corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación crea una carpeta nueva en la ubicación actual del Explorador?",
+      "opciones": [
+        "Ctrl + N",
+        "Ctrl + Shift + E",
+        "Ctrl + Shift + N",
+        "Ctrl + T"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Ctrl + Shift + N corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "¿Qué combinación desplaza el foco al control anterior de un cuadro de diálogo estándar?",
+      "opciones": [
+        "Shift + Tab",
+        "Alt + Tab",
+        "Ctrl + Tab",
+        "Tab"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Shift + Tab corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué combinación deshace la última acción en un editor compatible?",
+      "opciones": [
+        "Ctrl + Z",
+        "Ctrl + X",
+        "Ctrl + Y",
+        "Ctrl + Shift + V"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + Z corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo permite recorrer las aplicaciones de la barra de tareas?",
+      "opciones": [
+        "Alt + Tab",
+        "Win + T",
+        "Win + B",
+        "Win + Tab"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + T corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación maximiza la ventana activa?",
+      "opciones": [
+        "Win + Shift + ↑",
+        "Win + Alt + ↑",
+        "Win + ↑",
+        "Win + Ctrl + ↑"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + ↑ corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "Con Copilot instalado y el acceso directo configurado para abrirlo, ¿qué combinación recoge la guía?",
+      "opciones": [
+        "Win + W",
+        "Win + Ctrl + C",
+        "Win + C",
+        "Win + H"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + C corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "Según la guía, ¿qué atajo rehace una acción previamente deshecha en una aplicación compatible?",
+      "opciones": [
+        "Ctrl + Z",
+        "Ctrl + E",
+        "Ctrl + V",
+        "Ctrl + Y"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + Y corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación inicia la escritura por voz?",
+      "opciones": [
+        "Win + Ctrl + S",
+        "Win + H",
+        "Win + Ctrl + L",
+        "Win + C"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + H corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el panel de emojis, GIF y símbolos?",
+      "opciones": [
+        "Win + H",
+        "Win + . (punto)",
+        "Win + V",
+        "Win + , (coma)"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + . (punto) corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación abre la Vista de tareas, desde la que se gestionan ventanas y escritorios virtuales?",
+      "opciones": [
+        "Alt + Tab",
+        "Ctrl + Tab",
+        "Win + T",
+        "Win + Tab"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Tab corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué atajo traslada la ventana activa al monitor situado a la derecha?",
+      "opciones": [
+        "Win + Alt + →",
+        "Win + Ctrl + →",
+        "Win + Shift + →",
+        "Win + →"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + Shift + → corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 9–13. Supuestos de Terminal y navegación (p. 10–12)",
+      "q": "¿Cuál de las siguientes asociaciones sobre navegación y seguridad es INCORRECTA?",
+      "opciones": [
+        "Ctrl + Shift + Esc: abrir directamente el Administrador de tareas",
+        "Ctrl + Alt + Supr: abrir directamente el Administrador de tareas",
+        "Win + X: abrir el menú de vínculo rápido",
+        "Shift + F10: abrir el menú contextual del elemento seleccionado"
+      ],
+      "correcta": 1,
+      "explicacion": "Ctrl + Alt + Supr muestra la pantalla de seguridad, desde la que se puede elegir el Administrador de tareas."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo abre la aplicación Configuración de Windows?",
+      "opciones": [
+        "Win + A",
+        "Win + I",
+        "Win + U",
+        "Win + X"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + I corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 5–7. Edición, multimedia y accesibilidad (p. 6–8)",
+      "q": "¿Cuál de las asociaciones relativas a accesibilidad es INCORRECTA?",
+      "opciones": [
+        "Win + signo menos: reducir ampliación de la Lupa",
+        "Win + Esc: cerrar la Lupa",
+        "Win + Ctrl + Intro: Narrador",
+        "Win + Ctrl + L: bloquear la sesión"
+      ],
+      "correcta": 3,
+      "explicacion": "Win + Ctrl + L activa subtítulos en directo; Win + L bloquea la sesión."
+    },
+    {
+      "ref": "§ 4. Supuestos de barra de tareas (p. 5)",
+      "q": "¿Cuál de las siguientes asociaciones relativas a una aplicación anclada en la séptima posición es INCORRECTA?",
+      "opciones": [
+        "Win + Ctrl + 7: iniciar una nueva instancia como administrador",
+        "Win + Shift + 7: solicitar una nueva instancia",
+        "Win + Ctrl + Shift + 7: solicitar una nueva instancia como administrador",
+        "Win + Alt + 7: abrir su Jump List"
+      ],
+      "correcta": 0,
+      "explicacion": "Para solicitar una nueva instancia elevada se requieren Ctrl y Shift junto a Win y el número."
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "¿Qué combinación abre directamente el Administrador de tareas sin mostrar primero la pantalla de seguridad?",
+      "opciones": [
+        "Ctrl + Alt + Supr",
+        "Alt + F4",
+        "Ctrl + Shift + Esc",
+        "Win + Esc"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Ctrl + Shift + Esc corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 9–13. Supuestos de Terminal y navegación (p. 10–12)",
+      "q": "¿Cuál de estas asociaciones distingue correctamente dos usos de la rueda del ratón?",
+      "opciones": [
+        "Alt + giro de rueda: tamaño de iconos; clic central en barra de tareas: última ventana activa",
+        "Ctrl + giro de rueda: tamaño de iconos; clic central en barra de tareas: nueva instancia",
+        "Ctrl + giro de rueda: nueva instancia; clic central en barra de tareas: tamaño de iconos",
+        "Shift + giro de rueda: tamaño de iconos; clic central en barra de tareas: Jump List"
+      ],
+      "correcta": 1,
+      "explicacion": "El giro con Ctrl cambia el tamaño de iconos; pulsar el botón central sobre una aplicación de la barra solicita una nueva instancia."
+    },
+    {
+      "ref": "§§ 5–7. Edición, multimedia y accesibilidad (p. 6–8)",
+      "q": "¿Qué secuencia activa la Lupa, reduce su ampliación y finalmente la cierra?",
+      "opciones": [
+        "Win + signo menos; Win + signo más; Win + Esc",
+        "Win + signo más; Win + Esc; Win + signo menos",
+        "Win + signo más; Win + signo menos; Win + Ctrl + Intro",
+        "Win + signo más; Win + signo menos; Win + Esc"
+      ],
+      "correcta": 3,
+      "explicacion": "El signo más activa y amplía, el menos reduce y Win + Esc cierra la Lupa."
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "En un cuadro de diálogo estándar, ¿qué tecla desplaza el foco al control siguiente?",
+      "opciones": [
+        "Shift + Tab",
+        "Ctrl + Tab",
+        "Espacio",
+        "Tab"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Tab corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "En un cuadro de diálogo con varias pestañas, ¿qué combinación permite pasar a la siguiente pestaña?",
+      "opciones": [
+        "Win + Tab",
+        "Shift + Tab",
+        "Alt + Tab",
+        "Ctrl + Tab"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + Tab corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "¿Qué modificadores deben mantenerse pulsados al hacer clic en el icono de una aplicación de la barra de tareas para solicitar su ejecución como administrador?",
+      "opciones": [
+        "Ctrl + Alt",
+        "Ctrl + Shift",
+        "Win + Shift",
+        "Alt + Shift"
+      ],
+      "correcta": 1,
+      "explicacion": "Ctrl + Shift + clic solicita la ejecución elevada; puede aparecer un aviso de Control de cuentas de usuario."
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "¿Qué combinación abre la Jump List de la aplicación situada en la quinta posición?",
+      "opciones": [
+        "Win + Alt + 5",
+        "Win + Shift + 5",
+        "Win + 5",
+        "Win + Ctrl + 5"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + Alt + 5 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué atajo cierra la pestaña activa del Explorador cuando existen varias abiertas?",
+      "opciones": [
+        "Alt + F4",
+        "Ctrl + Shift + W",
+        "Ctrl + W",
+        "Ctrl + Tab"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Ctrl + W corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra P?",
+      "opciones": [
+        "Terminal",
+        "Terminal de Windows (Administrador)",
+        "Ejecutar",
+        "Aplicaciones instaladas"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia P a Aplicaciones instaladas. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 4. Supuestos de barra de tareas (p. 5)",
+      "q": "La aplicación anclada en segunda posición admite varias ventanas. Se desea consultar su Jump List y después cambiar a su última ventana activa. ¿Qué secuencia corresponde?",
+      "opciones": [
+        "Win + Alt + 2; Win + Shift + 2",
+        "Win + Shift + 2; Win + Ctrl + 2",
+        "Win + Ctrl + 2; Win + Alt + 2",
+        "Win + Alt + 2; Win + Ctrl + 2"
+      ],
+      "correcta": 3,
+      "explicacion": "Alt abre la Jump List; Ctrl cambia a la última ventana activa."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre la configuración de accesibilidad?",
+      "opciones": [
+        "Win + U",
+        "Win + I",
+        "Win + A",
+        "Win + Ctrl + L"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + U corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Supuestos de Explorador (p. 4)",
+      "q": "¿Qué pareja de atajos permite abrir una ventana nueva y, a continuación, una pestaña nueva del Explorador, respectivamente?",
+      "opciones": [
+        "Ctrl + N; Ctrl + Shift + T",
+        "Ctrl + Shift + N; Ctrl + T",
+        "Ctrl + N; Ctrl + T",
+        "Ctrl + T; Ctrl + N"
+      ],
+      "correcta": 2,
+      "explicacion": "En el Explorador Ctrl + N abre una ventana y Ctrl + T una pestaña.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra J?",
+      "opciones": [
+        "Escritorio",
+        "Configuración",
+        "Ejecutar",
+        "Centro de movilidad"
+      ],
+      "correcta": 2,
+      "explicacion": "La guía asocia J a Ejecutar. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación cambia al escritorio virtual situado a la izquierda?",
+      "opciones": [
+        "Win + Ctrl + ←",
+        "Win + ←",
+        "Ctrl + ←",
+        "Win + Shift + ←"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + Ctrl + ← corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "Si la aplicación de la cuarta posición ya está abierta, ¿qué atajo solicita una nueva instancia sin elevación explícita de privilegios?",
+      "opciones": [
+        "Win + Alt + 4",
+        "Win + Shift + 4",
+        "Win + 4",
+        "Win + Ctrl + 4"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Shift + 4 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra I?",
+      "opciones": [
+        "Escritorio",
+        "Buscar",
+        "Terminal",
+        "Configuración"
+      ],
+      "correcta": 2,
+      "explicacion": "La guía asocia I a Terminal. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la secuencia de apagado indicada en la guía para el menú Win + X, ¿qué letras se pulsan sucesivamente después de abrirlo?",
+      "opciones": [
+        "E y A",
+        "G y E",
+        "A y G",
+        "G y A"
+      ],
+      "correcta": 3,
+      "explicacion": "La página 9 indica G y después A; es una secuencia dependiente de las letras de acceso del menú localizado, no una combinación simultánea universal."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra S?",
+      "opciones": [
+        "Aplicaciones instaladas",
+        "Terminal de Windows (Administrador)",
+        "Configuración",
+        "Buscar"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia S a Buscar. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra V?",
+      "opciones": [
+        "Ejecutar",
+        "Escritorio",
+        "Terminal",
+        "Visor de eventos"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia V a Visor de eventos. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué atajo crea un escritorio virtual nuevo?",
+      "opciones": [
+        "Win + Shift + D",
+        "Win + Ctrl + D",
+        "Win + D",
+        "Win + Alt + D"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Ctrl + D corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué combinación ejecuta el pegado ordinario del contenido del portapapeles?",
+      "opciones": [
+        "Ctrl + Shift + V",
+        "Ctrl + V",
+        "Win + V",
+        "Ctrl + C"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Ctrl + V corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 9–13. Supuestos de Terminal y navegación (p. 10–12)",
+      "q": "¿Qué pareja permite, respectivamente, solicitar una nueva instancia ordinaria mediante clic izquierdo y solicitar una instancia elevada mediante clic izquierdo en la barra de tareas?",
+      "opciones": [
+        "Shift + clic; Ctrl + Shift + clic",
+        "Ctrl + clic; Shift + clic",
+        "Alt + clic; Ctrl + Alt + clic",
+        "Ctrl + Shift + clic; Shift + clic"
+      ],
+      "correcta": 0,
+      "explicacion": "Shift solicita una nueva instancia; Ctrl + Shift solicita elevación."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación cierra el escritorio virtual actual?",
+      "opciones": [
+        "Alt + F4",
+        "Win + Ctrl + F4",
+        "Win + Shift + F4",
+        "Ctrl + Shift + F4"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Ctrl + F4 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación muestra los diseños de acoplamiento de ventanas (Snap Layouts)?",
+      "opciones": [
+        "Win + K",
+        "Win + Tab",
+        "Win + P",
+        "Win + Z"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Z corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "¿Qué atajo cambia a la última ventana activa de la aplicación situada en la segunda posición de la barra de tareas?",
+      "opciones": [
+        "Win + Ctrl + Shift + 2",
+        "Win + Alt + 2",
+        "Win + Shift + 2",
+        "Win + Ctrl + 2"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Ctrl + 2 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué atajo alterna la visibilidad del panel de vista previa del Explorador?",
+      "opciones": [
+        "F11",
+        "Alt + D",
+        "Alt + P",
+        "Ctrl + Shift + E"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Alt + P corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 6. Capturas y multimedia (p. 7)",
+      "q": "¿Qué combinación abre la interfaz de captura de la Herramienta Recortes?",
+      "opciones": [
+        "Win + Alt + R",
+        "Win + Impr Pant",
+        "Win + Shift + S",
+        "Win + Ctrl + S"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + Shift + S corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué tecla actualiza el contenido de la ventana del Explorador?",
+      "opciones": [
+        "F4",
+        "F5",
+        "F2",
+        "F11"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación F5 corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo muestra la página de información del sistema?",
+      "opciones": [
+        "Win + Esc",
+        "Win + I",
+        "Win + Inicio",
+        "Win + Pausa"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Pausa corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "¿Cuál de las siguientes asociaciones de gestión de ventanas es INCORRECTA?",
+      "opciones": [
+        "Win + Inicio: minimizar las demás ventanas",
+        "Win + M: minimizar todas las ventanas",
+        "Win + Shift + M: maximizar la ventana activa",
+        "Win + D: mostrar u ocultar el escritorio"
+      ],
+      "correcta": 2,
+      "explicacion": "Win + Shift + M restaura las ventanas minimizadas con Win + M; Win + ↑ maximiza la ventana activa."
+    },
+    {
+      "ref": "§ 13. Ratón y teclado (p. 12)",
+      "q": "¿Qué acción del ratón, sin utilizar teclas modificadoras, solicita una nueva instancia desde la barra de tareas?",
+      "opciones": [
+        "Clic izquierdo sobre una aplicación agrupada",
+        "Clic con el botón central",
+        "Clic con el botón derecho",
+        "Doble clic con el botón derecho"
+      ],
+      "correcta": 1,
+      "explicacion": "La acción correcta es clic con el botón central, tal como recoge la guía."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "¿Qué pareja de acciones corresponde, respectivamente, a Win + B y Win + T?",
+      "opciones": [
+        "Centro de notificaciones; recorrido de aplicaciones de la barra de tareas",
+        "Recorrido de aplicaciones de la barra de tareas; foco en el área de notificación",
+        "Foco en el área de notificación; recorrido de aplicaciones de la barra de tareas",
+        "Foco en el área de notificación; Vista de tareas"
+      ],
+      "correcta": 2,
+      "explicacion": "Win + B se dirige al área de notificación y Win + T a las aplicaciones de la barra de tareas."
+    },
+    {
+      "ref": "§ 3. Supuestos de Explorador (p. 4)",
+      "q": "Se desea crear una carpeta, cambiarle el nombre posteriormente y consultar sus propiedades una vez seleccionada. ¿Qué secuencia de atajos corresponde?",
+      "opciones": [
+        "Ctrl + Shift + N; F2; Alt + P",
+        "Ctrl + Shift + N; F2; Alt + Intro",
+        "Ctrl + N; F2; Alt + Intro",
+        "Ctrl + Shift + N; F5; Alt + Intro"
+      ],
+      "correcta": 1,
+      "explicacion": "Ctrl + Shift + N crea la carpeta, F2 permite renombrar y Alt + Intro muestra propiedades.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 9. Terminal de Windows (p. 10)",
+      "q": "¿Qué combinación copia texto seleccionado en Terminal de Windows con las asignaciones recogidas en la guía?",
+      "opciones": [
+        "Ctrl + Shift + V",
+        "Ctrl + Shift + X",
+        "Ctrl + C",
+        "Ctrl + Shift + C"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + Shift + C corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué combinación copia una selección al portapapeles sin eliminarla del documento?",
+      "opciones": [
+        "Ctrl + C",
+        "Ctrl + V",
+        "Ctrl + X",
+        "Ctrl + Shift + V"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + C corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el panel de configuración rápida, desde el que se ajustan el Wi-Fi o el brillo?",
+      "opciones": [
+        "Win + A",
+        "Win + U",
+        "Win + N",
+        "Win + I"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + A corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación sitúa el foco en el primer icono del área de notificación?",
+      "opciones": [
+        "Win + N",
+        "Win + T",
+        "Win + A",
+        "Win + B"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + B corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "Se desea transmitir a una pantalla inalámbrica, elegir después el modo de proyección y consultar los diseños de acoplamiento. ¿Qué secuencia es correcta?",
+      "opciones": [
+        "Win + K; Win + Z; Win + P",
+        "Win + Z; Win + P; Win + K",
+        "Win + K; Win + P; Win + Z",
+        "Win + P; Win + K; Win + Z"
+      ],
+      "correcta": 2,
+      "explicacion": "Transmitir corresponde a K, proyección a P y diseños de acoplamiento a Z."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra L?",
+      "opciones": [
+        "Terminal",
+        "Centro de movilidad",
+        "Sistema",
+        "Visor de eventos"
+      ],
+      "correcta": 1,
+      "explicacion": "La guía asocia L a Centro de movilidad. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo permite seleccionar el modo de proyección, como duplicar o ampliar pantalla?",
+      "opciones": [
+        "Win + Shift + →",
+        "Win + Z",
+        "Win + P",
+        "Win + K"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + P corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el centro de notificaciones y el calendario?",
+      "opciones": [
+        "Win + N",
+        "Win + W",
+        "Win + B",
+        "Win + A"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + N corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 6. Capturas y multimedia (p. 7)",
+      "q": "Si se ha desactivado la opción de abrir Recortes con Impr Pant, ¿qué tecla copia la captura completa al portapapeles?",
+      "opciones": [
+        "Impr Pant",
+        "Win + Shift + S",
+        "Win + Alt + R",
+        "Win + Impr Pant"
+      ],
+      "correcta": 0,
+      "explicacion": "Impr Pant sola tiene ese comportamiento clásico; en Windows 11 puede estar configurada para abrir Recortes."
+    },
+    {
+      "ref": "§ 6. Capturas y multimedia (p. 7)",
+      "q": "¿Qué combinación inicia o detiene una grabación mediante Xbox Game Bar en una aplicación compatible?",
+      "opciones": [
+        "Win + Alt + B",
+        "Win + G",
+        "Win + Shift + S",
+        "Win + Alt + R"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Alt + R corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra E?",
+      "opciones": [
+        "Buscar",
+        "Sistema",
+        "Terminal de Windows (Administrador)",
+        "Escritorio"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia E a Escritorio. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el cuadro de diálogo Ejecutar?",
+      "opciones": [
+        "Win + R",
+        "Win + X",
+        "Win + E",
+        "Win + S"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + R corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 9. Terminal de Windows (p. 10)",
+      "q": "¿Qué combinación alterna la pantalla completa de Terminal de Windows según la guía?",
+      "opciones": [
+        "Alt + Intro",
+        "Ctrl + Intro",
+        "Ctrl + Shift + W",
+        "F5"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Alt + Intro corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué combinación desplaza el cursor hacia el comienzo de la palabra siguiente sin seleccionar texto, en un editor compatible?",
+      "opciones": [
+        "Alt + →",
+        "Ctrl + Shift + →",
+        "Shift + →",
+        "Ctrl + →"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + → corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué atajo elimina la palabra situada a la derecha del cursor en un editor compatible?",
+      "opciones": [
+        "Alt + Supr",
+        "Ctrl + Supr",
+        "Shift + Supr",
+        "Ctrl + Retroceso"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Ctrl + Supr corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué tecla, pulsada sola, alterna la apertura y el cierre del menú Inicio?",
+      "opciones": [
+        "Shift",
+        "Alt",
+        "Windows",
+        "Ctrl"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Windows corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 6. Capturas y multimedia (p. 7)",
+      "q": "¿Qué combinación permite activar o desactivar HDR en un equipo compatible con Game Bar?",
+      "opciones": [
+        "Win + Alt + R",
+        "Win + G",
+        "Win + B",
+        "Win + Alt + B"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Alt + B corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación muestra en el panel de navegación las carpetas superiores a la seleccionada?",
+      "opciones": [
+        "Ctrl + Shift + E",
+        "Alt + D",
+        "Alt + ↑",
+        "Ctrl + Shift + N"
+      ],
+      "correcta": 0,
+      "explicacion": "La guía lo describe como expandir carpetas del panel lateral; Microsoft precisa que muestra las carpetas situadas por encima de la seleccionada.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 3. Supuestos de Explorador (p. 4)",
+      "q": "¿Qué combinación realiza, en el Explorador y en Terminal de Windows, respectivamente, las acciones de abrir propiedades del elemento seleccionado y alternar pantalla completa?",
+      "opciones": [
+        "Ctrl + Intro",
+        "F11",
+        "Alt + Intro",
+        "Shift + F10"
+      ],
+      "correcta": 2,
+      "explicacion": "Alt + Intro tiene dos comportamientos distintos según el programa activo.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo abre el menú de vínculo rápido del botón Inicio?",
+      "opciones": [
+        "Win + Tab",
+        "Win + X",
+        "Win + I",
+        "Win + R"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + X corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación bloquea la sesión del usuario?",
+      "opciones": [
+        "Win + D",
+        "Win + Pausa",
+        "Win + Ctrl + L",
+        "Win + L"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + L corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación permite cambiar entre aplicaciones abiertas sin crear otro escritorio virtual?",
+      "opciones": [
+        "Ctrl + Tab",
+        "Win + Ctrl + D",
+        "Alt + Tab",
+        "Win + Ctrl + →"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Alt + Tab corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra X?",
+      "opciones": [
+        "Buscar",
+        "Sistema",
+        "Terminal",
+        "Explorador de archivos"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia X a Explorador de archivos. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué atajo elimina la palabra situada a la izquierda del cursor en un editor compatible?",
+      "opciones": [
+        "Ctrl + Retroceso",
+        "Ctrl + Supr",
+        "Alt + Retroceso",
+        "Shift + Retroceso"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + Retroceso corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación cambia al escritorio virtual situado a la derecha?",
+      "opciones": [
+        "Win + Ctrl + →",
+        "Win + Shift + →",
+        "Ctrl + →",
+        "Win + →"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + Ctrl + → corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación abre las propiedades del archivo seleccionado?",
+      "opciones": [
+        "Alt + P",
+        "Alt + Intro",
+        "Ctrl + Intro",
+        "Shift + F10"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Alt + Intro corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 9. Terminal de Windows (p. 10)",
+      "q": "En Terminal de Windows, con asignaciones predeterminadas, ¿qué atajo abre una pestaña nueva del perfil predeterminado?",
+      "opciones": [
+        "Ctrl + Shift + N",
+        "Ctrl + T",
+        "Ctrl + Shift + T",
+        "Ctrl + N"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Ctrl + Shift + T corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "¿Qué atajo activa los subtítulos en directo en una versión compatible de Windows 11?",
+      "opciones": [
+        "Win + Ctrl + L",
+        "Win + L",
+        "Win + Ctrl + S",
+        "Win + Ctrl + Intro"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + Ctrl + L corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el panel de Widgets?",
+      "opciones": [
+        "Win + G",
+        "Win + N",
+        "Win + W",
+        "Win + Z"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + W corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 9. Terminal de Windows (p. 10)",
+      "q": "¿Qué combinación pega texto en Terminal de Windows según la guía?",
+      "opciones": [
+        "Win + V",
+        "Ctrl + Shift + V",
+        "Ctrl + Shift + T",
+        "Ctrl + Shift + C"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Ctrl + Shift + V corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "Con el foco situado en una casilla de verificación, ¿qué tecla alterna su estado?",
+      "opciones": [
+        "Espacio",
+        "Intro",
+        "Tab",
+        "Esc"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Espacio corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación acopla la ventana a la mitad derecha de la pantalla?",
+      "opciones": [
+        "Alt + →",
+        "Win + →",
+        "Win + Ctrl + →",
+        "Win + Shift + →"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + → corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo minimiza todas las ventanas, sin ser el conmutador de mostrar u ocultar escritorio?",
+      "opciones": [
+        "Win + D",
+        "Win + ↓",
+        "Win + M",
+        "Win + Inicio"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + M corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre el panel Transmitir (Cast) para conectar una pantalla inalámbrica compatible?",
+      "opciones": [
+        "Win + G",
+        "Win + P",
+        "Win + Z",
+        "Win + K"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + K corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué tecla permite cambiar el nombre de un archivo seleccionado?",
+      "opciones": [
+        "F5",
+        "F4",
+        "F2",
+        "F11"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación F2 corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación abre directamente el Explorador de archivos?",
+      "opciones": [
+        "Win + E",
+        "Win + R",
+        "Win + F",
+        "Win + X"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + E corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación vuelve a la ubicación anterior del historial de navegación del Explorador?",
+      "opciones": [
+        "Alt + ←",
+        "Win + ←",
+        "Alt + ↑",
+        "Ctrl + ←"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Alt + ← corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué combinación restaura las ventanas minimizadas mediante Win + M?",
+      "opciones": [
+        "Win + Ctrl + M",
+        "Win + Shift + M",
+        "Win + Alt + M",
+        "Win + Shift + D"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Shift + M corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación abre una ventana nueva del Explorador desde una ya abierta?",
+      "opciones": [
+        "Ctrl + N",
+        "Ctrl + T",
+        "Ctrl + Shift + N",
+        "Ctrl + Shift + T"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + N corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué combinación sube a la carpeta superior de la jerarquía, con independencia del historial de navegación?",
+      "opciones": [
+        "Alt + ↑",
+        "Alt + ←",
+        "Win + ↑",
+        "Ctrl + ↑"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Alt + ↑ corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra N?",
+      "opciones": [
+        "Administrador de equipos",
+        "Administrador de dispositivos",
+        "Visor de eventos",
+        "Administrador de tareas"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía asocia N a Administrador de tareas. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "En el Explorador de Windows 11 con pestañas, ¿qué atajo abre una pestaña nueva en la misma ventana?",
+      "opciones": [
+        "Ctrl + N",
+        "Win + E",
+        "Ctrl + Shift + T",
+        "Ctrl + T"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + T corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 11. Sistema y emergencias (p. 12)",
+      "q": "En una versión que conserva el Reconocimiento de voz clásico de Windows, ¿qué combinación recoge la guía para activarlo?",
+      "opciones": [
+        "Win + Ctrl + Intro",
+        "Win + H",
+        "Win + Ctrl + S",
+        "Win + Ctrl + L"
+      ],
+      "correcta": 2,
+      "explicacion": "Win + Ctrl + S corresponde al reconocimiento clásico; Microsoft lo ha sustituido por Acceso por voz en versiones recientes. No debe confundirse con Win + H."
+    },
+    {
+      "ref": "§ 3. Supuestos de Explorador (p. 4)",
+      "q": "En el Explorador, se visita primero C:\\Documentos y después D:\\Trabajo\\Informes. ¿Qué atajo lleva a D:\\Trabajo en lugar de regresar a C:\\Documentos?",
+      "opciones": [
+        "Alt + ↑",
+        "Alt + D",
+        "Alt + ←",
+        "Ctrl + ↑"
+      ],
+      "correcta": 0,
+      "explicacion": "Alt + ↑ sube a la carpeta superior; Alt + ← recorre el historial, que puede contener ubicaciones de otra unidad.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "¿Qué atajo solicita una nueva instancia como administrador de la aplicación de la sexta posición?",
+      "opciones": [
+        "Win + Shift + 6",
+        "Win + Ctrl + 6",
+        "Win + Ctrl + Shift + 6",
+        "Win + Alt + Shift + 6"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Win + Ctrl + Shift + 6 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 9. Terminal de Windows (p. 10)",
+      "q": "En Terminal de Windows, si la pestaña activa contiene un único panel, ¿qué atajo cierra ese panel y su pestaña?",
+      "opciones": [
+        "Ctrl + Shift + T",
+        "Ctrl + Shift + W",
+        "Alt + Intro",
+        "Ctrl + W"
+      ],
+      "correcta": 1,
+      "explicacion": "La guía lo resume como cerrar pestaña; la acción predeterminada es cerrar panel y, si es el último, también se cierra la pestaña."
+    },
+    {
+      "ref": "§§ 5–7. Edición, multimedia y accesibilidad (p. 6–8)",
+      "q": "¿Cuál de las siguientes asociaciones es INCORRECTA en un editor compatible?",
+      "opciones": [
+        "Ctrl + X: cortar la selección",
+        "Ctrl + Shift + V: mostrar el historial del portapapeles",
+        "Ctrl + C: copiar la selección",
+        "Ctrl + V: pegar el contenido"
+      ],
+      "correcta": 1,
+      "explicacion": "El historial corresponde a Win + V; Ctrl + Shift + V suele pegar sin formato."
+    },
+    {
+      "ref": "§ 12. Teclado físico (p. 12)",
+      "q": "Desde Inicio, al hacer clic sobre una aplicación compatible, ¿qué modificadores solicitan su ejecución con privilegios de administrador?",
+      "opciones": [
+        "Alt + Shift",
+        "Ctrl + Shift",
+        "Ctrl + Alt",
+        "Win + Ctrl"
+      ],
+      "correcta": 1,
+      "explicacion": "Ctrl + Shift + clic solicita elevación de privilegios; no evita el control de cuentas de usuario."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación minimiza las demás ventanas manteniendo la activa visible?",
+      "opciones": [
+        "Win + ↓",
+        "Win + Inicio",
+        "Win + M",
+        "Win + D"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Inicio corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "¿Qué combinación restaura o minimiza la ventana activa según su estado inicial?",
+      "opciones": [
+        "Win + ↓",
+        "Win + Alt + ↓",
+        "Win + Inicio",
+        "Win + M"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + ↓ corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra D?",
+      "opciones": [
+        "Administrador de tareas",
+        "Administrador de dispositivos",
+        "Administrador de equipos",
+        "Buscar"
+      ],
+      "correcta": 2,
+      "explicacion": "La guía asocia D a Administrador de equipos. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "Tras retroceder en el historial del Explorador, ¿qué combinación permite avanzar de nuevo?",
+      "opciones": [
+        "Alt + ↑",
+        "Alt + →",
+        "Ctrl + →",
+        "Win + →"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Alt + → corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§§ 9–13. Supuestos de Terminal y navegación (p. 10–12)",
+      "q": "En un cuadro de diálogo, se quiere retroceder un control, avanzar de pestaña y marcar una casilla que posteriormente recibe el foco. ¿Qué secuencia de teclas corresponde?",
+      "opciones": [
+        "Shift + Tab; Alt + Tab; Intro",
+        "Shift + Tab; Ctrl + Tab; Espacio",
+        "Ctrl + Tab; Shift + Tab; Espacio",
+        "Tab; Ctrl + Tab; Intro"
+      ],
+      "correcta": 1,
+      "explicacion": "Shift + Tab retrocede entre controles, Ctrl + Tab cambia de pestaña y Espacio alterna una casilla enfocada."
+    },
+    {
+      "ref": "§§ 1–2. Comparación de atajos de sistema y ventanas (p. 1–3)",
+      "q": "Se necesita crear un escritorio virtual, pasar al situado a su izquierda y cerrar el escritorio actual. ¿Qué secuencia corresponde?",
+      "opciones": [
+        "Win + Ctrl + D; Win + Ctrl + ←; Win + Ctrl + F4",
+        "Win + Ctrl + D; Win + ←; Win + Shift + F4",
+        "Win + Ctrl + D; Win + Shift + ←; Alt + F4",
+        "Win + D; Win + Ctrl + ←; Win + Ctrl + F4"
+      ],
+      "correcta": 0,
+      "explicacion": "Los tres atajos de gestión de escritorios virtuales utilizan conjuntamente Win y Ctrl."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "¿Qué combinación corta el texto seleccionado?",
+      "opciones": [
+        "Ctrl + Retroceso",
+        "Ctrl + Z",
+        "Ctrl + C",
+        "Ctrl + X"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Ctrl + X corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 8. Menú Win + X (p. 8–9)",
+      "q": "Según la relación de letras de la guía, tras abrir Win + X, ¿qué opción se asocia a la letra F?",
+      "opciones": [
+        "Configuración",
+        "Sistema",
+        "Ejecutar",
+        "Terminal de Windows (Administrador)"
+      ],
+      "correcta": 0,
+      "explicacion": "La guía asocia F a Configuración. Las teclas de acceso del menú dependen del idioma y de la compilación; comprueba la letra subrayada en el equipo."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "En un editor compatible, ¿qué combinación desplaza el cursor hacia el comienzo de la palabra anterior sin seleccionar texto?",
+      "opciones": [
+        "Ctrl + Shift + ←",
+        "Alt + ←",
+        "Ctrl + ←",
+        "Shift + ←"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Ctrl + ← corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 10. Navegación avanzada (p. 11)",
+      "q": "¿Qué combinación abre la pantalla de seguridad de Windows con opciones como bloquear o cerrar sesión?",
+      "opciones": [
+        "Ctrl + Alt + Supr",
+        "Ctrl + Shift + Esc",
+        "Win + L",
+        "Win + X"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Ctrl + Alt + Supr corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 13. Ratón y teclado (p. 12)",
+      "q": "¿Qué acción sobre el icono de una aplicación abierta de la barra de tareas solicita otra instancia ordinaria?",
+      "opciones": [
+        "Ctrl + clic izquierdo",
+        "Ctrl + Shift + clic izquierdo",
+        "Shift + clic izquierdo",
+        "Clic derecho"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación Shift + clic izquierdo corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 1. Atajos de sistema (p. 1–2)",
+      "q": "¿Qué atajo permite mostrar el escritorio y, al repetirlo, volver a mostrar las ventanas ocultadas?",
+      "opciones": [
+        "Win + D",
+        "Win + M",
+        "Win + Shift + M",
+        "Win + Inicio"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + D corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 13. Ratón y teclado (p. 12)",
+      "q": "¿Qué combinación permite modificar el tamaño de los iconos del escritorio mediante la rueda del ratón?",
+      "opciones": [
+        "Win + rueda",
+        "Ctrl + rueda",
+        "Shift + rueda",
+        "Alt + rueda"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Ctrl + rueda corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "Si el acceso directo está habilitado, ¿qué acción de teclado permite activar o desactivar Teclas especiales (Sticky Keys)?",
+      "opciones": [
+        "Pulsar Shift dos veces",
+        "Pulsar Shift cinco veces",
+        "Pulsar Ctrl cinco veces",
+        "Pulsar Alt cinco veces"
+      ],
+      "correcta": 1,
+      "explicacion": "La acción correcta es pulsar shift cinco veces, tal como recoge la guía."
+    },
+    {
+      "ref": "§ 5. Edición de texto (p. 6)",
+      "q": "Según la guía, en una aplicación con los atajos localizados al español que utiliza Ctrl + E para esta función, ¿qué acción realiza dicha combinación?",
+      "opciones": [
+        "Abrir el historial del portapapeles",
+        "Seleccionar la palabra siguiente",
+        "Centrar el texto seleccionado",
+        "Seleccionar todo el texto"
+      ],
+      "correcta": 3,
+      "explicacion": "La guía recoge Ctrl + E; no es universal: muchas aplicaciones usan Ctrl + A y en otras Ctrl + E tiene otra función."
+    },
+    {
+      "ref": "§ 7. Accesibilidad (p. 8)",
+      "q": "¿Qué combinación activa o desactiva el Narrador?",
+      "opciones": [
+        "Win + Ctrl + S",
+        "Win + Ctrl + Intro",
+        "Win + H",
+        "Win + Ctrl + L"
+      ],
+      "correcta": 1,
+      "explicacion": "La combinación Win + Ctrl + Intro corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 2. Gestión de ventanas y escritorios virtuales (p. 3)",
+      "q": "Con dos monitores dispuestos horizontalmente, ¿qué atajo desplaza la ventana activa al monitor situado a la izquierda?",
+      "opciones": [
+        "Win + Ctrl + ←",
+        "Win + ←",
+        "Win + Alt + ←",
+        "Win + Shift + ←"
+      ],
+      "correcta": 3,
+      "explicacion": "La combinación Win + Shift + ← corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 4. Barra de tareas (p. 5)",
+      "q": "Si una aplicación está anclada en la tercera posición y no está abierta, ¿qué combinación la inicia?",
+      "opciones": [
+        "Win + 3",
+        "Alt + 3",
+        "Win + Alt + 3",
+        "Win + Ctrl + 3"
+      ],
+      "correcta": 0,
+      "explicacion": "La combinación Win + 3 corresponde a la acción indicada en este apartado de la guía."
+    },
+    {
+      "ref": "§ 3. Explorador de archivos (p. 4)",
+      "q": "¿Qué tecla alterna el modo de pantalla completa en el Explorador?",
+      "opciones": [
+        "F10",
+        "F5",
+        "F11",
+        "F2"
+      ],
+      "correcta": 2,
+      "explicacion": "La combinación F11 corresponde a la acción indicada en este apartado de la guía.",
+      "tema": "VI-3"
+    },
+    {
+      "ref": "§§ 9–13. Supuestos de Terminal y navegación (p. 10–12)",
+      "q": "Se desea abrir una pestaña nueva en el Explorador y otra en Terminal de Windows con los atajos de la guía. ¿Qué pareja es correcta?",
+      "opciones": [
+        "Ctrl + Shift + T; Ctrl + T",
+        "Ctrl + T; Ctrl + T",
+        "Ctrl + N; Ctrl + Shift + N",
+        "Ctrl + T; Ctrl + Shift + T"
+      ],
+      "correcta": 3,
+      "explicacion": "Terminal incorpora Shift a la combinación de apertura de pestañas recogida en la guía del Explorador."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
