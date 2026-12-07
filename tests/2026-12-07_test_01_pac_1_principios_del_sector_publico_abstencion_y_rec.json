@@ -1,0 +1,188 @@
+{
+  "titulo": "Test 01 — PAC 1: Principios del sector público, abstención y recusación",
+  "tema": "III-2",
+  "fecha": "2026-12-07",
+  "preguntas": [
+    {
+      "ref": "Artículo 1 de las leyes 39/2015 y 40/2015",
+      "q": "¿Cuál de las siguientes materias constituye objeto de la Ley 40/2015, de 1 de octubre?",
+      "opciones": [
+        "Los requisitos de validez y eficacia de los actos administrativos.",
+        "Los principios del ejercicio de la iniciativa legislativa.",
+        "Los principios del sistema de responsabilidad de las Administraciones Públicas.",
+        "La regulación del procedimiento administrativo común."
+      ],
+      "correcta": 2,
+      "explicacion": "La Ley 40/2015 regula, entre otras materias, los principios del sistema de responsabilidad de las Administraciones Públicas, mientras que la Ley 39/2015 regula el procedimiento para reclamar dicha responsabilidad. Por ejemplo, si un ciudadano reclama una indemnización por daños causados por la Administración, la Ley 40/2015 establece los principios y requisitos de esa responsabilidad y la Ley 39/2015 determina cómo se tramita la reclamación."
+    },
+    {
+      "ref": "Artículo 2.2 y 2.3 de la Ley 40/2015",
+      "q": "De acuerdo con el artículo 2 de la Ley 40/2015, ¿cuál de las siguientes entidades forma parte del sector público institucional, pero no tiene la consideración de Administración Pública a efectos de dicho artículo?",
+      "opciones": [
+        "Una universidad pública.",
+        "Una entidad de derecho público dependiente de la AGE.",
+        "Un organismo autónomo estatal.",
+        "Una entidad de derecho público vinculada a una comunidad autónoma."
+      ],
+      "correcta": 0,
+      "explicacion": "Las universidades públicas y las entidades de derecho privado vinculadas o dependientes forman parte del sector público institucional, pero no tienen la consideración de Administración Pública a efectos del artículo 2.3. Los organismos públicos y las entidades de derecho público vinculados o dependientes pertenecen a ambas categorías."
+    },
+    {
+      "ref": "Artículo 3.1 de la Ley 40/2015",
+      "q": "¿Cuál de los siguientes principios NO figura expresamente en la enumeración inicial del artículo 3.1 de la Ley 40/2015, aunque se recoge posteriormente entre los principios de actuación y relaciones de las AAPP?",
+      "opciones": [
+        "Descentralización.",
+        "Coordinación.",
+        "Jerarquía.",
+        "Eficiencia."
+      ],
+      "correcta": 3,
+      "explicacion": "La enumeración inicial recoge los principios de eficacia, jerarquía, descentralización, desconcentración y coordinación, con sometimiento pleno a la Constitución, a la Ley y al Derecho. La eficiencia aparece posteriormente en la letra j), relativa a la asignación y utilización de los recursos públicos."
+    },
+    {
+      "ref": "Artículo 2.2.b de la Ley 40/2015",
+      "q": "Las entidades de derecho privado vinculadas o dependientes de las Administraciones Públicas:",
+      "opciones": [
+        "Quedan excluidas de la aplicación de la Ley 40/2015 cuando ejercen potestades administrativas.",
+        "Forman parte del sector público institucional y quedan sujetas a la Ley 40/2015 en los términos previstos en su artículo 2.",
+        "Tienen la consideración de Administración Pública siempre que su capital sea íntegramente público.",
+        "Se rigen por su normativa específica y únicamente de forma supletoria por la Ley 40/2015, en los mismos términos que las universidades públicas."
+      ],
+      "correcta": 1,
+      "explicacion": "Estas entidades forman parte del sector público institucional y están sujetas a las disposiciones de la Ley 40/2015 que específicamente se refieran a ellas, en particular a los principios del artículo 3, y en todo caso cuando ejerzan potestades administrativas."
+    },
+    {
+      "ref": "Artículo 3.4 de la Ley 40/2015",
+      "q": "Según el artículo 3.4 de la Ley 40/2015, la personalidad jurídica para el cumplimiento de sus fines corresponde:",
+      "opciones": [
+        "A cada uno de los órganos superiores de las Administraciones Públicas.",
+        "Al conjunto del sector público, que actúa con personalidad jurídica única.",
+        "A cada una de las Administraciones Públicas del artículo 2, que actúa con personalidad jurídica única.",
+        "A cada departamento ministerial, con independencia de la personalidad jurídica de la AGE."
+      ],
+      "correcta": 2,
+      "explicacion": "Cada una de las Administraciones Públicas del artículo 2 actúa para el cumplimiento de sus fines con personalidad jurídica única. Por ejemplo, los distintos ministerios forman parte de la AGE y no poseen una personalidad jurídica independiente de esta."
+    },
+    {
+      "ref": "Artículo 4.1 de la Ley 40/2015",
+      "q": "Cuando las Administraciones Públicas establezcan medidas que limiten el ejercicio de derechos individuales o colectivos, deberán:",
+      "opciones": [
+        "Aplicar el principio de proporcionalidad y elegir preferentemente la medida que permita una ejecución más rápida.",
+        "Aplicar el principio de proporcionalidad y elegir la medida menos restrictiva, motivando su necesidad para proteger el interés público.",
+        "Aplicar el principio de eficacia y elegir la medida menos restrictiva exclusivamente cuando se limiten derechos individuales.",
+        "Aplicar el principio de proporcionalidad, quedando exentas de evaluar posteriormente las medidas si han motivado su necesidad."
+      ],
+      "correcta": 1,
+      "explicacion": "Las Administraciones Públicas deben aplicar el principio de proporcionalidad, elegir la medida menos restrictiva, motivar su necesidad y justificar su adecuación a los fines perseguidos. Asimismo, deberán evitar diferencias de trato discriminatorias y evaluar periódicamente los efectos y resultados obtenidos."
+    },
+    {
+      "ref": "Artículo 23.2.b de la Ley 40/2015",
+      "q": "Un funcionario debe intervenir en un procedimiento administrativo en el que su primo hermano tiene la condición de interesado. ¿Qué consecuencia procede conforme al artículo 23 de la Ley 40/2015?",
+      "opciones": [
+        "Debe abstenerse, por existir parentesco de consanguinidad dentro del cuarto grado.",
+        "Solo deberá abstenerse si el interesado promueve su recusación.",
+        "No concurre causa de abstención, al superar el segundo grado de consanguinidad.",
+        "No concurre causa de abstención, al tratarse de parentesco de cuarto grado y no inferior a este."
+      ],
+      "correcta": 0,
+      "explicacion": "Los primos hermanos son familiares de cuarto grado de consanguinidad. La ley establece como causa de abstención el parentesco dentro del cuarto grado de consanguinidad o del segundo grado de afinidad, ambos inclusive."
+    },
+    {
+      "ref": "Artículo 23.2 de la Ley 40/2015",
+      "q": "¿Cuál de las siguientes circunstancias NO constituye, por sí sola, una causa de abstención de las previstas en el artículo 23.2 de la Ley 40/2015?",
+      "opciones": [
+        "Tener una cuestión litigiosa pendiente con un interesado.",
+        "Haber intervenido como perito en el procedimiento.",
+        "Ser administrador de una sociedad interesada.",
+        "Haber prestado servicios profesionales a una persona directamente interesada hace tres años, sin que exista actualmente relación de servicio."
+      ],
+      "correcta": 3,
+      "explicacion": "Constituye causa de abstención tener una relación de servicio con una persona natural o jurídica directamente interesada en el asunto o haberle prestado servicios profesionales durante los dos últimos años. Haberlos prestado hace tres años, sin relación de servicio actual, no constituye por sí solo esta causa de abstención."
+    },
+    {
+      "ref": "Artículo 24.1 y 24.2 de la Ley 40/2015",
+      "q": "En relación con el procedimiento de recusación, señale la afirmación correcta.",
+      "opciones": [
+        "Podrá promoverse exclusivamente antes de que finalice la fase de instrucción.",
+        "Podrá promoverse por los interesados en cualquier momento de la tramitación del procedimiento.",
+        "Podrá formularse verbalmente sin necesidad de expresar la causa cuando esta resulte evidente.",
+        "Deberá promoverse dentro de los tres días siguientes al conocimiento de la causa de recusación."
+      ],
+      "correcta": 1,
+      "explicacion": "Los interesados podrán promover la recusación en cualquier momento de la tramitación del procedimiento. Deberá plantearse por escrito, expresando la causa o causas en las que se fundamenta."
+    },
+    {
+      "ref": "Artículo 23.4 y 23.5 de la Ley 40/2015",
+      "q": "La actuación de una autoridad o empleado público en quien concurra una causa de abstención:",
+      "opciones": [
+        "Determina necesariamente la nulidad de pleno derecho de los actos en los que haya intervenido.",
+        "Determina en todo caso la anulabilidad de los actos, salvo ratificación del superior jerárquico.",
+        "No implica necesariamente la invalidez de los actos en los que haya intervenido.",
+        "No genera responsabilidad si los actos en los que haya intervenido conservan su validez."
+      ],
+      "correcta": 2,
+      "explicacion": "La intervención de una autoridad o empleado público en quien concurra una causa de abstención no implica necesariamente la invalidez de los actos en los que haya intervenido. Sin embargo, incumplir el deber de abstención dará lugar a la responsabilidad que proceda."
+    },
+    {
+      "ref": "Artículo 24.4 de la Ley 40/2015",
+      "q": "Una vez planteada una recusación, si el recusado niega la concurrencia de la causa alegada, ¿en qué plazo deberá resolver su superior?",
+      "opciones": [
+        "En el plazo de tres días.",
+        "En el plazo de cinco días.",
+        "En el plazo de diez días.",
+        "En el plazo de un día."
+      ],
+      "correcta": 0,
+      "explicacion": "Si el recusado niega la causa de recusación, su superior resolverá en el plazo de tres días, previos los informes y comprobaciones que considere oportunos."
+    },
+    {
+      "ref": "Artículo 24.5 de la Ley 40/2015",
+      "q": "Respecto a las resoluciones adoptadas en materia de recusación, el artículo 24 de la Ley 40/2015 establece que:",
+      "opciones": [
+        "Cabe recurso de alzada en todo caso.",
+        "Cabe recurso potestativo de reposición si la resolución pone fin a la vía administrativa.",
+        "No cabe recurso ni puede alegarse posteriormente la recusación.",
+        "No cabe recurso, sin perjuicio de alegar la recusación en el recurso que proceda contra el acto que ponga fin al procedimiento."
+      ],
+      "correcta": 3,
+      "explicacion": "Contra las resoluciones adoptadas en materia de recusación no cabe recurso independiente. No obstante, podrá alegarse la recusación al interponer el recurso que proceda contra el acto que ponga fin al procedimiento."
+    },
+    {
+      "ref": "Artículo 2.4 de la Ley 39/2015",
+      "q": "¿Cómo se regirán las corporaciones de derecho público en el ejercicio de las funciones públicas atribuidas por ley o delegadas por una Administración Pública, según el artículo 2.4 de la Ley 39/2015?",
+      "opciones": [
+        "Por la Ley 39/2015 con carácter principal y por su normativa específica supletoriamente.",
+        "Por su normativa específica y supletoriamente por la Ley 39/2015.",
+        "Exclusivamente por su normativa específica, sin aplicación supletoria de la Ley 39/2015.",
+        "Por la Ley 40/2015 con carácter principal y por la Ley 39/2015 supletoriamente."
+      ],
+      "correcta": 1,
+      "explicacion": "Primero se aplica la normativa específica de la corporación de derecho público, como podría ser un colegio profesional. Si dicha normativa no regula alguna cuestión relativa al ejercicio de sus funciones públicas, se aplica supletoriamente la Ley 39/2015 para cubrir ese vacío normativo."
+    },
+    {
+      "ref": "Artículo 23.1 de la Ley 40/2015",
+      "q": "Cuando concurra una causa de abstención en una autoridad o en una persona al servicio de las Administraciones Públicas, esta deberá:",
+      "opciones": [
+        "Comunicarlo al órgano competente para su nombramiento, que resolverá lo procedente.",
+        "Continuar interviniendo hasta que el interesado solicite su recusación.",
+        "Abstenerse de intervenir y comunicarlo a su superior inmediato, quien resolverá lo procedente.",
+        "Comunicarlo directamente a los interesados, que decidirán si puede continuar interviniendo."
+      ],
+      "correcta": 2,
+      "explicacion": "Las autoridades y el personal al servicio de las Administraciones Públicas en quienes concurra alguna causa de abstención deberán abstenerse de intervenir en el procedimiento y comunicarlo a su superior inmediato, quien resolverá lo procedente."
+    },
+    {
+      "ref": "Artículo 24.3 de la Ley 40/2015",
+      "q": "Conforme al artículo 24 de la Ley 40/2015, una vez planteada la recusación, ¿cuándo deberá manifestar el recusado a su inmediato superior si concurre o no la causa alegada?",
+      "opciones": [
+        "En el día siguiente.",
+        "En el mismo día.",
+        "Dentro de los dos días siguientes.",
+        "Dentro del plazo de tres días."
+      ],
+      "correcta": 0,
+      "explicacion": "En el día siguiente, el recusado manifestará a su inmediato superior si concurre o no la causa alegada. No debe confundirse con el plazo de tres días del que dispone el superior para resolver cuando el recusado niega dicha causa."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
