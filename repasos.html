@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261242"></script>
+<script src="puerta.js?v=20261243"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Errores y dudas - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261242">
+<link rel="stylesheet" href="style.css?v=20261243">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -47,8 +47,8 @@
   </div>
   <div id="lista"><p class="vacio-msg">Cargando…</p></div>
 </div>
-<script src="app.js?v=20261242"></script>
-<script src="vistas.js?v=20261242"></script>
+<script src="app.js?v=20261243"></script>
+<script src="vistas.js?v=20261243"></script>
 <script>
 const F = { q: '', tipo: 'todos', est: 'pend', bloque: '', tema: '', orden: 'rec' };
 let datos = [], qs = {};
@@ -70,7 +70,7 @@ function leer() {
   const out = [];
   [['error', LS.err], ['duda', LS.dud]].forEach(([tipo, ls]) => Object.entries(jget(localStorage, ls, {})).forEach(([k, v]) => {
     if (!v || !v.testId || (v.del && !v.res)) return;
-    out.push({ k, tipo, resuelto: !!v.del, n: v.n || 1, p: v.p || v.t, res: v.res || 0, rs: v.rs || 0, t: v.res || v.t || 0, testId: v.testId, tema: v.tema || 'General', nota: v.nota || '' });
+    out.push({ k, tipo: ls === LS.dud && v.b ? 'blanco' : tipo, resuelto: !!v.del, n: v.n || 1, p: v.p || v.t, res: v.res || 0, rs: v.rs || 0, t: v.res || v.t || 0, testId: v.testId, tema: v.tema || 'General', nota: v.nota || '' });
   }));
   return out;
 }
@@ -91,7 +91,7 @@ function tarjeta(d) {
   const q = qs[d.k], c = el('details', 'rp-card' + (d.resuelto ? ' resuelto' : ''));
   const s = el('summary', 'rp-sum'), tit = el('span', 'rp-q', q ? q.q : 'Esta pregunta ya no está en los tests publicados.');
   const tg = el('span', 'rp-tags');
-  tg.append(el('b', 'tag ' + (d.tipo === 'error' ? 'ko' : 'est'), d.tipo === 'error' ? 'Error' : 'Duda'), el('b', 'tag ' + (d.resuelto ? 'ok' : 'pend'), d.resuelto ? 'Resuelto' : 'Pendiente'));
+  tg.append(el('b', 'tag ' + (d.tipo === 'error' ? 'ko' : 'est'), d.tipo === 'error' ? 'Error' : d.tipo === 'blanco' ? 'En blanco' : 'Duda'), el('b', 'tag ' + (d.resuelto ? 'ok' : 'pend'), d.resuelto ? 'Resuelto' : 'Pendiente'));
   s.append(tit, tg); c.append(s);
   const b = el('div', 'rp-cuerpo');
   b.append(el('p', 'rp-origen', [bloqueInfo(bloqueOf(d.tema)) ? 'Bloque ' + bloqueOf(d.tema) : '', temaLabel(d.tema)].filter(Boolean).join(' · ')));
@@ -163,6 +163,7 @@ function pinta() {
   chip(ct, 'todos', F.tipo, 'Errores y dudas', cuentaPor(sinTipo), v => { F.tipo = v; });
   chip(ct, 'error', F.tipo, 'Errores', cuentaPor(d => d.tipo === 'error' && sinTipo(d)), v => { F.tipo = v; });
   chip(ct, 'duda', F.tipo, 'Dudas', cuentaPor(d => d.tipo === 'duda' && sinTipo(d)), v => { F.tipo = v; });
+  chip(ct, 'blanco', F.tipo, 'En blanco', cuentaPor(d => d.tipo === 'blanco' && sinTipo(d)), v => { F.tipo = v; });
   chip(ce, 'pend', F.est, 'Pendientes', cuentaPor(d => !d.resuelto && sinEst(d)), v => { F.est = v; });
   chip(ce, 'res', F.est, 'Resueltos', cuentaPor(d => d.resuelto && sinEst(d)), v => { F.est = v; });
   chip(ce, 'todos', F.est, 'Todos', cuentaPor(sinEst), v => { F.est = v; });
@@ -180,7 +181,7 @@ function pinta() {
   h.forEach(d => box.append(tarjeta(d)));
   const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDud()).length, ya = $('repasar-ya'); ya.replaceChildren();
   if (nErr) { const a = el('a', 'btn small', `Repasar errores (${nErr})`); a.href = 'test.html?t=errores'; ya.append(a); }
-  if (nDud) { const a = el('a', 'btn small ghost', `Repasar dudas (${nDud})`); a.href = 'test.html?t=dudosas'; ya.append(a); }
+  if (nDud) { const a = el('a', 'btn small ghost', `Repasar dudas y en blanco (${nDud})`); a.href = 'test.html?t=dudosas'; ya.append(a); }
 }
 const lim = (l, n) => (n ? l.slice(0, n) : l);
 $('q').addEventListener('input', () => { F.q = $('q').value; pinta(); });

@@ -138,7 +138,7 @@ async function loadTemario() {
     const d = await r.json();
     _temario = { bloques: d.bloques || [], byId: {} };
     _temario.bloques.forEach(b => {                                // «IV-0» = General del bloque IV: para tests y documentos de todo el bloque (simulacros del bloque…); no sale en las listas de temas
-      _temario.byId[b.id + '-0'] = { id: b.id + '-0', corto: 'General del bloque', titulo: 'General del bloque ' + b.id, general: true };
+      _temario.byId[b.id + '-0'] = { id: b.id + '-0', corto: 'Todo el bloque', titulo: 'Todo el bloque ' + b.id, general: true };
       b.temas.forEach(t => { _temario.byId[t.id] = t; });
     });
   } catch (e) { _temario = { bloques: [], byId: {} }; }
@@ -156,6 +156,13 @@ function temaLabel(id) {
   return t ? `${codigoTema(id)}: ${t.corto}` : (id || 'General');
 }
 const bloqueInfo = id => _temario.bloques.find(b => b.id === id) || null;
+/* desplegable de destino con el bloque como opción elegible (valor «IV-0») y sus temas debajo, sangrados */
+function llenaTemasPlanos(sel) {
+  _temario.bloques.forEach(b => {
+    const ob = new Option(`Bloque ${b.id}: ${b.titulo}`, b.id + '-0'); ob.className = 'opt-bq'; sel.append(ob);
+    b.temas.forEach(t => { const o = new Option(`${codigoTema(t.id)}: ${t.corto}`, t.id); o.className = 'opt-tm'; sel.append(o); });
+  });
+}
 const temasConGeneral = b => [_temario.byId[b.id + '-0'], ...b.temas].filter(Boolean);   // «General del bloque» + sus temas (para los desplegables de destino)
 
 /* ---------- listado de tests (API de GitHub) y carga ---------- */
