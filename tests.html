@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261244"></script>
+<script src="puerta.js?v=20261245"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tests - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261244">
+<link rel="stylesheet" href="style.css?v=20261245">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -58,8 +58,8 @@
     <div id="avisos"></div>
   </section>
 </div>
-<script src="app.js?v=20261244"></script>
-<script src="vistas.js?v=20261244"></script>
+<script src="app.js?v=20261245"></script>
+<script src="vistas.js?v=20261245"></script>
 <script>
 let fBloque = 'Todos', fTema = new URLSearchParams(location.search).get('tema'), fFuente = new URLSearchParams(location.search).get('fuente') || 'Todos', fEstado = 'Todos', pagina = 1;
 const ORDENES = {
@@ -70,7 +70,7 @@ const ORDENES = {
   sinhacer: ['Sin hacer primero', (a, b) => (statsFor(a.id) ? 1 : 0) - (statsFor(b.id) ? 1 : 0) || (b.fecha || '').localeCompare(a.fecha || '')]
 };
 const TAMANOS = [5, 10, 25, 50, 100, 0];     // 0 = todos
-const itemTemas = it => /^[IVX]+-0$/.test(it.tema) ? [it.tema] : Object.keys(it.temas || {});   // un test de «Todo el bloque» cuenta solo en su bloque
+const itemTemas = it => _temario.byId[it.tema] ? [it.tema] : Object.keys(it.temas || {});   // cada test cuenta solo en su tema (o en su bloque, si es «Todo el bloque»), sin «+N»
 const slugOrigen = f => String(f || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-');
 const hayFiltros = () => !!(fTema || fBloque !== 'Todos' || fEstado !== 'Todos' || fFuente !== 'Todos' || $('buscar').value.trim());
 function estadoDe(it) {                                         // 'curso' > 'hecho' > 'nuevo'
@@ -268,7 +268,7 @@ function renderPractica() {
   };
   lado.append(
     tarjeta(nErr, 'Errores', 'Nada pendiente de repasar.', `${plural(nErr, 'pregunta fallada', 'preguntas falladas')} por repasar.`, 'test.html?t=errores'),
-    tarjeta(nDud, 'Dudas', 'Ninguna pregunta marcada con la estrella.', `${plural(nDud, 'pregunta marcada', 'preguntas marcadas')} con la estrella.`, 'test.html?t=dudosas&tipo=duda'),
+    tarjeta(nDud, 'Dudas', 'Ninguna marcada con estrella.', `${plural(nDud, 'marcada', 'marcadas')} con estrella.`, 'test.html?t=dudosas&tipo=duda'),
     tarjeta(nBl, 'En blanco', 'Ninguna pregunta dejada en blanco.', `${plural(nBl, 'pregunta', 'preguntas')} sin responder.`, 'test.html?t=dudosas&tipo=blanco'));
   box.append(m, lado);
 }
@@ -282,6 +282,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261244"></script>
+<script src="temporizador.js?v=20261245"></script>
 </body>
 </html>

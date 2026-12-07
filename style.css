@@ -554,6 +554,9 @@ h1.titular{font:700 clamp(2.1rem,5.5vw,3.1rem)/1.02 var(--display);letter-spacin
 .accion{position:relative;display:flex;flex-direction:column;justify-content:center;gap:.15rem;min-height:6.2rem;padding:1.05rem 1.25rem;border-radius:16px;background:var(--hoja);border:1px solid var(--linea);box-shadow:var(--sombra);color:var(--tinta);text-decoration:none}
 .accion h3{margin:0;font:700 1.08rem/1.2 var(--display)}
 .accion p{margin:.15rem 0 0;max-width:15rem;font-size:.85rem;line-height:1.4;color:var(--muted)}
+.hoy-lado{gap:.7rem}
+.hoy-lado .accion{min-height:0;padding:.65rem 1.25rem}
+.hoy-lado .accion p{max-width:none;padding-right:3.2rem}
 .accion-n{position:absolute;right:1.2rem;top:.85rem;font:700 2.1rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ko)}
 .hoy-lado .accion:nth-child(2) .accion-n{color:var(--estrella)}
 .hoy-lado .accion:nth-child(3) .accion-n{color:var(--b2)}
@@ -608,7 +611,7 @@ a.accion:hover{border-color:var(--tinta)}
   .inicio-top .sesion{grid-row:auto}
   .lg-grid{grid-template-columns:1fr}
   .rep-grid{grid-template-columns:1fr 1fr}
-  .hoy-lado{grid-template-columns:repeat(3,1fr);grid-template-rows:auto}
+  .hoy-lado{grid-template-columns:1fr;grid-template-rows:auto}
   .hr-row{grid-template-columns:1fr;gap:.55rem}
   .hoja-resp{padding:1.2rem 1rem 1rem 1.7rem}
   .hoja-resp::before{left:.6rem}
