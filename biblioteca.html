@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261240"></script>
+<script src="puerta.js?v=20261241"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261240">
+<link rel="stylesheet" href="style.css?v=20261241">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -164,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261240"></script>
-<script src="vistas.js?v=20261240"></script>
-<script src="biblioteca.js?v=20261240"></script>
+<script src="app.js?v=20261241"></script>
+<script src="vistas.js?v=20261241"></script>
+<script src="biblioteca.js?v=20261241"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -271,7 +271,7 @@ function opcionesTema(sel) {
   sel.append(new Option('General (sin tema)', ''));
   _temario.bloques.forEach(b => {
     const g = document.createElement('optgroup'); g.label = `Bloque ${b.id}: ${b.titulo}`;
-    b.temas.forEach(t => g.append(new Option(`${codigoTema(t.id)}: ${t.corto}`, t.id)));
+    temasConGeneral(b).forEach(t => g.append(new Option(`${codigoTema(t.id)}: ${t.corto}`, t.id)));
     sel.append(g);
   });
 }
@@ -359,7 +359,7 @@ function vistaBloque(box, sub) {
   if (general) {
     const c = el('div', 'bib-tb'); listaDocs(c, docs.filter(esGeneral), 'general', ''); w.append(c);
   } else {
-    b.temas.forEach(t => {
+    temasConGeneral(b).forEach(t => {
       const todosT = docs.filter(d => d.tema === t.id), aparte = GRUPOS.map(g => ({ g, l: todosT.filter(d => d.tipo === g.tipo) })).filter(x => x.l.length), lista = todosT.filter(d => !GRUPOS.some(g => g.tipo === d.tipo)), det = el('details', 'bib-tema'); det.id = 'bt-' + t.id;
       det.open = !!abierto[t.id];                                   // todo plegado al entrar; se abre lo que tú abras
       det.addEventListener('toggle', () => { abierto[t.id] = det.open; });
@@ -1012,6 +1012,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261240"></script>
+<script src="temporizador.js?v=20261241"></script>
 </body>
 </html>

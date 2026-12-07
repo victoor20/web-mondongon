@@ -137,7 +137,10 @@ async function loadTemario() {
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     _temario = { bloques: d.bloques || [], byId: {} };
-    _temario.bloques.forEach(b => b.temas.forEach(t => { _temario.byId[t.id] = t; }));
+    _temario.bloques.forEach(b => {                                // «IV-0» = General del bloque IV: para tests y documentos de todo el bloque (simulacros del bloque…); no sale en las listas de temas
+      _temario.byId[b.id + '-0'] = { id: b.id + '-0', corto: 'General del bloque', titulo: 'General del bloque ' + b.id, general: true };
+      b.temas.forEach(t => { _temario.byId[t.id] = t; });
+    });
   } catch (e) { _temario = { bloques: [], byId: {} }; }
   _temarioLoaded = true;
   return _temario;
@@ -146,13 +149,14 @@ async function loadTemario() {
 const TEMA_SIM = 'SIM';
 const temaIdSet = () => new Set([...Object.keys(_temario.byId), TEMA_SIM]);
 // Código visible: «I-1» (así se guarda) se muestra como «BI-T1» = Bloque I, Tema 1
-const codigoTema = id => String(id || '').replace(/^([IVX]+)-(\d+)$/, 'B$1-T$2');
+const codigoTema = id => String(id || '').replace(/^([IVX]+)-0$/, 'B$1').replace(/^([IVX]+)-(\d+)$/, 'B$1-T$2');
 function temaLabel(id) {
   if (id === TEMA_SIM) return 'Simulacro (programa completo)';
   const t = _temario.byId[id];
   return t ? `${codigoTema(id)}: ${t.corto}` : (id || 'General');
 }
 const bloqueInfo = id => _temario.bloques.find(b => b.id === id) || null;
+const temasConGeneral = b => [_temario.byId[b.id + '-0'], ...b.temas].filter(Boolean);   // «General del bloque» + sus temas (para los desplegables de destino)
 
 /* ---------- listado de tests (API de GitHub) y carga ---------- */
 async function listFiles() {
