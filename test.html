@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261241"></script>
+<script src="puerta.js?v=20261242"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261241">
+<link rel="stylesheet" href="style.css?v=20261242">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -157,8 +157,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261241"></script>
-<script src="descarga.js?v=20261241"></script>
+<script src="app.js?v=20261242"></script>
+<script src="descarga.js?v=20261242"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -387,7 +387,16 @@ async function pintaEvolucion(box, intentos) {                      // una fila 
 
 /* ---------- descarga en limpio (orden fijo: el del test) ---------- */
 // cada descarga es un examen distinto: preguntas y opciones en orden aleatorio (la correcta se recoloca)
-const preguntasLimpias = () => shuffle(pool.slice()).map(q => { const o = shuffle(q.opciones.map((t, i) => ({ t, ok: i === q.correcta }))); return { q: q.q, opciones: o.map(x => x.t), correcta: o.findIndex(x => x.ok) }; });
+/* orden fijo de opciones: si alguna opción se refiere a otras por su letra o posición («a) y c)», «todas las anteriores»…), mezclar las opciones la rompería; la pregunta (o una con "fijo": true en el JSON) conserva el orden original */
+const OPT_PAR = /(?:^|[^\wáéíóúñ.])[a-d]\s*\)?\s*(?:,|y|e|o)\s*[a-d]\s*\)?(?![\wáéíóúñ])/i, OPT_CTX = /(opci[oó]n|opciones|respuestas?|correctas?|v[aá]lidas?|ciertas?|verdaderas?|falsas?|incorrectas?|solo|únicamente|\bson\b)/i;
+const OPT_REF = [/todas\s+(?:las\s+)?(?:anteriores|opciones|respuestas|dem[aá]s)/i, /\btodas\s+son\s+(?:correctas|ciertas|verdaderas|v[aá]lidas|falsas|incorrectas)\b/i, /ninguna\s+(?:de\s+)?(?:las\s+)?(?:anteriores|opciones|respuestas)/i,
+  /\bninguna\s+(?:de\s+ellas\s+)?es\s+(?:correcta|cierta|verdadera|v[aá]lida)/i, /\bambas\s+(?:son\s+(?:correctas|ciertas|verdaderas|v[aá]lidas|falsas|incorrectas)|opciones|respuestas)/i,
+  /\blas\s+dos\s+(?:primeras|[uú]ltimas|anteriores)(?:\s+(?:opciones|respuestas|son\b|correctas))?\s*[.;]?\s*$/i, /\b(?:opci[oó]n|opciones|respuestas?)\s+[a-d]\b/i,
+  /(?:^|\W)(?:solo|únicamente)\s+(?:la\s+)?(?:opci[oó]n\s+)?[a-d]\s*\)?\s*(?:[.,;]|$|\s+(?:y|o|e)\s+[a-d]\b)/i];
+const refOpcion = t => OPT_REF.some(r => r.test(t)) || (OPT_PAR.test(t) && (/[a-d]\)/i.test(t) || OPT_CTX.test(t)));
+const ordenFijo = q => q.fijo === true || (q.opciones || []).some(refOpcion);
+const mezclaOpc = (q, mk) => { const l = q.opciones.map(mk); return ordenFijo(q) ? l : shuffle(l); };
+const preguntasLimpias = () => shuffle(pool.slice()).map(q => { const o = mezclaOpc(q, (t, i) => ({ t, ok: i === q.correcta })); return { q: q.q, opciones: o.map(x => x.t), correcta: o.findIndex(x => x.ok) }; });
 $('d-pdf').addEventListener('click', () => Descarga.pdf(meta.titulo, preguntasLimpias(), $('d-sol').checked));
 $('d-docx').addEventListener('click', () => Descarga.docx(meta.titulo, preguntasLimpias(), $('d-sol').checked));
 $('d-md').addEventListener('click', () => Descarga.md(meta.titulo, preguntasLimpias(), $('d-sol').checked));
@@ -576,7 +585,7 @@ function startExam() {
     pool = shuffle(mixtoAll).slice(0, nMixto());
     try { const u = new URL(location.href); u.searchParams.set('n', String(pool.length)); history.replaceState(null, '', u); } catch (e) { /* nada */ }   // «otro test» conserva el número elegido
   }
-  exam = shuffle(pool).map(q => ({ ...q, opts: shuffle(q.opciones.map((text, orig) => ({ text, orig }))), selected: null, stars: [], nota: '' }));
+  exam = shuffle(pool).map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
   elapsed = 0; startAt = Date.now();
   beginExam();
 }
@@ -629,7 +638,7 @@ function finishExam() {
   if (completed) return;
   const blank = exam.filter(q => q.selected === null).length, dudas = exam.filter(q => q.stars.length).length;
   if (blank || dudas) {
-    const partes = [blank && `Quedan ${plural(blank, 'pregunta', 'preguntas')} sin responder.`, dudas && `${plural(dudas, 'pregunta tiene', 'preguntas tienen')} estrella y se guardarán como dudas.`].filter(Boolean);
+    const partes = [blank && `Quedan ${plural(blank, 'pregunta', 'preguntas')} sin responder${T === 'errores' ? '' : ' y se guardarán como dudas'}.`, dudas && `${plural(dudas, 'pregunta tiene', 'preguntas tienen')} estrella y se guardarán como dudas.`].filter(Boolean);
     if (!confirm(partes.join(' ') + ' ¿Finalizar y corregir?')) return;
   }
   completed = true; enExamen = false; clearInterval(ticker);
@@ -641,7 +650,7 @@ function finishExam() {
   const dud = jget(localStorage, LS.dud, {});
   const conN = q => (conNota(q) ? { nota: q.nota.trim() } : {});    // la nota del intento viaja con el error o la duda, no a Biblioteca > Notas
   exam.forEach(q => {
-    if (q.stars.length) bankSet(LS.dud, q.key, { testId: q.testId, tema: q.tema, n: ((dud[q.key] || {}).n || 0) + 1, ...conN(q) });
+    if (q.stars.length || (q.selected === null && T !== 'errores')) bankSet(LS.dud, q.key, { testId: q.testId, tema: q.tema, n: ((dud[q.key] || {}).n || 0) + 1, ...conN(q) });   // con estrella, o en blanco: lo que no contestas tampoco se pierde
     else if (T === 'dudosas') bankDel(LS.dud, q.key);
   });
 

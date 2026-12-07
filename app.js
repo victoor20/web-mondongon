@@ -122,7 +122,7 @@ function nombreAmbito(spec) {
 function normalizeTest(id, d) {
   return d.preguntas.map(p => ({
     key: qkey(id, p.q), testId: id, testTitulo: d.titulo, tema: p.tema || d.tema || 'General',
-    ref: p.ref || '', q: p.q, opciones: p.opciones, correcta: p.correcta, explicacion: p.explicacion || ''
+    ref: p.ref || '', q: p.q, opciones: p.opciones, correcta: p.correcta, explicacion: p.explicacion || '', fijo: p.fijo === true
   }));
 }
 
