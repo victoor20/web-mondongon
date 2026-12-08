@@ -1,0 +1,308 @@
+{
+  "titulo": "Test 02 — Evaluación general del PAC 1: Principios del sector público, traslación de competencias, abstención y recusación",
+  "tema": "III-2",
+  "fecha": "2026-12-08",
+  "preguntas": [
+    {
+      "ref": "Artículo 1 de las leyes 39/2015 y 40/2015",
+      "q": "De acuerdo con el objeto de las leyes 39/2015 y 40/2015, señale la asociación correcta.",
+      "opciones": [
+        "Ley 39/2015: principios de la potestad sancionadora. Ley 40/2015: procedimiento sancionador.",
+        "Ley 39/2015: principios del sistema de responsabilidad. Ley 40/2015: procedimiento de reclamación de responsabilidad.",
+        "Ley 39/2015: principios de la iniciativa legislativa y la potestad reglamentaria. Ley 40/2015: principios de la potestad sancionadora.",
+        "Ley 39/2015: bases del régimen jurídico de las AAPP. Ley 40/2015: requisitos de validez y eficacia de los actos administrativos."
+      ],
+      "correcta": 2,
+      "explicacion": "La Ley 39/2015 regula los principios de la iniciativa legislativa y la potestad reglamentaria, mientras que la Ley 40/2015 regula los principios de la potestad sancionadora."
+    },
+    {
+      "ref": "Artículo 8.3 de la Ley 40/2015",
+      "q": "Según el artículo 8 de la Ley 40/2015, si una disposición atribuye una competencia a una Administración sin especificar el órgano que debe ejercerla y existen varios órganos inferiores competentes por razón de la materia y del territorio, ¿a quién corresponde instruir y resolver los expedientes?",
+      "opciones": [
+        "Al superior jerárquico común de dichos órganos.",
+        "Al órgano inferior que primero hubiera iniciado las actuaciones.",
+        "Al órgano superior competente por razón de la materia, con independencia del territorio.",
+        "Al órgano que determine el titular de cualquiera de los órganos inferiores competentes."
+      ],
+      "correcta": 0,
+      "explicacion": "Cuando una disposición atribuya una competencia a una Administración sin especificar el órgano, corresponderá a los órganos inferiores competentes por materia y territorio. Si existen varios, corresponderá al superior jerárquico común."
+    },
+    {
+      "ref": "Artículos 8.1 y 9.1 de la Ley 40/2015",
+      "q": "Una Secretaría de Estado tiene atribuida la competencia para resolver determinadas subvenciones. Mediante la figura jurídica correspondiente, una Dirección General dependiente pasa a resolverlas, sin que se altere la titularidad de la competencia. ¿Ante qué figura nos encontramos?",
+      "opciones": [
+        "Desconcentración.",
+        "Encomienda de gestión.",
+        "Delegación de firma.",
+        "Delegación de competencias."
+      ],
+      "correcta": 3,
+      "explicacion": "La delegación de competencias permite que otro órgano ejerza una competencia sin adquirir su titularidad. La Secretaría de Estado conserva la titularidad y la Dirección General ejerce la competencia delegada."
+    },
+    {
+      "ref": "Artículo 2.2 y 2.3 de la Ley 40/2015",
+      "q": "En relación con el ámbito subjetivo de aplicación de la Ley 40/2015, señale la afirmación correcta.",
+      "opciones": [
+        "Las universidades públicas tienen la consideración de Administración Pública a efectos del artículo 2.3.",
+        "Los organismos públicos vinculados o dependientes de las AAPP forman parte tanto del sector público institucional como de las Administraciones Públicas.",
+        "Las entidades de derecho privado adquieren la consideración de Administración Pública cuando ejercen potestades administrativas.",
+        "Las Administraciones autonómicas forman parte del sector público institucional por su condición de Administraciones Públicas."
+      ],
+      "correcta": 1,
+      "explicacion": "Los organismos públicos y las entidades de derecho público vinculados o dependientes de las Administraciones Públicas forman parte del sector público institucional y tienen la consideración de Administración Pública a efectos del artículo 2.3."
+    },
+    {
+      "ref": "Artículo 5.4 de la Ley 40/2015",
+      "q": "Una Administración pretende crear un órgano administrativo que desarrollará una función ya atribuida a otro órgano de la misma Administración, sobre idéntico territorio y población. Conforme al artículo 5 de la Ley 40/2015:",
+      "opciones": [
+        "Podrá crearlo si ambos órganos tienen distinta dependencia jerárquica.",
+        "Podrá crearlo si acredita que dispone de créditos presupuestarios suficientes.",
+        "No podrá crearlo si simultáneamente no se suprime o restringe debidamente la competencia del órgano existente.",
+        "No podrá crearlo en ningún supuesto, aunque se suprima la competencia del órgano anterior."
+      ],
+      "correcta": 2,
+      "explicacion": "No pueden crearse órganos que dupliquen otros ya existentes, salvo que simultáneamente se suprima o restrinja debidamente la competencia de estos."
+    },
+    {
+      "ref": "Artículo 5.1 de la Ley 40/2015",
+      "q": "¿Cuál de las siguientes circunstancias permite, por sí sola, calificar una unidad administrativa como órgano administrativo conforme al artículo 5.1 de la Ley 40/2015?",
+      "opciones": [
+        "Disponer de personalidad jurídica propia.",
+        "Tener atribuida una actuación de carácter preceptivo, aunque carezca de funciones con efectos jurídicos frente a terceros.",
+        "Contar con créditos presupuestarios y personal propio, aunque su actuación sea exclusivamente facultativa.",
+        "Tener dependencia jerárquica respecto de un órgano directivo, con independencia de las funciones atribuidas."
+      ],
+      "correcta": 1,
+      "explicacion": "Una unidad administrativa tiene la consideración de órgano administrativo cuando tiene atribuidas funciones con efectos jurídicos frente a terceros o cuya actuación tenga carácter preceptivo. Basta con cumplir una de las dos condiciones."
+    },
+    {
+      "ref": "Artículo 10.1 de la Ley 40/2015",
+      "q": "Una Dirección General tiene atribuida como propia la competencia para resolver determinadas licencias. Por razones de índole jurídica, la Secretaría de Estado de la que depende asume la resolución de dos expedientes concretos. ¿Qué consecuencia tiene esta actuación?",
+      "opciones": [
+        "Se traslada definitivamente la titularidad de la competencia a la Secretaría de Estado.",
+        "Se revoca necesariamente una delegación de competencias previamente existente.",
+        "Se produce una desconcentración del ejercicio de la competencia en el órgano superior.",
+        "Se produce una avocación de determinados asuntos, sin cambiar la titularidad de la competencia."
+      ],
+      "correcta": 3,
+      "explicacion": "La avocación permite a los órganos superiores asumir el conocimiento de uno o varios asuntos cuya resolución corresponde ordinariamente o por delegación a sus órganos dependientes. No modifica la titularidad de la competencia."
+    },
+    {
+      "ref": "Artículo 3.1 de la Ley 40/2015 y artículo 103.1 CE",
+      "q": "En la enumeración inicial del artículo 3.1 de la Ley 40/2015, las Administraciones Públicas sirven con objetividad los intereses generales y actúan de acuerdo con los principios de:",
+      "opciones": [
+        "Eficacia, jerarquía, descentralización, desconcentración y coordinación.",
+        "Eficiencia, jerarquía, descentralización, desconcentración y coordinación.",
+        "Eficacia, jerarquía, descentralización, desconcentración y cooperación.",
+        "Eficacia, jerarquía, centralización, desconcentración y coordinación."
+      ],
+      "correcta": 0,
+      "explicacion": "Los principios de la enumeración inicial son eficacia, jerarquía, descentralización, desconcentración y coordinación (EJDDC), con sometimiento pleno a la Constitución, a la Ley y al Derecho."
+    },
+    {
+      "ref": "Artículo 11.3.b de la Ley 40/2015",
+      "q": "Conforme a la Ley 40/2015, una encomienda de gestión entre órganos de distintas Administraciones Públicas, como regla general:",
+      "opciones": [
+        "Podrá formalizarse mediante acuerdo expreso sin necesidad de publicación cuando no se ceda la titularidad.",
+        "Deberá formalizarse mediante convenio y publicarse en el boletín oficial correspondiente a la Administración del órgano encomendante.",
+        "Deberá formalizarse mediante convenio y publicarse exclusivamente en el boletín oficial correspondiente al órgano encomendado.",
+        "Requerirá una delegación previa de competencias y la publicación de ambas actuaciones."
+      ],
+      "correcta": 1,
+      "explicacion": "Las encomiendas entre distintas Administraciones se formalizan mediante convenio y se publican en el boletín oficial correspondiente a la Administración encomendante, salvo la excepción relativa a la gestión ordinaria de servicios autonómicos por determinadas entidades locales."
+    },
+    {
+      "ref": "Artículo 9.5 de la Ley 40/2015",
+      "q": "Un órgano administrativo ejerce una competencia que le fue delegada por otro órgano. Posteriormente pretende delegar su ejercicio en un tercero. Según el artículo 9 de la Ley 40/2015:",
+      "opciones": [
+        "Podrá hacerlo si el tercer órgano depende jerárquicamente de él.",
+        "Podrá hacerlo si obtiene la autorización expresa del órgano inicialmente delegante.",
+        "Podrá hacerlo mediante acuerdo motivado publicado en el boletín oficial correspondiente.",
+        "No podrá hacerlo, salvo autorización expresa de una ley."
+      ],
+      "correcta": 3,
+      "explicacion": "Las competencias ejercidas por delegación no pueden volver a delegarse, salvo autorización expresa de una ley. No basta con la autorización del órgano delegante."
+    },
+    {
+      "ref": "Artículo 23.2.b de la Ley 40/2015",
+      "q": "Un funcionario participa en la tramitación de una solicitud presentada por el hijo de su tío carnal. ¿Concurre causa de abstención por parentesco?",
+      "opciones": [
+        "Sí, por tratarse de parentesco de tercer grado de consanguinidad.",
+        "No, por tratarse de parentesco de cuarto grado de consanguinidad, que queda excluido.",
+        "Sí, por tratarse de parentesco de cuarto grado de consanguinidad.",
+        "No, porque únicamente se incluyen familiares de hasta segundo grado de consanguinidad."
+      ],
+      "correcta": 2,
+      "explicacion": "El hijo de un tío carnal es un primo hermano, familiar de cuarto grado de consanguinidad. El artículo 23.2.b incluye la consanguinidad hasta el cuarto grado inclusive."
+    },
+    {
+      "ref": "Artículos 9.3 y 12.2 de la Ley 40/2015",
+      "q": "¿Cuál de las siguientes afirmaciones distingue correctamente la delegación de firma de la delegación de competencias?",
+      "opciones": [
+        "Ninguna modifica la titularidad, pero la delegación de competencias requiere publicación y la delegación de firma no la necesita para su validez.",
+        "La delegación de firma modifica la titularidad, mientras que la delegación de competencias solo modifica el ejercicio.",
+        "Ambas requieren publicación, aunque únicamente en la delegación de firma deberá hacerse constar expresamente esta circunstancia.",
+        "La delegación de firma permite adoptar decisiones jurídicas, mientras que la delegación de competencias se limita a firmarlas."
+      ],
+      "correcta": 0,
+      "explicacion": "La delegación de competencias y su revocación deben publicarse. La delegación de firma no altera la competencia del órgano delegante ni requiere publicación para su validez."
+    },
+    {
+      "ref": "Artículo 24.3 de la Ley 40/2015",
+      "q": "En relación con la recusación, si el recusado manifiesta que concurre la causa alegada y su superior aprecia efectivamente dicha causa:",
+      "opciones": [
+        "El superior deberá acordar su sustitución en el plazo de tres días.",
+        "El superior deberá resolver necesariamente en el día siguiente a dicha manifestación.",
+        "El interesado deberá solicitar nuevamente la sustitución mediante escrito motivado.",
+        "El superior acordará su sustitución acto seguido."
+      ],
+      "correcta": 3,
+      "explicacion": "Si el recusado reconoce la causa y el superior aprecia su concurrencia, este acordará su sustitución acto seguido. El plazo de tres días se aplica cuando el recusado niega la causa."
+    },
+    {
+      "ref": "Artículo 4.1 de la Ley 40/2015",
+      "q": "Una Administración Pública establece requisitos que limitan el desarrollo de una actividad económica. Conforme al artículo 4.1 de la Ley 40/2015, deberá:",
+      "opciones": [
+        "Elegir la medida más eficaz, aunque exista otra menos restrictiva que permita alcanzar los mismos fines.",
+        "Elegir la medida menos restrictiva únicamente cuando estén afectados derechos fundamentales.",
+        "Aplicar el principio de proporcionalidad, elegir la medida menos restrictiva y evaluar periódicamente sus efectos y resultados.",
+        "Motivar la necesidad de la medida, sin necesidad de justificar su adecuación cuando exista un interés público."
+      ],
+      "correcta": 2,
+      "explicacion": "Las Administraciones deben aplicar el principio de proporcionalidad, elegir la medida menos restrictiva, motivar su necesidad y justificar su adecuación. También deben evitar diferencias discriminatorias y evaluar periódicamente sus efectos y resultados."
+    },
+    {
+      "ref": "Artículo 9.1 de la Ley 40/2015",
+      "q": "En los supuestos de delegación de competencias entre órganos no dependientes jerárquicamente pertenecientes a diferentes ministerios, ¿quién debe aprobar previamente la delegación?",
+      "opciones": [
+        "El órgano superior del que dependa el órgano delegante.",
+        "El órgano superior del que dependa el órgano delegado.",
+        "El superior jerárquico común a los dos órganos.",
+        "El órgano máximo de dirección del ministerio al que pertenezca el delegante."
+      ],
+      "correcta": 1,
+      "explicacion": "Cuando los órganos no estén relacionados jerárquicamente y pertenezcan a diferentes ministerios, será necesaria la aprobación previa del órgano superior del que dependa el órgano delegado."
+    },
+    {
+      "ref": "Artículo 2.4 de la Ley 39/2015",
+      "q": "Conforme al artículo 2.4 de la Ley 39/2015, las corporaciones de derecho público, cuando ejercen funciones públicas atribuidas por ley o delegadas por una Administración Pública, se rigen:",
+      "opciones": [
+        "Por su normativa específica y supletoriamente por la Ley 39/2015.",
+        "Por su normativa específica y supletoriamente por la Ley 40/2015.",
+        "Por la Ley 39/2015 y supletoriamente por su normativa específica.",
+        "Por las leyes 39/2015 y 40/2015 con carácter principal y por su normativa específica supletoriamente."
+      ],
+      "correcta": 0,
+      "explicacion": "Las corporaciones de derecho público se rigen por su normativa específica en el ejercicio de sus funciones públicas atribuidas por ley o delegadas por una Administración Pública, y supletoriamente por la Ley 39/2015."
+    },
+    {
+      "ref": "Artículo 13.1 y 13.2 de la Ley 40/2015",
+      "q": "Un titular de un órgano administrativo debe ser sustituido temporalmente tras haber sido declarada su recusación. ¿Cuál de las siguientes afirmaciones es correcta?",
+      "opciones": [
+        "Procede la delegación de competencias, que deberá publicarse para que pueda intervenir el sustituto.",
+        "Procede la suplencia, que modifica temporalmente la titularidad de la competencia.",
+        "Procede la suplencia, cuya publicación será necesaria cuando derive de una recusación.",
+        "Procede la suplencia, que no altera la competencia y no requiere publicación para su validez."
+      ],
+      "correcta": 3,
+      "explicacion": "La suplencia procede en los supuestos de vacante, ausencia, enfermedad, abstención o recusación. No altera la competencia del órgano y no requiere publicación para su validez."
+    },
+    {
+      "ref": "Artículo 9.2.c de la Ley 40/2015",
+      "q": "¿Cuál de las siguientes competencias NO puede ser objeto de delegación en los términos del artículo 9.2 de la Ley 40/2015?",
+      "opciones": [
+        "La resolución de un procedimiento en el que esté prevista la emisión de un informe preceptivo que todavía no se ha emitido.",
+        "La resolución de recursos en los órganos administrativos que hayan dictado los actos objeto de recurso.",
+        "La resolución de procedimientos sancionadores por el mero hecho de tener naturaleza sancionadora.",
+        "El ejercicio de competencias en órganos de la misma Administración que no sean jerárquicamente dependientes."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 9.2.c prohíbe delegar la resolución de recursos en los órganos administrativos que hayan dictado los actos que se recurren."
+    },
+    {
+      "ref": "Artículo 11.1 y 11.2 de la Ley 40/2015",
+      "q": "Un órgano administrativo encarga a una entidad de derecho público de otra Administración determinadas comprobaciones técnicas que se encuentran entre las competencias de esta última. El órgano encomendante conserva la facultad de dictar las resoluciones jurídicas. ¿Qué figura resulta aplicable, siempre que se cumplan los restantes requisitos legales?",
+      "opciones": [
+        "Delegación de competencias entre Administraciones.",
+        "Desconcentración funcional.",
+        "Encomienda de gestión.",
+        "Delegación de firma."
+      ],
+      "correcta": 2,
+      "explicacion": "La encomienda de gestión permite encargar actividades materiales o técnicas a órganos o entidades de derecho público de la misma o distinta Administración, sin ceder la titularidad ni los elementos sustantivos del ejercicio de la competencia."
+    },
+    {
+      "ref": "Artículo 3.4 de la Ley 40/2015",
+      "q": "Según el artículo 3.4 de la Ley 40/2015, señale la afirmación correcta respecto a la personalidad jurídica.",
+      "opciones": [
+        "Cada una de las Administraciones Públicas del artículo 2 actúa para el cumplimiento de sus fines con personalidad jurídica única.",
+        "Cada órgano superior de la AGE actúa con personalidad jurídica diferenciada.",
+        "La AGE y todos sus organismos públicos dependientes comparten necesariamente una única personalidad jurídica.",
+        "El conjunto de las Administraciones Públicas territoriales actúa con una personalidad jurídica común."
+      ],
+      "correcta": 0,
+      "explicacion": "Cada Administración Pública del artículo 2 actúa con personalidad jurídica única para el cumplimiento de sus fines. Los órganos integrados en una Administración no poseen una personalidad jurídica independiente."
+    },
+    {
+      "ref": "Artículo 9.5 de la Ley 40/2015",
+      "q": "Una norma reguladora de un procedimiento prevé la emisión de un dictamen preceptivo. Dicho dictamen ya ha sido emitido. ¿Puede delegarse posteriormente la competencia para resolver ese procedimiento?",
+      "opciones": [
+        "Sí, siempre que la delegación se publique antes de dictar la resolución.",
+        "Sí, si el dictamen tiene carácter preceptivo pero no vinculante.",
+        "Sí, mediante autorización del superior jerárquico del órgano delegante.",
+        "No, una vez emitido el dictamen preceptivo no podrá delegarse la competencia para resolver ese procedimiento."
+      ],
+      "correcta": 3,
+      "explicacion": "La previsión de un dictamen o informe preceptivo no impide inicialmente la delegación. Sin embargo, una vez emitido, ya no podrá delegarse la competencia para resolver ese procedimiento."
+    },
+    {
+      "ref": "Artículo 23.2.b de la Ley 40/2015",
+      "q": "¿Cuál de las siguientes relaciones constituye causa de abstención por parentesco conforme al artículo 23.2.b de la Ley 40/2015?",
+      "opciones": [
+        "Parentesco de tercer grado de afinidad con un interesado.",
+        "Parentesco de quinto grado de consanguinidad con el representante legal de un interesado.",
+        "Parentesco de segundo grado de afinidad con un asesor que interviene en el procedimiento.",
+        "Parentesco de cuarto grado de afinidad con el administrador de una sociedad interesada."
+      ],
+      "correcta": 2,
+      "explicacion": "Constituye causa de abstención el parentesco dentro del cuarto grado de consanguinidad o del segundo de afinidad con los interesados y las demás personas expresamente contempladas en el artículo, incluidos los asesores que intervengan en el procedimiento."
+    },
+    {
+      "ref": "Artículo 5.3 de la Ley 40/2015",
+      "q": "En relación con la creación de órganos administrativos, ¿cuál de las siguientes opciones recoge correctamente los tres requisitos mínimos exigidos por el artículo 5.3 de la Ley 40/2015?",
+      "opciones": [
+        "Determinación de su integración y dependencia jerárquica, delimitación de funciones y competencias, y dotación de los créditos necesarios.",
+        "Determinación de su dependencia funcional, delimitación de competencias y asignación del personal necesario.",
+        "Determinación de su integración y dependencia jurídica, delimitación de funciones y nombramiento de su titular.",
+        "Determinación de su personalidad jurídica, delimitación de competencias y dotación de los créditos necesarios."
+      ],
+      "correcta": 0,
+      "explicacion": "Los tres requisitos mínimos son integración y dependencia jerárquica, delimitación de funciones y competencias y dotación de créditos para su puesta en marcha y funcionamiento (IFC)."
+    },
+    {
+      "ref": "Artículo 10.2 de la Ley 40/2015",
+      "q": "Un órgano superior acuerda avocar un asunto cuya resolución corresponde ordinariamente a un órgano dependiente. ¿Qué requisitos establece el artículo 10.2 de la Ley 40/2015?",
+      "opciones": [
+        "Acuerdo motivado y publicación oficial con anterioridad a la resolución final, pudiendo interponerse recurso independiente.",
+        "Acuerdo motivado y notificación a los interesados, si los hubiere, con anterioridad o simultáneamente a la resolución final, sin recurso independiente contra el acuerdo.",
+        "Acuerdo expreso y notificación posterior a la resolución final, sin posibilidad de impugnar la avocación.",
+        "Acuerdo motivado y notificación necesariamente anterior a la resolución final, con posibilidad de recurso de alzada."
+      ],
+      "correcta": 1,
+      "explicacion": "La avocación requiere acuerdo motivado y notificación a los interesados, si los hubiere, antes o simultáneamente a la resolución final. No cabe recurso independiente contra el acuerdo, aunque podrá impugnarse al recurrir la resolución del procedimiento."
+    },
+    {
+      "ref": "Artículo 23.4 y 23.5 de la Ley 40/2015",
+      "q": "Un empleado público interviene en un procedimiento pese a concurrir una causa legal de abstención. ¿Cuál es la consecuencia prevista en el artículo 23 de la Ley 40/2015?",
+      "opciones": [
+        "Los actos en los que haya intervenido serán necesariamente nulos de pleno derecho.",
+        "Los actos serán necesariamente anulables y únicamente existirá responsabilidad si se acredita un perjuicio.",
+        "La actuación conservará siempre su validez, aunque podrá dar lugar a responsabilidad disciplinaria.",
+        "La actuación no implicará necesariamente la invalidez de los actos, pero la no abstención dará lugar a la responsabilidad que proceda."
+      ],
+      "correcta": 3,
+      "explicacion": "La intervención de una persona en quien concurra una causa de abstención no implica necesariamente la invalidez de los actos. No obstante, incumplir el deber de abstención dará lugar a la responsabilidad que proceda."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
