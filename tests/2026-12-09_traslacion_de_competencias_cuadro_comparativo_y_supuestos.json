@@ -1,0 +1,344 @@
+{
+  "titulo": "Traslación de competencias — cuadro comparativo y supuestos",
+  "tema": "III-2",
+  "fecha": "2026-12-09",
+  "preguntas": [
+    {
+      "ref": "Ley 40/2015, art. 10.1",
+      "q": "Una SE asume para sí dos expedientes de una DG dependiente por razones técnicas. ¿Qué figura emplea?",
+      "opciones": [
+        "Desconcentración.",
+        "Revocación necesaria de una delegación previa.",
+        "Suplencia.",
+        "Avocación."
+      ],
+      "correcta": 3,
+      "explicacion": "La avocación recae sobre asuntos concretos, incluso de competencia propia del inferior."
+    },
+    {
+      "ref": "Ley 40/2015, art. 13.4",
+      "q": "¿Qué debe especificarse en los actos dictados mediante suplencia?",
+      "opciones": [
+        "Únicamente el nombre del suplente.",
+        "La circunstancia, el titular suplido y quien ejerce efectivamente la suplencia.",
+        "La identidad del delegante y el boletín de publicación.",
+        "Solo la autoridad de procedencia."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo exige identificar tanto al titular como al suplente efectivo."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.3.a",
+      "q": "¿Qué efecto tiene la publicación del instrumento de formalización de una encomienda dentro de la misma Administración?",
+      "opciones": [
+        "Solo se exige para su validez cuando hay cesión de titularidad.",
+        "Es innecesaria si los órganos dependen entre sí.",
+        "Es necesaria para su eficacia.",
+        "Se sustituye por una notificación a los interesados."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo exige publicación para la eficacia."
+    },
+    {
+      "ref": "Ley 40/2015, art. 10.1",
+      "q": "¿Quién puede avocar un asunto delegado en un órgano no dependiente jerárquicamente?",
+      "opciones": [
+        "Únicamente el órgano delegante.",
+        "El propio delegado mediante acuerdo motivado.",
+        "Cualquier superior del delegado.",
+        "El superior común en todo caso."
+      ],
+      "correcta": 0,
+      "explicacion": "Es la excepción específica para delegaciones sin dependencia jerárquica."
+    },
+    {
+      "ref": "Ley 40/2015, art. 8.2",
+      "q": "¿En qué dirección jerárquica puede efectuarse una desconcentración según el artículo 8.2?",
+      "opciones": [
+        "Hacia órganos jerárquicamente superiores.",
+        "Hacia órganos jerárquicamente dependientes.",
+        "Hacia cualquier órgano de la misma Administración.",
+        "Hacia entidades de otra Administración sin dependencia."
+      ],
+      "correcta": 1,
+      "explicacion": "Se exige dependencia jerárquica respecto del órgano de origen."
+    },
+    {
+      "ref": "Ley 40/2015, art. 12.2",
+      "q": "¿Qué efecto tiene la delegación de firma sobre competencia y publicación?",
+      "opciones": [
+        "Transfiere titularidad sin publicación.",
+        "Altera el ejercicio decisorio y exige publicación.",
+        "No altera la competencia y no requiere publicación para su validez.",
+        "No altera la competencia, pero exige publicación para su validez."
+      ],
+      "correcta": 2,
+      "explicacion": "La firma no cambia el órgano competente ni requiere publicación para su validez."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.3.a",
+      "q": "¿Cómo se formaliza una encomienda dentro de la misma Administración?",
+      "opciones": [
+        "Mediante delegación previa publicada.",
+        "Mediante acuerdo tácito si existe dependencia.",
+        "Siempre mediante convenio entre Administraciones.",
+        "Según su normativa propia y, en su defecto, por acuerdo expreso de los intervinientes."
+      ],
+      "correcta": 3,
+      "explicacion": "La norma propia tiene preferencia y el acuerdo expreso es subsidiario."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.3.b",
+      "q": "¿Cómo se formaliza, como regla general, una encomienda entre distintas Administraciones?",
+      "opciones": [
+        "Mediante convenio sin publicación si no se cede titularidad.",
+        "Mediante norma de desconcentración.",
+        "Mediante convenio firmado y publicado en el boletín correspondiente a la Administración encomendante.",
+        "Mediante acuerdo verbal y publicación en el boletín del encomendado."
+      ],
+      "correcta": 2,
+      "explicacion": "El convenio y su publicación constituyen la regla general, con la excepción local prevista legalmente."
+    },
+    {
+      "ref": "Ley 40/2015, art. 13.1",
+      "q": "Si no se designó suplente, ¿quién determina quién ejercerá la competencia?",
+      "opciones": [
+        "El titular ausente exclusivamente.",
+        "El órgano que ejerza la competencia por delegación en todo caso.",
+        "El órgano máximo de dirección de cualquier entidad adscrita.",
+        "El órgano administrativo inmediato superior del que dependa el órgano."
+      ],
+      "correcta": 3,
+      "explicacion": "La designación subsidiaria corresponde al inmediato superior."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "¿Qué técnica permite a otro órgano decidir sin que adquiera la titularidad?",
+      "opciones": [
+        "Delegación de competencias.",
+        "Desconcentración.",
+        "Delegación de firma.",
+        "Encomienda de gestión."
+      ],
+      "correcta": 0,
+      "explicacion": "Se traslada el ejercicio decisorio, no la titularidad."
+    },
+    {
+      "ref": "Ley 40/2015, art. 12.3",
+      "q": "¿Qué consta en los actos firmados por delegación?",
+      "opciones": [
+        "El titular suplido y quien ejerce la suplencia.",
+        "La circunstancia de la delegación y la autoridad de procedencia.",
+        "Solo la identidad del firmante sin indicar delegación.",
+        "La transferencia de titularidad y la fecha de publicación."
+      ],
+      "correcta": 1,
+      "explicacion": "La autoridad de procedencia y la circunstancia deben constar."
+    },
+    {
+      "ref": "Ley 40/2015, art. 10.1",
+      "q": "¿Cuál no es una circunstancia expresamente enumerada para justificar la avocación?",
+      "opciones": [
+        "De índole técnica.",
+        "De índole territorial.",
+        "De índole disciplinaria.",
+        "De índole social."
+      ],
+      "correcta": 2,
+      "explicacion": "La enumeración incluye técnica, económica, social, jurídica y territorial."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.2",
+      "q": "¿Quién dicta las resoluciones jurídicas que dan soporte a la actividad encomendada?",
+      "opciones": [
+        "El superior jerárquico común en todo caso.",
+        "El órgano que publique el convenio.",
+        "El órgano encomendado necesariamente.",
+        "El órgano o entidad encomendante."
+      ],
+      "correcta": 3,
+      "explicacion": "El encomendante conserva los elementos sustantivos del ejercicio."
+    },
+    {
+      "ref": "Ley 40/2015, art. 12.1",
+      "q": "¿En quién puede delegar la firma el titular de un órgano?",
+      "opciones": [
+        "En cualquier órgano de la misma Administración sin dependencia.",
+        "En titulares de órganos o unidades administrativas dependientes de él.",
+        "En cualquier órgano de otra Administración.",
+        "Solo en su superior jerárquico."
+      ],
+      "correcta": 1,
+      "explicacion": "La delegación de firma exige dependencia respecto del titular delegante."
+    },
+    {
+      "ref": "Ley 40/2015, art. 10.2",
+      "q": "¿Qué recurso cabe contra el acuerdo de avocación?",
+      "opciones": [
+        "No cabe recurso autónomo, sin perjuicio de impugnarlo al recurrir la resolución.",
+        "Recurso de alzada autónomo en todo caso.",
+        "Ningún recurso ni impugnación posterior posible.",
+        "Reposición obligatoria antes de resolver."
+      ],
+      "correcta": 0,
+      "explicacion": "La impugnación puede plantearse con el recurso contra la resolución final."
+    },
+    {
+      "ref": "Ley 40/2015, art. 10.2",
+      "q": "¿Cuándo se notifica la avocación a los interesados, si los hay?",
+      "opciones": [
+        "Siempre antes, nunca simultáneamente.",
+        "Antes o simultáneamente a la resolución final.",
+        "En los tres días posteriores a la resolución.",
+        "Solo después de la resolución final."
+      ],
+      "correcta": 1,
+      "explicacion": "El acuerdo admite notificación previa o simultánea."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.1",
+      "q": "¿Puede una encomienda realizarse entre distintas Administraciones?",
+      "opciones": [
+        "Sí, pero solo si se transfiere la titularidad.",
+        "No, salvo previa delegación de competencias.",
+        "No, solo entre órganos de la misma Administración.",
+        "Sí, con los requisitos del artículo 11."
+      ],
+      "correcta": 3,
+      "explicacion": "La norma permite encomiendas entre la misma o distinta Administración."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.3, 11.3, 12.2 y 13.2",
+      "q": "¿Qué dos figuras tienen deber de publicación según sus reglas ordinarias?",
+      "opciones": [
+        "Delegación de firma y avocación.",
+        "Delegación de firma y suplencia.",
+        "Delegación de competencias y encomienda de gestión.",
+        "Avocación y suplencia."
+      ],
+      "correcta": 2,
+      "explicacion": "La delegación y la encomienda se publican; firma y suplencia no lo requieren para su validez."
+    },
+    {
+      "ref": "Ley 40/2015, art. 8.1",
+      "q": "¿Qué conjunto reproduce las cuatro figuras del segundo párrafo del artículo 8.1?",
+      "opciones": [
+        "Delegación de competencias, encomienda de gestión, delegación de firma y suplencia.",
+        "Desconcentración, encomienda, delegación de firma y suplencia.",
+        "Delegación, avocación, desconcentración y suplencia.",
+        "Avocación, encomienda, delegación de firma y suplencia."
+      ],
+      "correcta": 0,
+      "explicacion": "El párrafo enumera esas cuatro técnicas sin alteración de titularidad."
+    },
+    {
+      "ref": "Ley 40/2015, art. 10.2",
+      "q": "¿Cómo se formaliza la avocación?",
+      "opciones": [
+        "Mediante delegación de firma publicada.",
+        "Mediante acuerdo motivado.",
+        "Mediante acuerdo sin motivación si existe dependencia.",
+        "Mediante convenio interadministrativo."
+      ],
+      "correcta": 1,
+      "explicacion": "La avocación exige motivación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.1",
+      "q": "¿Qué puede encargarse mediante encomienda de gestión?",
+      "opciones": [
+        "Cualquier prestación contractual del sector público.",
+        "La titularidad y la resolución jurídica definitiva.",
+        "Actividades materiales o técnicas que estén entre las competencias del encomendado.",
+        "La firma de resoluciones en nombre del titular como única finalidad."
+      ],
+      "correcta": 2,
+      "explicacion": "La encomienda se limita a tareas materiales o técnicas."
+    },
+    {
+      "ref": "Ley 40/2015, art. 8.2",
+      "q": "¿Qué figura permite trasladar titularidad y ejercicio a órganos jerárquicamente dependientes?",
+      "opciones": [
+        "Desconcentración.",
+        "Avocación.",
+        "Suplencia.",
+        "Delegación."
+      ],
+      "correcta": 0,
+      "explicacion": "La desconcentración puede trasladar ambos elementos conforme a las normas de atribución."
+    },
+    {
+      "ref": "Ley 40/2015, art. 11.2 y 12.1",
+      "q": "Un órgano conserva la decisión jurídica y encarga a otro comprobaciones técnicas. ¿Qué técnica corresponde?",
+      "opciones": [
+        "Encomienda de gestión.",
+        "Desconcentración.",
+        "Delegación de firma.",
+        "Avocación."
+      ],
+      "correcta": 0,
+      "explicacion": "La actividad técnica se distingue tanto de decidir como de firmar."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.4 y 12.3",
+      "q": "¿Qué distingue la constancia de la delegación de competencias y la delegación de firma?",
+      "opciones": [
+        "En ambas se exige identificar al titular suplido.",
+        "Solo consta la delegación de firma.",
+        "Solo consta la delegación de competencias.",
+        "En ambas consta la circunstancia; en firma se exige además la autoridad de procedencia."
+      ],
+      "correcta": 3,
+      "explicacion": "Los artículos 9.4 y 12.3 contienen obligaciones de constancia distintas."
+    },
+    {
+      "ref": "Ley 40/2015, art. 12.1",
+      "q": "¿Puede delegarse la firma en materias cuya competencia se ejerce por delegación?",
+      "opciones": [
+        "No, salvo que se transfiera la titularidad.",
+        "Sí, sin límite alguno.",
+        "Sí, dentro de los límites del artículo 9.",
+        "No, solo en competencias propias por atribución."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 12 contempla competencias por atribución o delegación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 8.1",
+      "q": "¿Qué dos excepciones menciona el primer párrafo del artículo 8.1 al ejercicio por el órgano titular?",
+      "opciones": [
+        "Delegación y avocación.",
+        "Encomienda y suplencia.",
+        "Avocación y delegación de firma.",
+        "Delegación y desconcentración."
+      ],
+      "correcta": 0,
+      "explicacion": "Esas son las dos excepciones expresamente enumeradas."
+    },
+    {
+      "ref": "Ley 40/2015, art. 13.2",
+      "q": "¿Qué afirmación es correcta respecto de la suplencia?",
+      "opciones": [
+        "No altera la competencia, pero siempre requiere publicación.",
+        "Altera temporalmente la titularidad y requiere publicación.",
+        "Transfiere el ejercicio a otro órgano con carácter permanente.",
+        "No altera la competencia ni requiere publicación para su validez."
+      ],
+      "correcta": 3,
+      "explicacion": "La sustitución temporal no modifica la competencia del órgano."
+    },
+    {
+      "ref": "Ley 40/2015, art. 13.1",
+      "q": "¿Qué conjunto contiene únicamente supuestos expresos de suplencia?",
+      "opciones": [
+        "Enfermedad, recusación, desconcentración y encomienda.",
+        "Vacante, ausencia, enfermedad, abstención y recusación.",
+        "Vacante, vacaciones, delegación, abstención y avocación.",
+        "Ausencia, incompatibilidad, revocación y delegación."
+      ],
+      "correcta": 1,
+      "explicacion": "Son los cinco supuestos enumerados en el artículo 13.1."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
