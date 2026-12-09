@@ -1,0 +1,248 @@
+{
+  "titulo": "Test 01 — PAC 2: Interesados, capacidad de obrar y representación",
+  "tema": "III-3",
+  "fecha": "2026-12-09",
+  "preguntas": [
+    {
+      "ref": "Artículo 3.c de la Ley 39/2015",
+      "q": "De acuerdo con el artículo 3 de la Ley 39/2015, los grupos de afectados, las uniones y entidades sin personalidad jurídica y los patrimonios independientes o autónomos tendrán capacidad de obrar ante las Administraciones Públicas:",
+      "opciones": [
+        "Cuando así lo determine el órgano competente para tramitar el procedimiento.",
+        "Siempre que actúen mediante un representante con capacidad de obrar.",
+        "Cuando la ley así lo declare expresamente.",
+        "Cuando acrediten la existencia de un interés legítimo colectivo."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 3.c exige que la ley declare expresamente dicha capacidad."
+    },
+    {
+      "ref": "Artículo 4.1.b de la Ley 39/2015",
+      "q": "Un procedimiento administrativo puede afectar a los derechos de una persona que no ha intervenido en su iniciación. Conforme al artículo 4 de la Ley 39/2015, dicha persona:",
+      "opciones": [
+        "Tiene la consideración de interesada en el procedimiento.",
+        "Solo tendrá la consideración de interesada si se persona antes de que recaiga resolución definitiva.",
+        "Necesitará acreditar que promovió indirectamente el procedimiento.",
+        "Únicamente será considerada interesada si la resolución finalmente perjudica sus derechos."
+      ],
+      "correcta": 0,
+      "explicacion": "Los titulares de derechos que puedan resultar afectados son interesados aunque no hayan iniciado el procedimiento."
+    },
+    {
+      "ref": "Artículo 5.3 de la Ley 39/2015",
+      "q": "¿En cuál de las siguientes actuaciones se presumirá la representación, conforme al artículo 5.3 de la Ley 39/2015?",
+      "opciones": [
+        "Presentación de una comunicación.",
+        "Desistimiento de una acción.",
+        "Formulación de una solicitud.",
+        "Realización de una gestión de mero trámite."
+      ],
+      "correcta": 3,
+      "explicacion": "La representación se presume para actos y gestiones de mero trámite; las otras actuaciones requieren acreditación."
+    },
+    {
+      "ref": "Artículo 7 de la Ley 39/2015",
+      "q": "En una solicitud figuran cuatro interesados y estos han señalado expresamente al tercero de ellos para entenderse con la Administración. ¿Con quién se efectuarán las actuaciones administrativas?",
+      "opciones": [
+        "Con el interesado que figure en primer término, salvo que se haya designado un representante externo.",
+        "Con el interesado expresamente señalado.",
+        "Con todos los interesados, mientras no se otorgue un poder de representación.",
+        "Con el interesado que determine el órgano administrativo competente."
+      ],
+      "correcta": 1,
+      "explicacion": "Se actúa con el representante o interesado expresamente señalado y, en su defecto, con quien figure en primer término."
+    },
+    {
+      "ref": "Artículo 6.6 de la Ley 39/2015",
+      "q": "Los poderes inscritos en los registros electrónicos de apoderamientos tendrán una validez determinada máxima de:",
+      "opciones": [
+        "Cinco años desde la fecha de otorgamiento del poder.",
+        "Tres años desde la fecha de inscripción.",
+        "Cinco años desde la fecha de inscripción.",
+        "Cinco años desde la primera actuación administrativa realizada por el apoderado."
+      ],
+      "correcta": 2,
+      "explicacion": "La validez máxima se cuenta desde la fecha de inscripción del poder, no desde su otorgamiento."
+    },
+    {
+      "ref": "Artículo 5.2 de la Ley 39/2015",
+      "q": "Según el artículo 5.2 de la Ley 39/2015, podrán actuar en representación de otras personas ante las Administraciones Públicas:",
+      "opciones": [
+        "Las personas físicas mayores de edad y las personas jurídicas que tengan reconocida expresamente dicha facultad mediante ley.",
+        "Las personas físicas y jurídicas, siempre que acrediten un interés legítimo en el procedimiento.",
+        "Las personas físicas con capacidad de obrar y las personas jurídicas, previa autorización del órgano administrativo competente.",
+        "Las personas físicas con capacidad de obrar y las personas jurídicas, siempre que ello esté previsto en sus Estatutos."
+      ],
+      "correcta": 3,
+      "explicacion": "Las personas físicas deben tener capacidad de obrar y las jurídicas deben tener prevista la representación en sus Estatutos."
+    },
+    {
+      "ref": "Artículo 4.1.c de la Ley 39/2015",
+      "q": "Una persona cuyos intereses legítimos pueden verse afectados por la resolución de un procedimiento que no ha iniciado tendrá la consideración de interesada cuando:",
+      "opciones": [
+        "Se persone en el procedimiento en tanto no haya recaído resolución definitiva.",
+        "Se persone exclusivamente antes de que comience la fase de instrucción.",
+        "Acredite que sus intereses han sido efectivamente perjudicados por la resolución.",
+        "La Administración la reconozca como interesada una vez finalizado el procedimiento."
+      ],
+      "correcta": 0,
+      "explicacion": "Los titulares de intereses legítimos afectados deben personarse antes de que recaiga resolución definitiva."
+    },
+    {
+      "ref": "Artículo 5.6 de la Ley 39/2015",
+      "q": "Un representante presenta una solicitud sin acreditar suficientemente su representación. ¿Qué consecuencia establece el artículo 5.6 de la Ley 39/2015?",
+      "opciones": [
+        "La solicitud se tendrá por no presentada hasta que se acredite la representación.",
+        "Se podrá tener por realizado el acto si se subsana el defecto en el plazo de diez días concedido al efecto, o en uno superior cuando las circunstancias lo requieran.",
+        "Se concederá necesariamente un plazo improrrogable de diez días para acreditar la representación.",
+        "La Administración deberá conceder un plazo de quince días para subsanar el defecto."
+      ],
+      "correcta": 1,
+      "explicacion": "La falta o insuficiencia de acreditación no impide tener por realizado el acto si se subsana en diez días o en un plazo superior cuando las circunstancias lo requieran."
+    },
+    {
+      "ref": "Artículo 6.1 de la Ley 39/2015",
+      "q": "¿Cuál de las siguientes afirmaciones sobre los registros electrónicos de apoderamientos es correcta?",
+      "opciones": [
+        "Únicamente la AGE está obligada a disponer de un registro electrónico general de apoderamientos.",
+        "Los organismos públicos deberán disponer de un registro particular cuando exista un registro general de la Administración de la que dependan.",
+        "Los registros particulares excluyen la inscripción de poderes en los registros generales.",
+        "La AGE, las CCAA y las Entidades Locales dispondrán de un registro electrónico general, pudiendo cada organismo disponer de su propio registro."
+      ],
+      "correcta": 3,
+      "explicacion": "El registro general es obligatorio para las tres administraciones territoriales; los registros particulares son potestativos."
+    },
+    {
+      "ref": "Artículo 4.3 de la Ley 39/2015",
+      "q": "Cuando la condición de interesado derive de una relación jurídica transmisible, el derechohabiente sucederá en dicha condición:",
+      "opciones": [
+        "Cualquiera que sea el estado del procedimiento.",
+        "Siempre que todavía no haya comenzado la instrucción.",
+        "Únicamente si no se ha dictado la propuesta de resolución.",
+        "Previa autorización expresa del órgano responsable de la tramitación."
+      ],
+      "correcta": 0,
+      "explicacion": "El derechohabiente sucede en la condición de interesado cualquiera que sea el estado del procedimiento."
+    },
+    {
+      "ref": "Artículo 5.3 de la Ley 39/2015",
+      "q": "¿Cuál de las siguientes actuaciones NO figura entre los supuestos en los que el artículo 5.3 exige acreditar la representación?",
+      "opciones": [
+        "Presentar declaraciones responsables.",
+        "Renunciar a derechos.",
+        "Realizar actos y gestiones de mero trámite.",
+        "Interponer recursos."
+      ],
+      "correcta": 2,
+      "explicacion": "Para los actos y gestiones de mero trámite se presume la representación."
+    },
+    {
+      "ref": "Artículo 6.5 de la Ley 39/2015",
+      "q": "El apoderamiento apud acta podrá otorgarse, conforme al artículo 6.5 de la Ley 39/2015:",
+      "opciones": [
+        "Mediante comparecencia personal ante cualquier órgano administrativo o mediante correo electrónico firmado.",
+        "Mediante comparecencia electrónica en la sede electrónica correspondiente o comparecencia personal en las oficinas de asistencia en materia de registros.",
+        "Exclusivamente mediante comparecencia electrónica en el registro general de apoderamientos.",
+        "Mediante comparecencia personal ante notario o mediante inscripción directa por el representante."
+      ],
+      "correcta": 1,
+      "explicacion": "El poder apud acta se otorga por comparecencia electrónica en la sede correspondiente mediante los sistemas de firma previstos o personalmente en oficinas de asistencia en materia de registros."
+    },
+    {
+      "ref": "Artículo 8 de la Ley 39/2015",
+      "q": "Durante la instrucción de un procedimiento que no ha tenido publicidad se advierte la existencia de personas identificadas en el expediente, titulares de derechos o intereses legítimos y directos que pueden resultar afectados por la resolución. ¿Cómo deberá actuar la Administración?",
+      "opciones": [
+        "Suspender el procedimiento hasta que dichas personas acrediten su representación.",
+        "Publicar necesariamente el procedimiento para que puedan comparecer.",
+        "Esperar a que dichas personas soliciten expresamente su incorporación.",
+        "Comunicarles la tramitación del procedimiento."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 8 exige comunicar la tramitación a los nuevos interesados identificados cuando concurren las circunstancias descritas."
+    },
+    {
+      "ref": "Artículo 6.3 de la Ley 39/2015",
+      "q": "¿Cuál de los siguientes datos NO se exige expresamente como contenido mínimo de los asientos de los registros electrónicos de apoderamientos?",
+      "opciones": [
+        "La fecha de inscripción del poder.",
+        "El domicilio postal del poderdante y del apoderado.",
+        "El período de tiempo por el cual se otorga el poder.",
+        "El tipo de poder según las facultades que otorgue."
+      ],
+      "correcta": 1,
+      "explicacion": "El domicilio postal no figura entre los datos mínimos enumerados en el artículo 6.3."
+    },
+    {
+      "ref": "Artículo 6.4.b de la Ley 39/2015",
+      "q": "Un ciudadano otorga a su representante un poder para realizar cualquier actuación administrativa exclusivamente ante el SEPE. ¿A qué tipología del artículo 6.4 corresponde?",
+      "opciones": [
+        "Poder para realizar cualquier actuación administrativa ante una Administración u Organismo concreto.",
+        "Poder general para actuar ante cualquier Administración Pública.",
+        "Poder limitado a determinados trámites especificados individualmente.",
+        "Poder de carácter general que permite actuar ante todos los organismos dependientes de la AGE."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 6.4.b contempla poderes para cualquier actuación administrativa ante una Administración u Organismo concreto."
+    },
+    {
+      "ref": "Artículo 6.6 de la Ley 39/2015",
+      "q": "Respecto a las prórrogas de los poderes inscritos en los registros electrónicos de apoderamientos, señale la afirmación correcta.",
+      "opciones": [
+        "Podrán otorgarse únicamente durante los últimos seis meses de vigencia del poder.",
+        "Su validez máxima será de cinco años desde la fecha de finalización del poder inicial.",
+        "Podrán otorgarse antes de la finalización del plazo y tendrán una validez determinada máxima de cinco años desde su inscripción.",
+        "Solo podrán concederse una vez y por un período máximo de tres años."
+      ],
+      "correcta": 2,
+      "explicacion": "El poderdante puede prorrogar el poder antes de su vencimiento y la prórroga tiene una validez máxima de cinco años desde su inscripción."
+    },
+    {
+      "ref": "Artículo 5.7 de la Ley 39/2015",
+      "q": "Conforme al artículo 5.7, cuando la Administración habilite a determinadas personas para realizar transacciones electrónicas en representación de los interesados:",
+      "opciones": [
+        "La habilitación impedirá que el interesado comparezca personalmente mientras permanezca vigente.",
+        "La Administración deberá exigir la acreditación de la representación en todas las transacciones realizadas.",
+        "La habilitación únicamente podrá otorgarse con carácter específico.",
+        "La habilitación determinará la presunción de validez de la representación, salvo que la normativa aplicable prevea otra cosa."
+      ],
+      "correcta": 3,
+      "explicacion": "La habilitación puede ser general o específica y determina la presunción de validez salvo previsión normativa contraria."
+    },
+    {
+      "ref": "Artículo 3.b de la Ley 39/2015",
+      "q": "Un menor de edad pretende ejercer ante una Administración Pública un derecho cuya actuación está permitida por el ordenamiento jurídico sin la asistencia de quien ejerza la patria potestad, tutela o curatela. ¿Qué establece el artículo 3 de la Ley 39/2015?",
+      "opciones": [
+        "Carecerá de capacidad de obrar hasta alcanzar la mayoría de edad.",
+        "Tendrá capacidad de obrar para el ejercicio y defensa de ese derecho, en los términos y con la excepción previstos en dicho artículo.",
+        "Deberá obtener previamente una autorización del órgano administrativo competente.",
+        "Tendrá capacidad de obrar plena para cualquier actuación administrativa posterior."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 3.b reconoce capacidad de obrar a los menores para los derechos e intereses cuya actuación permita el ordenamiento sin asistencia, con la excepción prevista en ese apartado."
+    },
+    {
+      "ref": "Artículo 6.7 de la Ley 39/2015",
+      "q": "Las solicitudes de inscripción, revocación, prórroga o denuncia de un poder podrán dirigirse:",
+      "opciones": [
+        "A cualquier registro, debiendo quedar inscrita la circunstancia en el registro de la Administración u Organismo ante la que tenga efectos el poder, y surtiendo efectos desde dicha inscripción.",
+        "Exclusivamente al registro en el que se inscribió inicialmente el poder, surtiendo efectos desde la presentación de la solicitud.",
+        "A cualquier registro, surtiendo efectos desde la fecha de presentación con independencia de su inscripción.",
+        "Únicamente al registro electrónico general de la Administración General del Estado."
+      ],
+      "correcta": 0,
+      "explicacion": "Pueden dirigirse a cualquier registro, pero surten efectos desde su inscripción en el registro de la Administración u Organismo ante el que tenga efectos el poder."
+    },
+    {
+      "ref": "Artículo 6.2 de la Ley 39/2015",
+      "q": "En relación con la interoperabilidad de los registros electrónicos de apoderamientos, señale la afirmación correcta.",
+      "opciones": [
+        "La interoperabilidad únicamente será obligatoria entre los registros generales de las Administraciones Públicas.",
+        "Los registros particulares podrán ser interoperables entre sí, pero no estarán obligados a conectarse con los generales.",
+        "Los registros generales y particulares deberán ser plenamente interoperables entre sí, y los registros mercantiles, de la propiedad y de los protocolos notariales serán interoperables con ellos.",
+        "La interoperabilidad con los registros mercantiles, de la propiedad y de los protocolos notariales dependerá de la existencia de un convenio previo en cada caso."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 6.2 establece la plena interoperabilidad entre registros generales y particulares y con los registros mercantiles, de la propiedad y protocolos notariales."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
