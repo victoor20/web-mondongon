@@ -1,0 +1,368 @@
+{
+  "titulo": "Delegación de competencias — artículo 9 completo",
+  "tema": "III-2",
+  "fecha": "2026-12-09",
+  "preguntas": [
+    {
+      "ref": "Ley 40/2015, art. 9.1 y 9.4",
+      "q": "Una DG delega en otra del mismo ministerio, sin dependencia entre ellas. ¿Qué combinación es correcta?",
+      "opciones": [
+        "Aprueba el superior del delegado y los actos se atribuyen al delegado.",
+        "Aprueba el órgano máximo de dirección y los actos se atribuyen al superior común.",
+        "Aprueba el superior del delegante y se transfiere la titularidad.",
+        "Aprueba el superior común y los actos se consideran dictados por la DG delegante."
+      ],
+      "correcta": 3,
+      "explicacion": "Se combinan la aprobación específica y la imputación de actos al delegante."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.b",
+      "q": "¿Puede delegarse la adopción de disposiciones de carácter general?",
+      "opciones": [
+        "Sí, cuando la disposición sea reglamentaria y no legislativa.",
+        "No, está expresamente excluida.",
+        "Sí, si se publica el acuerdo.",
+        "Sí, si el delegado depende jerárquicamente."
+      ],
+      "correcta": 1,
+      "explicacion": "La prohibición alcanza la adopción de disposiciones generales."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "En un organismo público se pretende delegar entre órganos jerárquicamente relacionados. ¿A quién corresponde la aprobación previa?",
+      "opciones": [
+        "Al órgano delegado mediante su aceptación en todo caso.",
+        "Al órgano ministerial del que depende el delegado en todo caso.",
+        "Al órgano máximo de dirección, conforme a sus normas de creación.",
+        "Al superior común necesariamente."
+      ],
+      "correcta": 2,
+      "explicacion": "La regla específica remite al máximo órgano de dirección y a las normas de creación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.7",
+      "q": "Si una competencia de un órgano colegiado exige un quórum especial, ¿puede delegarse mediante acuerdo adoptado sin alcanzarlo?",
+      "opciones": [
+        "Sí, si el delegado es unipersonal.",
+        "Sí, si lo autoriza el presidente.",
+        "No, el acuerdo debe observar ese quórum.",
+        "Sí, previa publicación del acuerdo."
+      ],
+      "correcta": 2,
+      "explicacion": "El quórum especial también rige para el acuerdo de delegación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "Si el órgano delegado en un organismo público dependiente es su máximo órgano de dirección, ¿qué actuación le atribuye expresamente el artículo 9.1?",
+      "opciones": [
+        "Publicar la delegación en sustitución del delegante.",
+        "Aceptar la delegación.",
+        "Aprobar la delegación en nombre del órgano ministerial delegante.",
+        "Transferir la titularidad de la competencia al organismo."
+      ],
+      "correcta": 1,
+      "explicacion": "La norma contempla la aceptación por el delegado cuando sea el máximo órgano de dirección."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.a",
+      "q": "¿Qué asunto no puede delegarse conforme al artículo 9.2.a?",
+      "opciones": [
+        "Las relaciones con cualquier entidad local por el mero hecho de serlo.",
+        "Las relaciones con la Jefatura del Estado.",
+        "La tramitación de solicitudes de subvención por su naturaleza.",
+        "Las relaciones ordinarias con una dirección general."
+      ],
+      "correcta": 1,
+      "explicacion": "Las relaciones con las altas instituciones enumeradas están excluidas."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.5",
+      "q": "¿Cuál es el momento que impide delegar la resolución por razón de un informe preceptivo?",
+      "opciones": [
+        "Una vez emitido el informe sobre ese procedimiento.",
+        "Desde la mera previsión normativa del informe.",
+        "Solo tras la notificación de la resolución definitiva.",
+        "Desde la solicitud del informe, aunque no se haya emitido."
+      ],
+      "correcta": 0,
+      "explicacion": "La emisión efectiva del informe activa la prohibición."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "Dos DG no relacionadas jerárquicamente pertenecen al mismo ministerio. ¿Quién debe aprobar la delegación?",
+      "opciones": [
+        "El órgano máximo de dirección de una entidad vinculada.",
+        "Su superior común.",
+        "El superior exclusivo del delegado.",
+        "El superior exclusivo del delegante."
+      ],
+      "correcta": 1,
+      "explicacion": "Para órganos sin relación jerárquica del mismo ministerio se exige aprobación del superior común."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.5",
+      "q": "Un procedimiento prevé un informe preceptivo todavía no emitido. ¿Impide esa previsión delegar la resolución?",
+      "opciones": [
+        "Sí, desde que se inicia el procedimiento.",
+        "No, pero solo si se elimina el trámite de informe.",
+        "Sí, aunque el informe sea no vinculante.",
+        "No, por sí sola no impide la delegación."
+      ],
+      "correcta": 3,
+      "explicacion": "La mera previsión del informe no constituye impedimento."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "¿Con qué finalidad pueden los órganos de la AGE delegar competencias propias en sus organismos públicos vinculados o dependientes?",
+      "opciones": [
+        "Siempre que se reduzca el gasto, aunque no mejore la eficacia.",
+        "Solo cuando carezcan de medios técnicos idóneos.",
+        "Cuando convenga para alcanzar sus fines asignados y mejorar la eficacia de su gestión.",
+        "Exclusivamente cuando una ley ordene transferir la titularidad."
+      ],
+      "correcta": 2,
+      "explicacion": "La finalidad combina el logro de los fines asignados y la mejora de la eficacia."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.5",
+      "q": "Ya se ha emitido un dictamen preceptivo no vinculante sobre un procedimiento. ¿Cabe delegar después su resolución?",
+      "opciones": [
+        "No, aunque el dictamen no sea vinculante.",
+        "Sí, si autoriza el superior jerárquico.",
+        "Sí, porque solo los vinculantes impiden delegar.",
+        "Sí, si se publica antes de resolver."
+      ],
+      "correcta": 0,
+      "explicacion": "La prohibición depende de la emisión del dictamen preceptivo, no de su carácter vinculante."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "Una DG de la AGE delega en una subdirección dependiente. ¿Quién aprueba previamente la delegación según la regla del artículo 9.1?",
+      "opciones": [
+        "El órgano ministerial del que depende el delegado, por ser quien recibe.",
+        "El titular de la subdirección delegada.",
+        "El órgano máximo de dirección de un organismo público.",
+        "El órgano ministerial del que depende la DG delegante."
+      ],
+      "correcta": 3,
+      "explicacion": "En este supuesto jerárquico de la AGE se atiende a la dependencia del delegante."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.3",
+      "q": "¿Qué debe publicarse respecto de la delegación de competencias?",
+      "opciones": [
+        "Tanto la delegación como su revocación.",
+        "Solo la revocación.",
+        "Únicamente las resoluciones dictadas por delegación.",
+        "Solo la delegación inicial."
+      ],
+      "correcta": 0,
+      "explicacion": "El deber de publicación alcanza ambas actuaciones."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "¿Qué se delega conforme al artículo 9?",
+      "opciones": [
+        "La personalidad jurídica del órgano.",
+        "La titularidad y el ejercicio.",
+        "La titularidad de la competencia.",
+        "El ejercicio de la competencia."
+      ],
+      "correcta": 3,
+      "explicacion": "El titular conserva la competencia; se delega su ejercicio."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.4",
+      "q": "¿Qué debe indicar una resolución administrativa adoptada por delegación?",
+      "opciones": [
+        "Expresamente que se dicta por delegación.",
+        "Que la titularidad ha sido transferida.",
+        "Únicamente el boletín donde consta la aprobación.",
+        "Solo el nombre del órgano que autorizó la delegación."
+      ],
+      "correcta": 0,
+      "explicacion": "Debe identificarse expresamente la circunstancia de la delegación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.4",
+      "q": "Una DG resuelve por delegación de una SE. ¿A quién se considera jurídicamente atribuida esa resolución?",
+      "opciones": [
+        "A la SE delegante.",
+        "A la DG delegada como titular de la competencia.",
+        "Al ministro que aprobó la delegación.",
+        "A ambos órganos conjuntamente."
+      ],
+      "correcta": 0,
+      "explicacion": "Los actos dictados por delegación se consideran dictados por el órgano delegante."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "En la delegación de competencias propias de la AGE a un organismo dependiente, si el delegado no es su máximo órgano de dirección, ¿qué aprobación exige la regla específica?",
+      "opciones": [
+        "Solo la del superior del delegado.",
+        "La aceptación del delegado sin aprobación previa.",
+        "Solo la del superior del delegante.",
+        "La de los órganos de los que dependan delegante y delegado."
+      ],
+      "correcta": 3,
+      "explicacion": "El precepto contempla la aprobación por los órganos de dependencia de ambas partes."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.d",
+      "q": "¿Qué rango debe tener la norma que establece la prohibición del artículo 9.2.d?",
+      "opciones": [
+        "Rango de resolución administrativa.",
+        "Rango de orden ministerial.",
+        "Rango de ley.",
+        "Rango reglamentario como mínimo."
+      ],
+      "correcta": 2,
+      "explicacion": "El apartado d exige una norma con rango de ley."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.5",
+      "q": "Un órgano recibe una competencia por delegación y quiere volver a delegarla. ¿Qué permite hacerlo?",
+      "opciones": [
+        "Autorización mediante reglamento interno.",
+        "Dependencia jerárquica del nuevo delegado.",
+        "Autorización expresa de una ley.",
+        "Autorización expresa del delegante original."
+      ],
+      "correcta": 2,
+      "explicacion": "La excepción exige autorización legal expresa."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "¿Pueden dos órganos de la misma Administración sin dependencia jerárquica entre sí acordar una delegación?",
+      "opciones": [
+        "Sí, pero únicamente si tienen igual rango.",
+        "No, solo cabe entre órganos dependientes.",
+        "No, salvo que se trate de delegación de firma.",
+        "Sí, con los requisitos legales aplicables."
+      ],
+      "correcta": 3,
+      "explicacion": "La dependencia jerárquica no es requisito general de la delegación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.c",
+      "q": "¿Prohíbe el artículo 9.2.c toda delegación de resolución de recursos administrativos?",
+      "opciones": [
+        "Sí, salvo autorización del órgano que dictó el acto.",
+        "Sí, cualquiera que sea el órgano receptor.",
+        "No; prohíbe delegarla en los órganos que dictaron los actos recurridos.",
+        "No, solo prohíbe delegar recursos contra disposiciones generales."
+      ],
+      "correcta": 2,
+      "explicacion": "La exclusión identifica específicamente al órgano que dictó el acto objeto de recurso."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "Una DG del ministerio A quiere delegar en una DG del ministerio B, sin relación jerárquica. ¿Quién aprueba según la regla específica?",
+      "opciones": [
+        "El superior del que depende la DG del ministerio B.",
+        "El superior del que depende la DG del ministerio A.",
+        "Los titulares de ambas DG por acuerdo conjunto sin otra aprobación.",
+        "El superior común de ambas DG en cualquier caso."
+      ],
+      "correcta": 0,
+      "explicacion": "En distintos ministerios se atiende al superior del delegado, es decir, del receptor."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.c",
+      "q": "Una DG dicta un acto y su superior debe resolver un recurso contra él. ¿Puede delegar esa resolución en la misma DG?",
+      "opciones": [
+        "Sí, mediante publicación oficial.",
+        "No, porque dictó el acto recurrido.",
+        "Sí, previa autorización ministerial.",
+        "Sí, cuando el recurso no suspenda el acto."
+      ],
+      "correcta": 1,
+      "explicacion": "La prohibición se refiere al órgano autor del acto impugnado."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2 y 9.5",
+      "q": "Señale la diferencia entre las prohibiciones de delegar disposiciones generales y volver a delegar una competencia recibida.",
+      "opciones": [
+        "La segunda admite autorización expresa de una ley; la primera está excluida por el artículo 9.2.",
+        "Ambas admiten autorización del superior jerárquico.",
+        "Ninguna admite excepción en el artículo 9.",
+        "La primera admite autorización reglamentaria y la segunda autorización del delegante."
+      ],
+      "correcta": 0,
+      "explicacion": "La excepción expresa del apartado 5 no es la regla de las materias del apartado 2."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.3",
+      "q": "¿Qué criterio determina el boletín oficial de publicación de una delegación?",
+      "opciones": [
+        "La Administración del delegante y su ámbito territorial de competencia.",
+        "La Administración del delegado y su domicilio.",
+        "El rango del órgano que aprueba la delegación.",
+        "La residencia de los interesados."
+      ],
+      "correcta": 0,
+      "explicacion": "La referencia es el delegante, no el receptor."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "¿En cuál de los siguientes destinatarios cabe delegar conforme a la regla general del artículo 9.1?",
+      "opciones": [
+        "Un órgano de cualquier Administración distinta.",
+        "Una sociedad privada por el mero hecho de contratar con la Administración.",
+        "Una entidad de derecho público sin vinculación ni dependencia con la Administración del delegante.",
+        "Una entidad de derecho público dependiente de la Administración del delegante."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo permite delegar dentro de la misma Administración o en sus organismos y entidades de derecho público vinculados o dependientes."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.6",
+      "q": "¿Cuándo puede revocarse la delegación y por quién?",
+      "opciones": [
+        "En cualquier momento por el órgano delegado.",
+        "En cualquier momento por el órgano que la confirió.",
+        "Al finalizar el plazo de vigencia por el superior del delegado.",
+        "Transcurridos quince días por el órgano que la confirió."
+      ],
+      "correcta": 1,
+      "explicacion": "La revocación corresponde al delegante y no exige esperar un plazo mínimo."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.2.a",
+      "q": "¿Cuál de estos destinatarios NO figura expresamente en la enumeración del artículo 9.2.a?",
+      "opciones": [
+        "La Presidencia del Gobierno de la Nación.",
+        "Las diputaciones provinciales.",
+        "Las asambleas legislativas autonómicas.",
+        "Las Cortes Generales."
+      ],
+      "correcta": 1,
+      "explicacion": "Las diputaciones no aparecen en esa enumeración concreta."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.1",
+      "q": "Dos Secretarías de Estado del mismo ministerio, dependientes directamente del ministro, pretenden delegar entre sí. ¿Quién aprueba?",
+      "opciones": [
+        "La Secretaría de Estado que recibe la delegación.",
+        "El ministro, como superior común.",
+        "La Secretaría de Estado que delega.",
+        "El órgano máximo de dirección de cualquier organismo adscrito."
+      ],
+      "correcta": 1,
+      "explicacion": "Al no existir subordinación entre ambas, se aplica la regla del superior común."
+    },
+    {
+      "ref": "Ley 40/2015, art. 9.7",
+      "q": "Un órgano colegiado quiere delegar una competencia cuyo ejercicio exige mayoría especial. ¿Qué mayoría debe observar el acuerdo?",
+      "opciones": [
+        "Mayoría absoluta en todo caso.",
+        "La mayoría que determine libremente el delegado.",
+        "La mayoría especial exigida para ejercer la competencia.",
+        "Siempre mayoría simple de presentes."
+      ],
+      "correcta": 2,
+      "explicacion": "El acuerdo debe respetar el quórum o mayoría especial exigido para el ejercicio."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
