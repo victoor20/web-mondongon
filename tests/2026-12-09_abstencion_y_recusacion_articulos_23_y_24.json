@@ -1,0 +1,368 @@
+{
+  "titulo": "Abstención y recusación — artículos 23 y 24",
+  "tema": "III-2",
+  "fecha": "2026-12-09",
+  "preguntas": [
+    {
+      "ref": "Ley 40/2015, art. 23.4",
+      "q": "¿Qué efecto tiene la intervención pese a una causa de abstención?",
+      "opciones": [
+        "Produce siempre nulidad de pleno derecho.",
+        "Produce siempre anulabilidad.",
+        "Impide en todo caso cualquier declaración de invalidez.",
+        "No implica necesariamente la invalidez de los actos."
+      ],
+      "correcta": 3,
+      "explicacion": "La invalidez no es una consecuencia automática."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "¿Con quién puede concurrir la causa de parentesco prevista en la letra b?",
+      "opciones": [
+        "Solo con administradores de entidades públicas.",
+        "También con representantes legales y mandatarios que intervengan en el procedimiento.",
+        "Solo con familiares del superior inmediato.",
+        "Solo con interesados directamente afectados."
+      ],
+      "correcta": 1,
+      "explicacion": "La norma extiende el supuesto a los sujetos enumerados, no solo a interesados."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.3",
+      "q": "Si el recusado reconoce la causa y su superior aprecia su concurrencia, ¿cuándo acuerda la sustitución?",
+      "opciones": [
+        "En diez días.",
+        "En el día siguiente a la manifestación.",
+        "En tres días previa comprobación obligatoria.",
+        "Acto seguido."
+      ],
+      "correcta": 3,
+      "explicacion": "La sustitución se acuerda acto seguido cuando se aprecia la causa reconocida."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "¿Qué finalidad de una asociación profesional está expresamente contemplada como causa?",
+      "opciones": [
+        "Cualquier actividad deportiva o cultural.",
+        "La formación académica sin relación profesional.",
+        "Asesoramiento, representación o mandato.",
+        "La mera pertenencia a una asociación vecinal."
+      ],
+      "correcta": 2,
+      "explicacion": "La ley especifica esas finalidades profesionales."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23 y 24",
+      "q": "¿Cuál es la diferencia básica entre abstención y recusación?",
+      "opciones": [
+        "La abstención exige resolución judicial y la recusación no.",
+        "La abstención la promueve siempre el interesado y la recusación el empleado.",
+        "La recusación solo procede después de terminar el expediente.",
+        "La abstención es un deber del afectado; la recusación puede ser promovida por los interesados."
+      ],
+      "correcta": 3,
+      "explicacion": "Ambas comparten causas, pero difieren en quién inicia la actuación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.3",
+      "q": "¿Pueden los órganos superiores ordenar la abstención del afectado?",
+      "opciones": [
+        "Sí, de toda intervención en el expediente.",
+        "Sí, únicamente a petición de un interesado.",
+        "No, salvo autorización judicial.",
+        "No, la abstención solo es voluntaria."
+      ],
+      "correcta": 0,
+      "explicacion": "Los órganos jerárquicamente superiores pueden ordenar la abstención."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "Un primo hermano del empleado es interesado en el expediente. ¿Qué procede por parentesco?",
+      "opciones": [
+        "Abstención, por cuarto grado de consanguinidad.",
+        "Abstención, por tercer grado de consanguinidad.",
+        "No procede, porque los primos son parientes por afinidad.",
+        "No procede, por superar el tercer grado."
+      ],
+      "correcta": 0,
+      "explicacion": "Los primos hermanos están en cuarto grado de consanguinidad."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.c",
+      "q": "¿Qué relación personal constituye causa expresa de abstención?",
+      "opciones": [
+        "Cualquier discrepancia profesional con un asesor.",
+        "Cualquier amistad ocasional con un interesado.",
+        "Amistad íntima o enemistad manifiesta con las personas previstas en la letra b.",
+        "Únicamente enemistad declarada judicialmente."
+      ],
+      "correcta": 2,
+      "explicacion": "La amistad debe ser íntima o la enemistad manifiesta."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "El hermano del cónyuge del empleado interviene como asesor en el procedimiento. ¿Qué causa concurre?",
+      "opciones": [
+        "Parentesco de primer grado de afinidad.",
+        "Parentesco de segundo grado de afinidad.",
+        "Ninguna, porque no es directamente interesado.",
+        "Parentesco de tercer grado de consanguinidad."
+      ],
+      "correcta": 1,
+      "explicacion": "El cuñado es segundo grado de afinidad y los asesores intervinientes están incluidos."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "¿Cuáles son los límites de parentesco previstos?",
+      "opciones": [
+        "Tercero de consanguinidad y segundo de afinidad.",
+        "Cuarto de consanguinidad y tercero de afinidad.",
+        "Segundo de consanguinidad y cuarto de afinidad.",
+        "Cuarto grado de consanguinidad y segundo de afinidad, inclusive."
+      ],
+      "correcta": 3,
+      "explicacion": "La consanguinidad llega al cuarto grado y la afinidad al segundo."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.e",
+      "q": "¿Qué periodo de servicios profesionales anteriores contempla la ley?",
+      "opciones": [
+        "Los dos últimos años.",
+        "Los cuatro últimos años.",
+        "Los tres últimos años.",
+        "El último año."
+      ],
+      "correcta": 0,
+      "explicacion": "La letra e establece dos años."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.3",
+      "q": "¿En qué plazo manifiesta el recusado si concurre la causa alegada?",
+      "opciones": [
+        "En cinco días.",
+        "En tres días.",
+        "En el día siguiente.",
+        "Acto seguido en todos los casos."
+      ],
+      "correcta": 2,
+      "explicacion": "El día siguiente corresponde a la manifestación del recusado."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.e",
+      "q": "¿Con quién debe existir relación de servicio para que concurra la causa específica de la letra e?",
+      "opciones": [
+        "Con el superior inmediato del afectado.",
+        "Con cualquier asesor que intervenga, por ese solo hecho.",
+        "Con cualquier empleado de la Administración.",
+        "Con persona natural o jurídica interesada directamente en el asunto."
+      ],
+      "correcta": 3,
+      "explicacion": "La letra e exige interés directo en el asunto."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.4",
+      "q": "Si el recusado niega la causa, ¿en qué plazo resuelve el superior?",
+      "opciones": [
+        "Diez días, previa audiencia obligatoria.",
+        "Tres días, previos los informes y comprobaciones que considere oportunos.",
+        "Cinco días, previo informe vinculante.",
+        "Un día, sin posibilidad de comprobaciones."
+      ],
+      "correcta": 1,
+      "explicacion": "El plazo de tres días corresponde a la causa negada."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.e",
+      "q": "¿Qué clase de servicios profesionales previos pueden constituir causa?",
+      "opciones": [
+        "Solo servicios relacionados materialmente con el expediente.",
+        "Solo servicios jurídicos prestados en el último año.",
+        "De cualquier tipo y en cualquier circunstancia o lugar, prestados al interesado directo en los últimos dos años.",
+        "Solo servicios retribuidos en el mismo municipio."
+      ],
+      "correcta": 2,
+      "explicacion": "La causa no limita tipo, lugar o circunstancia del servicio profesional."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "Compartir despacho profesional con un asesor que interviene en el procedimiento, ¿constituye causa de abstención?",
+      "opciones": [
+        "No, salvo prestación de servicios en los últimos dos años.",
+        "Sí, es una causa expresamente prevista.",
+        "No, salvo que exista además parentesco.",
+        "Sí, pero únicamente si el asesor es empleado público."
+      ],
+      "correcta": 1,
+      "explicacion": "Compartir despacho con los sujetos contemplados constituye causa propia."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.a",
+      "q": "¿Cuál constituye causa expresa de abstención?",
+      "opciones": [
+        "Tener interés personal en otro asunto en cuya resolución pudiera influir la del procedimiento.",
+        "Haber conocido un asunto similar sin interés personal.",
+        "Tener interés genérico en el buen funcionamiento de la Administración.",
+        "Tener una opinión jurídica previa sobre la norma aplicable."
+      ],
+      "correcta": 0,
+      "explicacion": "El interés personal puede recaer en el asunto propio o en otro conectado."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.a",
+      "q": "¿Qué cuestión litigiosa constituye causa de abstención?",
+      "opciones": [
+        "Una hipotética cuestión futura con un interesado.",
+        "Una pendiente con algún interesado.",
+        "Una pendiente entre dos personas ajenas al procedimiento.",
+        "Una definitivamente resuelta con un interesado, por sí sola."
+      ],
+      "correcta": 1,
+      "explicacion": "La causa exige que la cuestión litigiosa esté pendiente."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.d",
+      "q": "¿Qué intervención previa se recoge expresamente como motivo?",
+      "opciones": [
+        "Haber leído el expediente antes de su asignación.",
+        "Haber intervenido como interesado en cualquier procedimiento distinto.",
+        "Haber intervenido como perito o testigo en el procedimiento.",
+        "Haber recibido formación sobre el objeto del procedimiento."
+      ],
+      "correcta": 2,
+      "explicacion": "La letra d se refiere a peritos o testigos en ese procedimiento."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.1",
+      "q": "¿Quién puede promover la recusación y cuándo?",
+      "opciones": [
+        "Solo el superior, antes de iniciarse el expediente.",
+        "Los interesados, exclusivamente durante los diez primeros días.",
+        "Cualquier ciudadano después de finalizar el procedimiento.",
+        "Los interesados, en cualquier momento de la tramitación."
+      ],
+      "correcta": 3,
+      "explicacion": "La legitimación corresponde a los interesados durante la tramitación."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.c",
+      "q": "El empleado mantiene amistad íntima con un mandatario que interviene. ¿Qué procede?",
+      "opciones": [
+        "No abstenerse salvo relación de servicio vigente.",
+        "Abstenerse, porque la letra c remite a las personas de la letra b.",
+        "Abstenerse solo si existe parentesco de segundo grado.",
+        "No abstenerse, porque el mandatario no es interesado directo."
+      ],
+      "correcta": 1,
+      "explicacion": "La remisión incluye a mandatarios intervinientes."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.5",
+      "q": "¿Qué consecuencia establece la ley para la no abstención cuando concurre una causa?",
+      "opciones": [
+        "La responsabilidad que proceda.",
+        "La suspensión automática de funciones durante tres días.",
+        "Ninguna si no se presenta recusación.",
+        "La nulidad automática de todos los actos."
+      ],
+      "correcta": 0,
+      "explicacion": "La responsabilidad procede conforme al régimen aplicable."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.e",
+      "q": "Un empleado prestó servicios profesionales hace 18 meses al interesado directo en el asunto. ¿Concurre la causa?",
+      "opciones": [
+        "No, porque la relación ya terminó.",
+        "Sí, solo si mantiene relación de servicio vigente.",
+        "No, salvo que fueran servicios jurídicos.",
+        "Sí, se encuentra dentro de los dos últimos años."
+      ],
+      "correcta": 3,
+      "explicacion": "El servicio anterior y la relación de servicio son supuestos alternativos."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.1",
+      "q": "¿A quién comunica el afectado su abstención?",
+      "opciones": [
+        "Al órgano colegiado superior en todo caso.",
+        "Al interesado, que decidirá la sustitución.",
+        "A su superior inmediato, que resolverá lo procedente.",
+        "Al órgano judicial competente."
+      ],
+      "correcta": 2,
+      "explicacion": "La comunicación se dirige al superior inmediato."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.5",
+      "q": "¿Cabe recurso autónomo contra la resolución en materia de recusación?",
+      "opciones": [
+        "No, sin perjuicio de alegarla al recurrir el acto que pone fin al procedimiento.",
+        "No, y tampoco podrá alegarse posteriormente.",
+        "Sí, recurso de alzada en todo caso.",
+        "Sí, reposición obligatoria."
+      ],
+      "correcta": 0,
+      "explicacion": "Se reserva la alegación para el recurso contra el acto final."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.1",
+      "q": "¿Quién debe abstenerse cuando concurre una causa legal?",
+      "opciones": [
+        "La autoridad o empleado público afectado, comunicándolo a su superior inmediato.",
+        "Solo el funcionario de carrera, previa petición del interesado.",
+        "El superior jerárquico en nombre del afectado.",
+        "El interesado que promueve la recusación."
+      ],
+      "correcta": 0,
+      "explicacion": "El deber corresponde a autoridades y personal al servicio de las Administraciones."
+    },
+    {
+      "ref": "Ley 40/2015, art. 24.2",
+      "q": "¿Cómo se plantea la recusación?",
+      "opciones": [
+        "Mediante recurso de alzada obligatorio.",
+        "Verbalmente sin necesidad de expresar la causa.",
+        "Por escrito expresando la causa o causas en que se funda.",
+        "Por escrito sin necesidad de motivar la causa."
+      ],
+      "correcta": 2,
+      "explicacion": "La ley exige escrito y expresión de las causas."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "El hermano de la suegra del empleado es interesado. ¿Concurre por sí solo el parentesco previsto en el artículo 23.2.b?",
+      "opciones": [
+        "No, es tercer grado de afinidad.",
+        "Sí, es segundo grado de afinidad.",
+        "Sí, es cuarto grado de consanguinidad.",
+        "No, es quinto grado de afinidad."
+      ],
+      "correcta": 0,
+      "explicacion": "El tío del cónyuge queda fuera del límite de segundo grado de afinidad."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.b",
+      "q": "¿Cómo se considera el vínculo matrimonial con un interesado?",
+      "opciones": [
+        "Causa solo si hay litigio pendiente.",
+        "Causa expresa diferenciada del cómputo de grados de parentesco.",
+        "Parentesco de segundo grado de consanguinidad.",
+        "Parentesco de primer grado de afinidad."
+      ],
+      "correcta": 1,
+      "explicacion": "El matrimonio y la situación de hecho asimilable se contemplan expresamente."
+    },
+    {
+      "ref": "Ley 40/2015, art. 23.2.a",
+      "q": "¿Qué relación con una sociedad interesada aparece expresamente como causa?",
+      "opciones": [
+        "Ser vecino del domicilio social.",
+        "Ser administrador de la sociedad.",
+        "Conocer a un antiguo empleado de la sociedad.",
+        "Ser cliente ocasional de la sociedad sin otra circunstancia."
+      ],
+      "correcta": 1,
+      "explicacion": "El precepto menciona la condición de administrador."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
