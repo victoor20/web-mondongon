@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261252"></script>
+<script src="puerta.js?v=20261253"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261252">
+<link rel="stylesheet" href="style.css?v=20261253">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -160,8 +160,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261252"></script>
-<script src="descarga.js?v=20261252"></script>
+<script src="app.js?v=20261253"></script>
+<script src="descarga.js?v=20261253"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -724,7 +724,7 @@ function finishExam() {
     const byTema = {};
     exam.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0, w: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; else if (q.selected !== null) byTema[q.tema].w++; });
     const ar = {};                                                 // acierto por artículo (para la vista Estructura): clave = número, o L+número en la LOTC
-    exam.forEach(q => new Set(refInfo(q).map(r => (r.norma === 'LOTC' ? 'L' : '') + r.n)).forEach(k => { const a = ar[k] = ar[k] || [0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; }));
+    exam.forEach(q => new Set(refInfo(q).map(r => (r.norma === 'LOTC' ? 'L' : '') + r.n)).forEach(k => { const a = ar[k] = ar[k] || [0, 0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; else if (q.selected !== null) a[2]++; }));   // [aciertos, total, errores]
     addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, dudas, neta: right - wrong / 3, total: exam.length, elapsed, mode, byTema, ar,
       ...detPack(T, exam) });                                         // detalle pregunta a pregunta (compacto)
   }

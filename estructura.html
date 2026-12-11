@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261252"></script>
+<script src="puerta.js?v=20261253"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261252">
+<link rel="stylesheet" href="style.css?v=20261253">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -30,8 +30,8 @@
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261252"></script>
-<script src="vistas.js?v=20261252"></script>
+<script src="app.js?v=20261253"></script>
+<script src="vistas.js?v=20261253"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
    para añadir otra norma (por ejemplo la LOTC) basta otro archivo y una línea en NORMA_URL. */
@@ -53,18 +53,18 @@ function comprime(nums) {                                          // [22,23,24,
 }
 function acierto(d, h) {                                           // acierto en los últimos 3 intentos que tocaron este tramo
   const hist = getHist().filter(histOk).sort((a, b) => (b.date || '').localeCompare(a.date || '')), esL = EST.norma === 'LOTC';
-  let r = 0, t = 0, usados = 0;
+  let r = 0, t = 0, w = 0, usados = 0, neto = true;                // neto = todos los intentos usados guardan sus errores (los antiguos no)
   for (const e of hist) {
     if (!e.ar) continue;
-    let er = 0, et = 0;
+    let er = 0, et = 0, ew = 0, conErr = true;
     Object.keys(e.ar).forEach(k => {
       if ((k.charAt(0) === 'L') !== esL) return;
       const n = parseInt(esL ? k.slice(1) : k, 10);
-      if (n >= d && n <= h) { er += e.ar[k][0]; et += e.ar[k][1]; }
+      if (n >= d && n <= h) { er += e.ar[k][0]; et += e.ar[k][1]; if (e.ar[k][2] === undefined) conErr = false; else ew += e.ar[k][2]; }
     });
-    if (et) { r += er; t += et; if (++usados === 3) break; }
+    if (et) { r += er; t += et; w += ew; if (!conErr) neto = false; if (++usados === 3) break; }
   }
-  return t ? { p: Math.round(r / t * 100), intentos: usados } : null;
+  return t ? { p: Math.round(pctEx({ r, t, w, neto })), intentos: usados, neto } : null;
 }
 function datos(d, h) {
   const preg = QA.filter(x => x.arts.some(a => a >= d && a <= h)), cub = new Set(), err = getErr(), porArt = {};
@@ -156,7 +156,7 @@ function cifras(x) {                                               // tres cifra
   const f = el('div', 'est-cifras');
   const c = (n, t) => { const s = el('span', 'est-cifra'); s.append(el('b', '', String(n)), document.createTextNode(' ' + t)); return s; };
   f.append(c(x.n, x.n === 1 ? 'pregunta' : 'preguntas'), c(x.cubiertos + ' de ' + x.total, x.total === 1 ? 'artículo con pregunta' : 'artículos con pregunta'));
-  if (x.acc) f.append(c(x.acc.p + ' %', 'de acierto reciente'));
+  if (x.acc) f.append(c(x.acc.p + ' %', x.acc.neto ? 'de acierto neto reciente' : 'de acierto reciente (bruto)'));
   return f;
 }
 function medidor(x) { const m = el('span', 'meter est-cob'), f = el('i'); f.style.width = Math.round(x.cubiertos / x.total * 100) + '%'; m.append(f); return m; }
@@ -259,6 +259,6 @@ $('e-volver').addEventListener('click', ev => {                    // vuelve a l
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261252"></script>
+<script src="temporizador.js?v=20261253"></script>
 </body>
 </html>
