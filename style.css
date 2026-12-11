@@ -416,7 +416,10 @@ option.opt-tm{padding-left:1.4rem}
 .bib-gen.on .bg-t small{color:inherit;opacity:.85}
 .bib-gen.on .bg-n{background:rgba(255,255,255,.22);color:inherit}
 @media(max-width:560px){.bib-gen{margin-left:0;width:100%}}
-.bib-pers-b{margin-left:auto;align-self:center}
+.bib-pers-b{margin-left:auto;align-self:center;flex:none;display:inline-flex;align-items:center;justify-content:center;width:2.4rem;height:2.4rem;padding:0;border:1px solid var(--bc);border-radius:50%;background:var(--bt);color:var(--bc);cursor:pointer}
+.bib-pers-b svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.bib-pers-b:hover,.bib-pers-b[aria-expanded=true]{background:var(--bc);color:var(--hoja)}
+.bib-pers-b:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
 .bib-pers{margin:0 0 1.2rem;padding:1.1rem 1.2rem;border:1px solid var(--linea);border-left:5px solid var(--bc);border-radius:14px;background:var(--hoja)}
 .bib-pers h3{margin:0 0 .3rem;font:700 1.05rem/1.3 var(--display)}
 .bib-pers h4{margin:1.2rem 0 .2rem;font:700 .95rem/1.3 var(--display)}

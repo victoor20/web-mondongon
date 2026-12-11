@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261255"></script>
+<script src="puerta.js?v=20261256"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261255">
+<link rel="stylesheet" href="style.css?v=20261256">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261255"></script>
-<script src="vistas.js?v=20261255"></script>
-<script src="biblioteca.js?v=20261255"></script>
+<script src="app.js?v=20261256"></script>
+<script src="vistas.js?v=20261256"></script>
+<script src="biblioteca.js?v=20261256"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -397,7 +397,9 @@ function vistaBloque(box, sub) {
   const cab = el('div', 'bib-cab'), h = el('h2', '', general ? 'General' : b.titulo); h.id = 'bib-vt'; h.tabIndex = -1;
   cab.append(el('span', 'rn', general ? 'G' : b.id), h);
   if (!general) {
-    const bp = el('button', 'mini bib-pers-b', 'Personalizar'); bp.type = 'button'; bp.setAttribute('aria-expanded', String(persAbierto === b.id));
+    const bp = el('button', 'bib-pers-b'); bp.type = 'button'; bp.setAttribute('aria-expanded', String(persAbierto === b.id));
+    bp.title = 'Personalizar este bloque: nombres y secciones'; bp.setAttribute('aria-label', 'Personalizar el bloque ' + b.id);
+    bp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>';
     bp.addEventListener('click', () => { persAbierto = persAbierto === b.id ? '' : b.id; renderMaterial(); }); cab.append(bp);
   }
   w.append(vol, cab); if (!general && persAbierto === b.id) w.append(panelPers(b));
@@ -1089,6 +1091,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261255"></script>
+<script src="temporizador.js?v=20261256"></script>
 </body>
 </html>
