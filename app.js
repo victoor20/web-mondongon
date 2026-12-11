@@ -32,6 +32,24 @@ function fmtTime(s) {
   const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
   return (h ? String(h).padStart(2, '0') + ':' : '') + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
 }
+function fmtDur(s) {                                                  // 17 min 10 s
+  s = Math.max(0, Math.round(+s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+  return h ? `${h} h ${m} min ${r} s` : m ? `${m} min ${r} s` : `${r} s`;
+}
+/* Fórmulas de evaluación: UN solo sitio. Se calcula con la fracción exacta 1/3 y sin redondear; se redondea solo al mostrar (fmtN). */
+const PENAL = 1 / 3;                                                  // −1/3 de punto por error (bases de la convocatoria)
+function calcMetricas(r) {                                            // r = { right, wrong, blank?, total, elapsed? }
+  const A = Math.max(0, +r.right || 0), E = Math.max(0, +r.wrong || 0), T = Math.max(0, +r.total || 0);
+  const B = r.blank != null ? Math.max(0, +r.blank || 0) : Math.max(0, T - A - E), C = A + E;
+  const neta = A - E * PENAL, seg = Math.max(0, +r.elapsed || 0), pc = (n, d) => (d > 0 ? n / d * 100 : null);
+  return { T, A, E, B, C, neta, nota: T > 0 ? neta / T * 10 : null, pctNeto: pc(neta, T), pctBruto: pc(A, T), precision: pc(A, C),
+    pctErr: pc(E, T), pctBlanco: pc(B, T), pctContest: pc(C, T), seg, tMedio: T > 0 && seg > 0 ? seg / T : null };
+}
+function fmtN(n, max = 2, min = 0) {                                  // número con coma decimal; null / NaN / Infinity → «–»
+  if (n === null || n === undefined || !isFinite(n)) return '–';
+  if (Math.abs(n) < 0.5 * Math.pow(10, -max)) n = 0;                  // evita «-0»
+  return n.toLocaleString('es-ES', { minimumFractionDigits: min, maximumFractionDigits: max, useGrouping: false }).replace('-', '−');
+}
 const MES3 = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 function fmtDay(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');

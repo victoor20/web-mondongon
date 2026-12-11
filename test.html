@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261249"></script>
+<script src="puerta.js?v=20261250"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261249">
+<link rel="stylesheet" href="style.css?v=20261250">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -111,16 +111,19 @@
   <!-- RESULTADOS -->
   <section id="results" class="hide">
     <div class="hoja res">
-      <h2 id="result-title">Resultado</h2>
+      <h2 id="result-title">Nota neta</h2>
+      <div class="nota-big" id="r-nota-box" title="Nota neta sobre 10: (aciertos − errores/3) / total × 10. Es tu calificación real con la penalización."><b id="r-nota">0</b><span>/ 10</span></div>
       <p class="fine" id="summary" style="margin:0"></p>
       <span class="nocuenta hide" id="nocuenta">Práctica libre: no cuenta en tus estadísticas. Tus fallos sí van a tu lista de errores.</span>
+      <div class="distri" id="r-barra" role="img"><i class="g"></i><i class="r"></i><i class="b"></i></div>
       <div class="cifras">
-        <div><b id="score-right">0</b><span>aciertos</span></div>
-        <div><b id="score-wrong">0</b><span>errores</span></div>
-        <div><b id="score-blank">0</b><span>en blanco</span></div>
-        <div><b id="score-net">0</b><span>nota neta (−⅓ por error)</span></div>
-        <div><b id="score-time">00:00</b><span>tiempo</span></div>
+        <div title="Respuestas correctas"><b class="c-ok" id="score-right">0</b><span>aciertos</span></div>
+        <div title="Respuestas incorrectas (restan 1/3)"><b class="c-ko" id="score-wrong">0</b><span>errores</span></div>
+        <div title="Preguntas sin responder (no restan)"><b class="c-bl" id="score-blank">0</b><span>en blanco</span></div>
+        <div title="Preguntas que marcaste con duda. No cambian la puntuación"><b id="score-dudas">0</b><span>con dudas</span></div>
+        <div title="Tiempo total del test"><b id="score-time">00:00</b><span>tiempo</span></div>
       </div>
+      <details class="mas-det" id="r-mas" open><summary>Más detalle</summary><dl class="metr" id="r-metr"></dl></details>
       <div class="acciones">
         <button type="button" id="retry" class="btn">Repetir</button>
         <a class="btn ghost" id="go-back" href="tests.html">Volver a Tests</a>
@@ -129,10 +132,10 @@
     </div>
     <div class="chips" id="filters" style="margin:1.2rem 0 .6rem">
       <button type="button" data-filter="all" class="chip on">Todas</button>
-      <button type="button" data-filter="wrong" class="chip">Errores</button>
+      <button type="button" data-filter="correct" class="chip">Correctas</button>
+      <button type="button" data-filter="wrong" class="chip">Incorrectas</button>
       <button type="button" data-filter="blank" class="chip">En blanco</button>
-      <button type="button" data-filter="correct" class="chip">Aciertos</button>
-      <button type="button" data-filter="star" class="chip">Con estrella</button>
+      <button type="button" data-filter="star" class="chip">Con dudas</button>
       <button type="button" data-filter="note" class="chip">Con nota</button>
     </div>
     <div id="review-list"></div>
@@ -157,8 +160,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261249"></script>
-<script src="descarga.js?v=20261249"></script>
+<script src="app.js?v=20261250"></script>
+<script src="descarga.js?v=20261250"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -611,7 +614,8 @@ function renderReview() {
     if (['wrong', 'blank', 'correct'].includes(filtro) && st !== filtro) return;
     found++;
     const card = el('article', 'hoja rev'), head = el('div', 'rh');
-    head.append(el('h3', '', `${i + 1}. ${q.q}`), el('span', 'est ' + st, st === 'correct' ? 'Acierto' : st === 'wrong' ? 'Error' : 'En blanco'));
+    head.append(el('h3', '', `${i + 1}. ${q.q}`), el('span', 'est ' + st, st === 'correct' ? 'Correcta' : st === 'wrong' ? 'Incorrecta' : 'En blanco'));
+    if (q.stars.length) head.append(el('span', 'est duda', st === 'correct' ? 'Correcta con duda' : 'Con duda'));
     card.append(head);
     if (st === 'blank') card.append(el('p', 'lin bad', 'No respondiste esta pregunta.'));
     const lista = el('div', 'rv-opts');                           // todas las opciones, con la correcta, la tuya y tus estrellas
@@ -633,6 +637,27 @@ function renderReview() {
     box.append(card);
   });
   if (!found) box.append(el('p', 'vacio-msg', 'No hay preguntas en esta categoría.'));
+}
+function pintaResultado(r, dudas) {                                   // pantalla de resultados: todo sale de calcMetricas
+  const m = calcMetricas(r), pc = (v, d = 2) => (v === null ? null : fmtN(v, d) + ' %');
+  $('r-nota').textContent = fmtN(m.nota, 2, 2); $('r-nota-box').classList.toggle('neg', m.nota !== null && m.nota < 0);
+  $('summary').textContent = `Puntuación neta ${fmtN(m.neta)} / ${m.T} · ${pc(m.pctNeto) || '–'} neto · ${m.T} ${m.T === 1 ? 'pregunta' : 'preguntas'}`;
+  $('score-right').textContent = m.A; $('score-wrong').textContent = m.E; $('score-blank').textContent = m.B; $('score-dudas').textContent = dudas; $('score-time').textContent = fmtTime(m.seg);
+  const barra = $('r-barra'), [g, rr, b] = barra.children;
+  [[g, m.A], [rr, m.E], [b, m.B]].forEach(([i, n]) => { i.style.width = m.T ? n / m.T * 100 + '%' : '0'; });
+  barra.setAttribute('aria-label', `${m.A} correctas, ${m.E} incorrectas, ${m.B} en blanco`);
+  const filas = [
+    ['Puntuación neta', `${fmtN(m.neta)} / ${m.T}`, 'aciertos − errores/3'],
+    ['Porcentaje neto', pc(m.pctNeto), 'puntuación neta / total'],
+    ['Porcentaje bruto de aciertos', pc(m.pctBruto), 'aciertos / total, sin penalizar'],
+    ['Precisión', m.precision === null ? 'No aplicable' : pc(m.precision), 'aciertos / contestadas'],
+    ['Porcentaje de errores', pc(m.pctErr), 'errores / total'],
+    ['Porcentaje en blanco', pc(m.pctBlanco), 'en blanco / total'],
+    ['Porcentaje contestadas', pc(m.pctContest), 'contestadas / total'],
+    ['Tiempo total', fmtDur(m.seg), 'tiempo empleado en el test'],
+    ['Tiempo medio por pregunta', m.tMedio === null ? '–' : fmtN(m.tMedio, 1) + ' s', 'tiempo total / total de preguntas'],
+  ], dl = $('r-metr'); dl.replaceChildren();
+  filas.forEach(([k, v, f]) => { const d = el('div'), dt = el('dt', '', k); dt.append(el('small', '', f)); d.title = k + ': ' + f; d.append(dt, el('dd', '', v === null ? '–' : v)); dl.append(d); });
 }
 function updateFilters() { document.querySelectorAll('#filters .chip').forEach(b => b.classList.toggle('on', b.dataset.filter === filtro)); }
 
@@ -668,16 +693,12 @@ function finishExam() {
     exam.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; });
     const ar = {};                                                 // acierto por artículo (para la vista Estructura): clave = número, o L+número en la LOTC
     exam.forEach(q => new Set(refInfo(q).map(r => (r.norma === 'LOTC' ? 'L' : '') + r.n)).forEach(k => { const a = ar[k] = ar[k] || [0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; }));
-    addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, neta: Math.round((right - wrong / 3) * 100) / 100, total: exam.length, elapsed, mode, byTema, ar,
+    addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, dudas, neta: right - wrong / 3, total: exam.length, elapsed, mode, byTema, ar,
       ...detPack(T, exam) });                                         // detalle pregunta a pregunta (compacto)
   }
   cursoDel(CURSO);
 
-  const neta = right - wrong / 3;
-  $('score-net').textContent = neta.toFixed(2).replace('.', ',') + ' / ' + exam.length;
-  $('score-right').textContent = right; $('score-wrong').textContent = wrong; $('score-blank').textContent = blank; $('score-time').textContent = fmtTime(elapsed);
-  $('result-title').textContent = `${right} de ${exam.length} correctas`;
-  $('summary').textContent = `Acierto del ${Math.round(right / exam.length * 100)} %.`;
+  pintaResultado({ right, wrong, blank, total: exam.length, elapsed }, dudas);
   $('nocuenta').classList.toggle('hide', countIt);
   $('go-errores').classList.toggle('hide', !Object.keys(getErr()).length || T === 'errores');
   $('go-back').href = DEST_FIN; $('go-back').textContent = VOLVER[DEST_FIN.split(/[?#]/)[0]] || 'Volver';
