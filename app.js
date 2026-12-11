@@ -555,7 +555,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
@@ -565,7 +565,7 @@ function delTarjeta(id) {
 function repasaTarjeta(id, sabia) {
   const raw = tarjetasRaw(), k = raw[id]; if (!k || k.del) return;
   const c = sabia ? Math.min((k.c || 0) + 1, CAJAS.length - 1) : 0, f = new Date(); f.setDate(f.getDate() + CAJAS[c]);
-  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? {} : { f: (k.f || 0) + 1, d: 1 }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
+  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? {} : { f: (k.f || 0) + 1, d: 1, ff: hoyISO() }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
 }
 
 const esDificil = k => !!k.d;

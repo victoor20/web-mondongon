@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261248"></script>
+<script src="puerta.js?v=20261249"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261248">
+<link rel="stylesheet" href="style.css?v=20261249">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -98,9 +98,9 @@
       </div>
       <div class="bib-barra">
         <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
-        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option></select>
+        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option><option value="fallada">Falladas alguna vez</option></select>
+        <select id="t-etq" class="hide" aria-label="Filtrar por etiqueta"></select>
       </div>
-      <div id="t-ets-f" class="fc-chips hide" role="group" aria-label="Filtrar por etiqueta"></div>
     </section>
     <div id="t-rep" class="fc-estudio hide"></div>
     <form id="t-form" class="bib-form hide" autocomplete="off">
@@ -109,9 +109,8 @@
       <div class="bf-f"><label for="t-r">Respuesta</label><textarea id="t-r" rows="5"></textarea></div>
       <div class="bf-fila">
         <label class="bf-f">Tema <select id="t-tema"></select></label>
-        <label class="bf-f">Etiqueta <input type="text" id="t-et" maxlength="40" placeholder="Elige una o escribe una nueva"></label>
+        <label class="bf-f">Etiqueta <input type="text" id="t-et" maxlength="40" list="t-et-dl" placeholder="Elige de la lista o escribe una nueva"><datalist id="t-et-dl"></datalist></label>
       </div>
-      <div class="fc-chips" id="t-et-ch" aria-label="Etiquetas disponibles"></div>
       <p class="bib-msg" id="t-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar tarjeta</button><button type="button" class="btn cancelar" id="t-cancel">Cancelar</button></div>
     </form>
@@ -164,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261248"></script>
-<script src="vistas.js?v=20261248"></script>
-<script src="biblioteca.js?v=20261248"></script>
+<script src="app.js?v=20261249"></script>
+<script src="vistas.js?v=20261249"></script>
+<script src="biblioteca.js?v=20261249"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -766,7 +765,7 @@ const etqTodas = () => { const t = ETQ_BASE.slice(); tjEtiquetas().forEach(e => 
 const normEt = v => { v = v.trim(); return etqTodas().find(x => x.toLowerCase() === v.toLowerCase()) || v; };
 const filtraTj = lista => {
   const t = $('t-filtro').value, e = $('t-est').value, q = normaBusca($('t-q').value.trim());
-  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
+  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
 };
 const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
 const SVG = {
@@ -814,11 +813,9 @@ function renderTarjetas() {
   temas.forEach(t => sel.append(new Option(t === 'General' ? 'Sin tema' : temaLabel(t), t)));
   sel.value = temas.indexOf(prev) >= 0 ? prev : '';
   const ets = tjEtiquetas(); if (tjEtq && ets.indexOf(tjEtq) < 0) tjEtq = '';
-  const fe = $('t-ets-f'); fe.replaceChildren(); fe.classList.toggle('hide', !ets.length);
-  [''].concat(ets).forEach(e => {
-    const b = el('button', 'fc-chip' + (e === tjEtq ? ' on' : ''), e || 'Todas las etiquetas'); b.type = 'button'; b.setAttribute('aria-pressed', e === tjEtq ? 'true' : 'false');
-    b.addEventListener('click', () => { tjEtq = e; renderTarjetas(); }); fe.append(b);
-  });
+  const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
+  ets.forEach(e => fe.append(new Option(e + ' (' + todas.filter(k => (k.et || '') === e).length + ')', e)));
+  fe.value = tjEtq;
   const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dom = vis.filter(k => tjEstado(k) === 'dominada').length, dif = vis.filter(esDificil).length;
   $('t-repasar').textContent = pend ? 'Estudiar hoy (' + pend + ')' : 'Estudiar hoy';
   $('t-todas').textContent = vis.length ? 'Estudiar todas (' + vis.length + ')' : 'Estudiar todas';
@@ -868,7 +865,7 @@ function renderTarjetas() {
 function itemTj(k) {
   const w = el('div', 'fc-item'), m = el('div', 'fc-meta'), e = tjEstado(k);
   m.append(el('span', 'fc-st fc-st-' + e, ESTADO_TX[e]), el('span', '', e === 'nueva' ? 'Sin repasar' : tarjetaToca(k) ? 'Toca hoy' : 'Próximo repaso: ' + fechaCorta(k.s)));
-  if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f));
+  if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') + (k.ff ? ' · último ' + fechaCorta(k.ff) : '') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f + (k.ff ? ' · último ' + fechaCorta(k.ff) : '')));
   const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'), bD = el('button', 'mini', esDificil(k) ? 'Quitar de difíciles' : 'Marcar difícil');
   bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); renderTarjetas(); });
   bE.type = 'button'; bB.type = 'button';
@@ -883,11 +880,8 @@ function itemTj(k) {
 
 /* formulario: tarjeta nueva o editada */
 function pintaChipsEt() {
-  const box = $('t-et-ch'), v = $('t-et').value.trim().toLowerCase(); box.replaceChildren();
-  etqTodas().forEach(e => {
-    const on = e.toLowerCase() === v, b = el('button', 'fc-chip' + (on ? ' on' : ''), e); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.addEventListener('click', () => { $('t-et').value = on ? '' : e; pintaChipsEt(); }); box.append(b);
-  });
+  const dl = $('t-et-dl'); dl.replaceChildren();
+  etqTodas().forEach(e => dl.append(new Option(e)));
 }
 $('t-et').addEventListener('input', pintaChipsEt);
 function abreTj(k) {
@@ -905,6 +899,7 @@ $('t-varias').addEventListener('click', () => { cierraTj(); $('t-msg2').textCont
 $('t-cancel2').addEventListener('click', cierraLote);
 $('t-filtro').addEventListener('change', renderTarjetas);
 $('t-q').addEventListener('input', renderTarjetas); $('t-est').addEventListener('change', renderTarjetas);
+$('t-etq').addEventListener('change', () => { tjEtq = $('t-etq').value; renderTarjetas(); });
 $('t-abrir').addEventListener('click', () => {                      // abrir o cerrar todos los temas de golpe
   const ds = Array.prototype.slice.call(document.querySelectorAll('#tarjetas details.fc-tm')), abrir = ds.some(d => !d.open), libre = !tjActivo();
   ds.forEach(d => { d.open = abrir; if (libre) { if (abrir) tjAb.add(d.dataset.t); else tjAb.delete(d.dataset.t); } });
@@ -1013,6 +1008,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261248"></script>
+<script src="temporizador.js?v=20261249"></script>
 </body>
 </html>
