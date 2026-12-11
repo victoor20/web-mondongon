@@ -963,6 +963,15 @@ a.bib-bloque .fine{color:var(--tinta);opacity:.78}
 .hist-r,.hist-t,.hist-f{color:var(--muted);font-variant-numeric:tabular-nums}
 .hist-int>.chips,.hist-int>.hist-lista,.hist-int>.hist-nota,.hist-evo>*:not(summary){margin-left:.8rem;margin-right:.8rem}
 .hist-int>.chips{margin-bottom:.4rem}
+.cmp-w{overflow-x:auto;margin:.2rem .8rem .7rem}
+.cmp{border-collapse:collapse;width:100%;font-size:.86rem;font-variant-numeric:tabular-nums}
+.cmp th,.cmp td{padding:.35rem .55rem;border-bottom:1px solid var(--linea);text-align:right;white-space:nowrap}
+.cmp thead th{font-weight:700;color:var(--muted);font-size:.78rem}
+.cmp tbody th{text-align:left;font-weight:600}
+.cmp-d{font-weight:700}
+.cmp-ok{color:var(--ok)}
+.cmp-ko{color:var(--ko)}
+.cmp-n{color:var(--muted)}
 .hist-lista{margin-bottom:.8rem}
 .hist-nota{margin-top:0;margin-bottom:.8rem}
 .hist-tabwrap{overflow-x:auto;margin-bottom:.8rem}

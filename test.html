@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261251"></script>
+<script src="puerta.js?v=20261252"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261251">
+<link rel="stylesheet" href="style.css?v=20261252">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -160,8 +160,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261251"></script>
-<script src="descarga.js?v=20261251"></script>
+<script src="app.js?v=20261252"></script>
+<script src="descarga.js?v=20261252"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -310,11 +310,43 @@ async function mapaPreguntas(keys) {                               // pregunta p
 }
 const histIntentos = () => getHist().filter(x => x.id === T).sort((a, b) => a.date.localeCompare(b.date));
 const fechaHora = iso => new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+function pintaComparativa(h) {                                     // evolución entre intentos: todo sale de calcMetricas; lo que no se guardó se muestra «–»
+  const d = el('details', 'hist-evo hist-cmp'); d.open = true; d.append(el('summary', '', 'Comparar intentos'));
+  const ult = h.slice(-6), off = h.length - ult.length, M = ult.map(x => ({ x, m: calcMetricas(x) }));
+  const filas = [                                                  // [nombre, valor, formato, cambio, qué es bueno: +1 sube, −1 baja, 0 neutro]
+    ['Nota neta', o => o.m.nota, v => fmtN(v, 2, 2), v => fmtN(v, 2, 2), 1],
+    ['Precisión', o => o.m.precision, v => fmtN(v) + ' %', v => fmtN(v) + ' pp', 1],
+    ['Errores', o => o.m.E, v => String(v), v => String(v), -1],
+    ['En blanco', o => o.m.B, v => String(v), v => String(v), -1],
+    ['Con dudas', o => (o.x.dudas === undefined ? null : o.x.dudas), v => String(v), v => String(v), -1],
+    ['Tiempo', o => (o.m.seg > 0 ? o.m.seg : null), v => fmtTime(v), v => fmtDur(Math.abs(v)), 0],
+  ];
+  const tb = el('table', 'cmp'), hd = el('tr'); hd.append(el('th'));
+  M.forEach((o, i) => { const th = el('th', '', '#' + (off + i + 1)); th.title = fechaHora(o.x.date); hd.append(th); });
+  hd.append(el('th', '', 'Último vs anterior')); tb.append(el('thead')); tb.firstChild.append(hd);
+  const body = el('tbody');
+  filas.forEach(([nom, get, fv, fd, bueno]) => {
+    const tr = el('tr'), vals = M.map(get); tr.append(el('th', '', nom));
+    vals.forEach(v => tr.append(el('td', '', v === null || !isFinite(v) ? '–' : fv(v))));
+    const a = vals[vals.length - 1], b = vals[vals.length - 2], td = el('td', 'cmp-d');
+    if (a === null || b === null || !isFinite(a) || !isFinite(b)) td.textContent = '–';
+    else {
+      const dif = a - b, ep = Math.abs(dif) < 0.005 ? 0 : dif;
+      td.textContent = ep === 0 ? '=' : (ep > 0 ? '▲ +' : '▼ −') + fd(Math.abs(ep));
+      td.classList.add(ep === 0 || bueno === 0 ? 'cmp-n' : ep * bueno > 0 ? 'cmp-ok' : 'cmp-ko');
+    }
+    tr.append(td); body.append(tr);
+  });
+  tb.append(body); const w = el('div', 'cmp-w'); w.append(tb); d.append(w);
+  if (off) d.append(el('p', 'fine', `Se muestran los últimos ${ult.length} intentos de ${h.length}.`));
+  return d;
+}
 function pintaHistorial() {
   const h = histIntentos(), box = $('hist');
   box.classList.toggle('hide', !h.length); if (!h.length) return;
   $('hist-n').textContent = '(' + h.length + ')';
   const body = $('hist-body'); body.replaceChildren();
+  if (h.length >= 2) body.append(pintaComparativa(h));
   const conDet = h.filter(x => histDet(x));
   if (conDet.length >= 2 && T !== 'mixto') {
     const evo = el('details', 'hist-evo'); evo.append(el('summary', '', 'Evolución por pregunta'));
