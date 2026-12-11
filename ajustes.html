@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261253"></script>
+<script src="puerta.js?v=20261254"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ajustes - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261253">
+<link rel="stylesheet" href="style.css?v=20261254">
 </head>
 <body data-pagina="ajustes">
 <div class="wrap">
@@ -116,7 +116,7 @@
     <details>
       <summary>Cómo usarlo</summary>
       <ol class="pasos">
-        <li>No tienes que hacer nada: al abrir la web con internet, este dispositivo se guarda solo los tests y los archivos de Biblioteca (hasta 300 MB, los más recientes primero). El botón sirve para forzarlo ahora.</li>
+        <li>No tienes que hacer nada: al abrir la web con internet, este dispositivo se guarda solo los tests y los archivos de Biblioteca (hasta 500 MB, los más recientes primero). El botón sirve para forzarlo ahora.</li>
         <li>iPhone: abre la web desde el icono de la pantalla de inicio. Si aún no lo tienes, en Safari pulsa Compartir y «Añadir a pantalla de inicio».</li>
         <li>Tablet o portátil con Chrome: menú y «Instalar aplicación» (o «Añadir a pantalla de inicio»).</li>
         <li>Para comprobarlo, activa el modo avión y abre la web: el inicio y los tests deben cargar.</li>
@@ -165,8 +165,8 @@
     <span class="fine" id="impmsg" aria-live="polite"></span>
   </div>
 </div>
-<script src="app.js?v=20261253"></script>
-<script src="vistas.js?v=20261253"></script>
+<script src="app.js?v=20261254"></script>
+<script src="vistas.js?v=20261254"></script>
 <script>
 function renderSync() {
   const e = syncInfo.estado, p = $('sync-estado'); p.replaceChildren();
@@ -190,7 +190,7 @@ function renderBib() {
   p.replaceChildren();
   if (!getToken()) { p.append('Archivos de Biblioteca: configura el acceso en «Sincronización» para guardarlos en este dispositivo.'); return; }
   if (!e.t) { p.append('Archivos de Biblioteca: se guardarán solos al abrir la web con conexión.'); return; }
-  if (!e.falta) p.append(el('span', 'ok', 'Biblioteca al día. '), `${e.n} ${e.n === 1 ? 'archivo guardado' : 'archivos guardados'} en este dispositivo (${mb(e.usado)} de 300 MB).`);
+  if (!e.falta) p.append(el('span', 'ok', 'Biblioteca al día. '), `${e.n} ${e.n === 1 ? 'archivo guardado' : 'archivos guardados'} en este dispositivo (${mb(e.usado)} de 500 MB).`);
   else p.append(el('span', 'mal', `Faltan ${e.falta} por guardar. `), e.movil ? 'Con datos móviles no se descargan: conecta wifi o activa la casilla.' : e.fallo === 'token' ? 'El acceso a tu repositorio ha caducado.' : e.fallo === 'red' ? 'Se completará cuando vuelva la conexión.' : `No caben en el tope de 300 MB (usado ${mb(e.usado)}) o se completará en la próxima visita.`);
 }
 function renderOffline() {
@@ -358,6 +358,6 @@ cargaDia();
 renderSync(); renderOffline();
 if (getToken()) sincronizar();
 </script>
-<script src="temporizador.js?v=20261253"></script>
+<script src="temporizador.js?v=20261254"></script>
 </body>
 </html>

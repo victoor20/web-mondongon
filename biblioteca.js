@@ -71,7 +71,7 @@ async function bibQuitaCopia(id) { try { const c = await caches.open(BIB.cache);
 async function bibCopiasIds() { try { const c = await caches.open(BIB.cache); return new Set((await c.keys()).map(r => r.url.split('/__bib/')[1])); } catch (e) { return new Set(); } }
 
 /* guardado automático: cada dispositivo se baja solo los archivos de Biblioteca que le falten (los más recientes primero) hasta el tope */
-const BIB_TOPE = 300 * 1048576, BIB_AUTO = 'ma2_bibauto', BIB_DATOS = 'ma2_bibdatos';
+const BIB_TOPE = 500 * 1048576, BIB_AUTO = 'ma2_bibauto', BIB_DATOS = 'ma2_bibdatos';
 const bibAutoEstado = () => jget(localStorage, BIB_AUTO, {});
 const conDatosMoviles = () => { try { const c = navigator.connection; return !!c && !!(c.saveData || c.type === 'cellular'); } catch (e) { return false; } };
 let _bibAuto = null;

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261253"></script>
+<script src="puerta.js?v=20261254"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261253">
+<link rel="stylesheet" href="style.css?v=20261254">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261253"></script>
-<script src="vistas.js?v=20261253"></script>
-<script src="biblioteca.js?v=20261253"></script>
+<script src="app.js?v=20261254"></script>
+<script src="vistas.js?v=20261254"></script>
+<script src="biblioteca.js?v=20261254"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -230,8 +230,12 @@ function renderOrigenMat() {
     c.addEventListener('click', () => { fOrigenMat = o; renderMaterial(); });
     box.append(c);
   });
-  const ng = bibLista().filter(esGeneral).length, g = el('button', 'chip bib-gen' + (vista.sub === 'general' ? ' on' : ''), 'Recursos generales'); g.type = 'button';   // lo que no es de ningún tema: análisis de exámenes, material de la academia…
-  if (ng) g.append(el('span', 'n', String(ng)));
+  const ng = bibLista().filter(esGeneral).length, g = el('button', 'bib-gen' + (vista.sub === 'general' ? ' on' : '')); g.type = 'button';   // lo que no es de ningún tema: análisis de exámenes, material de la academia…
+  const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tr = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  ico.setAttribute('viewBox', '0 0 24 24'); ico.setAttribute('aria-hidden', 'true'); ico.setAttribute('class', 'bg-i');
+  tr.setAttribute('d', 'M3 6.5A1.5 1.5 0 0 1 4.5 5h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'); ico.append(tr);
+  const tx = el('span', 'bg-t'); tx.append(el('b', '', 'Recursos generales'), el('small', '', 'Material sin tema: análisis de exámenes, academia…'));
+  g.append(ico, tx, el('span', 'bg-n', String(ng)));
   g.title = 'Documentos sin tema: análisis de exámenes, material de la academia…'; g.setAttribute('aria-pressed', String(vista.sub === 'general'));
   g.addEventListener('click', () => irA('material/general'));
   box.append(g);
@@ -314,6 +318,22 @@ function vistaBloques(box) {
   });
   box.append(grid);
 }
+/* menú «Secciones» de cada tema: reúne los accesos a Ejercicios, Tests y Apuntes en un solo botón desplegable */
+const cierraMenus = () => document.querySelectorAll('.tsec-m').forEach(m => { m.hidden = true; const b = m.parentNode.querySelector('.tsec-b'); if (b) b.setAttribute('aria-expanded', 'false'); });
+document.addEventListener('click', cierraMenus);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cierraMenus(); });
+function menuSecciones(items) {
+  const w = el('span', 'tsec'), b = el('button', 'tsec-b'), m = el('div', 'tsec-m'); m.hidden = true; m.setAttribute('role', 'menu');
+  b.type = 'button'; b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.title = 'Tests, apuntes y ejercicios de este tema';
+  b.append(el('span', '', 'Secciones'), el('span', 'n', String(items.length)), el('span', 'tsec-c'));
+  items.forEach(it => {
+    const i = el('button', 'tsec-i ' + it.cls, it.txt); i.type = 'button'; i.title = it.tip; i.setAttribute('role', 'menuitem');
+    i.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cierraMenus(); it.go(); }); m.append(i);
+  });
+  b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); const abrir = m.hidden; cierraMenus(); if (abrir) { m.hidden = false; b.setAttribute('aria-expanded', 'true'); } });
+  m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+  w.append(b, m); return w;
+}
 function vistaBloque(box, sub) {
   const general = sub === 'general', b = general ? null : bloqueInfo(sub);
   if (!general && !b) { vista.sub = ''; history.replaceState(null, '', '#material'); renderMaterial(); return; }
@@ -358,20 +378,17 @@ function vistaBloque(box, sub) {
       const todosT = docs.filter(d => d.tema === t.id), aparte = GRUPOS.map(g => ({ g, l: todosT.filter(d => d.tipo === g.tipo) })).filter(x => x.l.length), lista = todosT.filter(d => !GRUPOS.some(g => g.tipo === d.tipo)), det = el('details', 'bib-tema'); det.id = 'bt-' + t.id;
       det.open = !!abierto[t.id];                                   // todo plegado al entrar; se abre lo que tú abras
       det.addEventListener('toggle', () => { abierto[t.id] = det.open; });
-      const sum = el('summary', 'bib-ts'), apartes = [];            // Ejercicios y Tests van agrupados aparte, cada uno con su botón de color
-      sum.append(el('span', 'tid', codigoTema(t.id)), el('span', 'tname', t.corto), el('span', 'tn' + (lista.length ? '' : ' cero'), lista.length ? plural(lista.length, 'documento', 'documentos') : (aparte.length ? '' : 'sin documentos')));
+      const sum = el('summary', 'bib-ts'), apartes = [], sec = [];  // Ejercicios, Tests y Apuntes van aparte; sus accesos salen juntos en el menú «Secciones»
+      sum.append(el('span', 'tid', codigoTema(t.id)), el('span', 'tname', t.corto), el('span', 'tn' + (lista.length ? '' : ' cero'), lista.length ? plural(lista.length, 'documento', 'documentos') : 'sin documentos'));
       aparte.forEach(({ g, l }) => {
-        const bt = el('button', 'tej ' + g.cls, g.chip + ' (' + l.length + ')'); bt.type = 'button'; bt.title = 'Ir a ' + g.donde + ' de este tema';
         const d2 = el('details', 'bib-ej ' + g.cls); apartes.push({ g, l, d2 });
-        bt.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; d2.open = true; abierto[g.clave + '-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
-        sum.append(bt);
+        sec.push({ cls: g.cls, txt: g.chip + ' (' + l.length + ')', tip: 'Ir a ' + g.donde + ' de este tema', go: () => { det.open = true; abierto[t.id] = true; d2.open = true; abierto[g.clave + '-' + t.id] = true; d2.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
       });
       const ns = getApuntes().filter(n => n.tema === t.id), dn = el('details', 'bib-ej g-ap');   // «Mis apuntes»: anotaciones tuyas de clase, aparte de los documentos y de las notas; chip solo si hay
       if (ns.length) {
-        const bn = el('button', 'tej g-ap', 'Apuntes (' + ns.length + ')'); bn.type = 'button'; bn.title = 'Ir a tus apuntes de este tema';
-        bn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); det.open = true; abierto[t.id] = true; dn.open = true; abierto['ap-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
-        sum.append(bn);
+        sec.push({ cls: 'g-ap', txt: 'Apuntes (' + ns.length + ')', tip: 'Ir a tus apuntes de este tema', go: () => { det.open = true; abierto[t.id] = true; dn.open = true; abierto['ap-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
       }
+      if (sec.length) sum.append(menuSecciones(sec));
       sum.append(el('span', 'chev'));
       det.append(sum);
       const c = el('div', 'bib-tb'); listaDocs(c, lista, t.id, t.id); det.append(c);
@@ -1009,6 +1026,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261253"></script>
+<script src="temporizador.js?v=20261254"></script>
 </body>
 </html>
