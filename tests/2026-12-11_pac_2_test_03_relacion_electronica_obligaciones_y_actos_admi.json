@@ -1,0 +1,248 @@
+{
+  "titulo": "PAC 2 — Test 03: Relación electrónica, obligaciones y actos administrativos",
+  "tema": "III-3",
+  "fecha": "2026-12-11",
+  "preguntas": [
+    {
+      "ref": "Artículo 12.2 — Ley 39/2015",
+      "q": "De acuerdo con la Ley 39/2015, las Administraciones Públicas asistirán en el uso de medios electrónicos:",
+      "opciones": [
+        "A todos los interesados que carezcan de medios electrónicos, aunque estén obligados a relacionarse electrónicamente.",
+        "A los interesados no obligados a relacionarse electrónicamente, con independencia de que soliciten dicha asistencia.",
+        "A los interesados no obligados a relacionarse electrónicamente con la Administración que así lo soliciten.",
+        "A las personas físicas no obligadas a relacionarse electrónicamente, exclusivamente para la presentación de solicitudes y la obtención de copias auténticas."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 12.2 exige que los interesados no estén obligados a relacionarse electrónicamente y que soliciten la asistencia."
+    },
+    {
+      "ref": "Artículo 11.2 — Ley 39/2015",
+      "q": "¿Cuál de los siguientes supuestos exige obligatoriamente el uso de firma por parte del interesado?",
+      "opciones": [
+        "Desistir de acciones.",
+        "Formular alegaciones.",
+        "Presentar pruebas documentales.",
+        "Solicitar información sobre el estado de tramitación."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 11.2 incluye desistir de acciones entre los cinco supuestos de firma obligatoria. Para las demás actuaciones rige, con carácter general, la identificación previa."
+    },
+    {
+      "ref": "Artículo 19.1 — Ley 39/2015",
+      "q": "En relación con la comparecencia de las personas ante las oficinas públicas, señale la respuesta correcta:",
+      "opciones": [
+        "Será obligatoria cuando lo establezca expresamente una disposición reglamentaria.",
+        "La comparecencia presencial exigirá una norma con rango de ley, mientras que la electrónica podrá establecerse reglamentariamente.",
+        "Será obligatoria cuando el órgano competente motive suficientemente su necesidad.",
+        "Tanto la comparecencia presencial como la electrónica sólo serán obligatorias cuando así esté previsto en una norma con rango de ley."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 19.1 exige una norma con rango de ley para imponer la comparecencia, tanto presencial como electrónica."
+    },
+    {
+      "ref": "Artículo 34.1 — Ley 39/2015",
+      "q": "Los actos administrativos que dicten las Administraciones Públicas, bien de oficio o a instancia del interesado:",
+      "opciones": [
+        "Se producirán por el órgano competente, ajustándose exclusivamente a los requisitos formales del procedimiento.",
+        "Se producirán por el órgano competente, ajustándose a los requisitos y al procedimiento establecido.",
+        "Se producirán por el órgano instructor, ajustándose al procedimiento establecido y a los fines de la resolución.",
+        "Se producirán por el órgano competente, pudiendo prescindirse del procedimiento cuando su contenido sea adecuado a los fines perseguidos."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 34.1 exige órgano competente, requisitos y procedimiento establecido. No identifica necesariamente al órgano instructor con el competente para dictar el acto."
+    },
+    {
+      "ref": "Artículo 10.2.a — Ley 39/2015",
+      "q": "Señale cuál de los siguientes sistemas se considera válido a efectos de firma electrónica conforme a la Ley 39/2015:",
+      "opciones": [
+        "Sistemas de firma electrónica avanzada basados en cualquier certificado electrónico expedido por un prestador de servicios de certificación.",
+        "Sistemas de firma electrónica cualificada y avanzada basados en certificados electrónicos cualificados de firma electrónica expedidos por prestadores incluidos en la correspondiente lista de confianza.",
+        "Exclusivamente sistemas de firma electrónica cualificada basados en certificados electrónicos cualificados.",
+        "Sistemas de firma electrónica avanzada basados en certificados cualificados, siempre que se acompañen de un sistema independiente de identificación."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 10.2.a admite la firma cualificada y avanzada basada en certificados cualificados de firma expedidos por prestadores incluidos en la lista de confianza."
+    },
+    {
+      "ref": "Artículo 12.2 — Ley 39/2015",
+      "q": "Un interesado no obligado a relacionarse electrónicamente con la Administración carece de los medios necesarios para firmar electrónicamente. Para que un funcionario público habilitado pueda realizar válidamente dicha firma:",
+      "opciones": [
+        "Será suficiente con que el interesado se identifique ante el funcionario y preste su consentimiento tácito.",
+        "El interesado deberá otorgar previamente un poder inscrito en el registro electrónico de apoderamientos.",
+        "Bastará con acreditar su identidad y dejar constancia de la falta de medios electrónicos.",
+        "El interesado deberá identificarse ante el funcionario y prestar su consentimiento expreso, del que deberá quedar constancia."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 12.2 exige identificación ante el funcionario y consentimiento expreso, del que debe quedar constancia para casos de discrepancia o litigio."
+    },
+    {
+      "ref": "Artículo 35.1.e y f — Ley 39/2015",
+      "q": "¿Cuál de los siguientes actos deberá ser motivado conforme al artículo 35 de la Ley 39/2015?",
+      "opciones": [
+        "Los actos que acuerden la ampliación de plazos.",
+        "Todos los actos que admitan pruebas propuestas por los interesados.",
+        "Todos los acuerdos de iniciación de procedimientos a instancia del interesado.",
+        "Los actos que se ajusten al criterio seguido en actuaciones precedentes, por el mero hecho de ajustarse a dicho criterio."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 35.1.e exige motivar los acuerdos de ampliación de plazos. El apartado f exige motivar el rechazo de pruebas, no su admisión por el mero hecho de admitirlas."
+    },
+    {
+      "ref": "Artículo 14.2.c — Ley 39/2015",
+      "q": "Un abogado debe realizar un trámite ante una Administración Pública por una cuestión estrictamente personal, ajena al ejercicio de su actividad profesional. Por el mero hecho de ejercer dicha profesión:",
+      "opciones": [
+        "Estará obligado a relacionarse electrónicamente en cualquier procedimiento administrativo.",
+        "Estará obligado únicamente si el procedimiento se inicia a solicitud del propio interesado.",
+        "No estará obligado a relacionarse electrónicamente por esa circunstancia, sin perjuicio de que concurra otro supuesto de obligación.",
+        "Deberá solicitar autorización administrativa para relacionarse por medios no electrónicos."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 14.2.c limita esta obligación de los profesionales de colegiación obligatoria a los trámites y actuaciones realizados en ejercicio de su actividad profesional."
+    },
+    {
+      "ref": "Artículo 36.2 — Ley 39/2015",
+      "q": "Cuando un órgano administrativo ejerza verbalmente su competencia y resulte necesaria la constancia escrita del acto, ésta se efectuará y firmará:",
+      "opciones": [
+        "Por el titular del órgano que haya dictado verbalmente el acto, en todos los casos.",
+        "Por el funcionario que lo reciba oralmente, previa autorización expresa del órgano superior.",
+        "Por el titular del órgano inferior o funcionario que la reciba oralmente, expresando en la comunicación la autoridad de la que procede.",
+        "Por el titular de la unidad administrativa encargada de tramitar el expediente, aunque no haya recibido oralmente el acto."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 36.2 atribuye la constancia escrita y firma al titular del órgano inferior o funcionario que reciba oralmente el acto, indicando la autoridad de procedencia."
+    },
+    {
+      "ref": "Artículo 39.2 — Ley 39/2015",
+      "q": "Conforme a la Ley 39/2015, la eficacia de los actos administrativos quedará demorada cuando:",
+      "opciones": [
+        "Así lo exija su contenido o esté supeditada a su notificación, publicación o aprobación superior.",
+        "El acto haya sido dictado de oficio y se encuentre pendiente de ejecución material.",
+        "El interesado manifieste su desacuerdo con el contenido del acto.",
+        "El acto no sea firme en vía administrativa, con independencia de su contenido."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 39.2 contempla el contenido del acto, la notificación, la publicación y la aprobación superior. El mero desacuerdo del interesado no demora por sí mismo la eficacia."
+    },
+    {
+      "ref": "Artículo 11.2 — Ley 39/2015",
+      "q": "¿Cuál de las siguientes enumeraciones recoge correctamente los supuestos en los que las Administraciones Públicas requerirán obligatoriamente la firma del interesado?",
+      "opciones": [
+        "Formular solicitudes, presentar declaraciones responsables o comunicaciones, interponer recursos, desistir de derechos y renunciar a acciones.",
+        "Presentar solicitudes, formular declaraciones responsables o comunicaciones, interponer recursos, desistir de acciones y renunciar a derechos.",
+        "Formular solicitudes, presentar declaraciones responsables o comunicaciones, formular recursos, desistir de acciones y renunciar a derechos.",
+        "Formular solicitudes, presentar declaraciones responsables o comunicaciones, interponer recursos, desistir de acciones y renunciar a derechos."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 11.2 recoge esos cinco supuestos: formular solicitudes, presentar declaraciones responsables o comunicaciones, interponer recursos, desistir de acciones y renunciar a derechos."
+    },
+    {
+      "ref": "Artículo 19.2 — Ley 39/2015",
+      "q": "Cuando proceda la comparecencia de una persona ante una oficina pública, la correspondiente citación deberá hacer constar expresamente:",
+      "opciones": [
+        "El lugar, fecha, hora, órgano competente, objeto de la comparecencia y efectos de no atenderla.",
+        "El lugar, fecha, hora, medios disponibles, objeto de la comparecencia y efectos de no atenderla.",
+        "El lugar, fecha, hora, medios disponibles, objeto de la comparecencia y recursos procedentes.",
+        "El lugar, fecha, hora, identidad del instructor, objeto de la comparecencia y consecuencias jurídicas del procedimiento."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 19.2 enumera lugar, fecha, hora, medios disponibles, objeto de la comparecencia y efectos de no atenderla."
+    },
+    {
+      "ref": "Artículo 10.4 — Ley 39/2015",
+      "q": "Los interesados podrán utilizar los sistemas de identificación previstos en la Ley 39/2015 como sistemas de firma:",
+      "opciones": [
+        "Cuando así lo soliciten expresamente, siempre que permitan acreditar su identidad.",
+        "En cualquier actuación administrativa, siempre que el sistema garantice la identidad del interesado.",
+        "Cuando así lo disponga expresamente la normativa reguladora aplicable y permitan acreditar la autenticidad de la expresión de la voluntad y consentimiento.",
+        "Únicamente para actos y gestiones de mero trámite."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 10.4 permite admitir sistemas de identificación como firma cuando lo disponga expresamente la normativa reguladora aplicable y acrediten la autenticidad de la voluntad y consentimiento."
+    },
+    {
+      "ref": "Artículo 20.1 y 20.2 — Ley 39/2015",
+      "q": "Respecto a la responsabilidad de la tramitación de los procedimientos administrativos, señale la respuesta correcta:",
+      "opciones": [
+        "Corresponde exclusivamente al titular del órgano competente para dictar resolución.",
+        "Corresponde a los titulares de las unidades administrativas, con exclusión del personal que tenga a su cargo el despacho de los asuntos.",
+        "Los interesados deberán solicitar su exigencia directamente al superior jerárquico del empleado público afectado.",
+        "Los titulares de las unidades administrativas y el personal que tengan a su cargo la resolución o el despacho de los asuntos serán responsables directos de su tramitación."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 20.1 atribuye responsabilidad directa a dichos titulares y personal. El apartado 2 permite solicitar su exigencia a la Administración Pública de la que dependa el personal afectado."
+    },
+    {
+      "ref": "Artículo 35.2 — Ley 39/2015",
+      "q": "La motivación de los actos que pongan fin a los procedimientos selectivos y de concurrencia competitiva:",
+      "opciones": [
+        "Deberá realizarse exclusivamente mediante una referencia individualizada a los hechos y fundamentos de Derecho, con independencia de las bases de la convocatoria.",
+        "Se realizará conforme a lo dispuesto en las normas que regulen sus convocatorias, debiendo quedar acreditados los fundamentos de la resolución adoptada.",
+        "Será necesaria únicamente respecto de los aspirantes que no hayan superado el procedimiento selectivo.",
+        "Podrá omitirse cuando los criterios de valoración hayan sido publicados previamente."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 35.2 remite a las normas reguladoras de las convocatorias y exige que queden acreditados los fundamentos de la resolución."
+    },
+    {
+      "ref": "Artículo 38 y 39.1 — Ley 39/2015",
+      "q": "Señale la afirmación correcta sobre la ejecutividad y los efectos de los actos administrativos:",
+      "opciones": [
+        "Los actos de las Administraciones Públicas sujetos al Derecho Administrativo serán ejecutivos con arreglo a lo dispuesto en la Ley y se presumirán válidos, produciendo efectos desde la fecha en que se dicten, salvo que en ellos se disponga otra cosa.",
+        "Los actos administrativos serán ejecutivos desde que adquieran firmeza y producirán efectos desde su notificación en todos los casos.",
+        "Los actos administrativos se presumirán válidos desde su aprobación superior y producirán efectos desde su publicación.",
+        "Los actos administrativos producirán efectos desde la fecha en que se dicten únicamente cuando hayan sido iniciados a instancia del interesado."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 38 establece la ejecutividad conforme a la Ley y el 39.1 la presunción de validez y eficacia desde la fecha del acto, salvo que disponga otra cosa."
+    },
+    {
+      "ref": "Artículo 12.3 — Ley 39/2015",
+      "q": "Respecto al registro o sistema equivalente de funcionarios habilitados para la identificación o firma electrónica, señale la respuesta correcta:",
+      "opciones": [
+        "Únicamente deberán constar los funcionarios destinados en oficinas de asistencia en materia de registros.",
+        "Su existencia será obligatoria exclusivamente en la Administración General del Estado.",
+        "Los registros deberán ser interoperables entre sí, pero no será necesaria su interconexión con los de las restantes Administraciones Públicas.",
+        "Deberán constar, al menos, los funcionarios que presten servicios en las oficinas de asistencia en materia de registros."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 12.3 establece que constarán al menos los funcionarios de estas oficinas. Los registros o sistemas equivalentes deben ser interoperables y estar interconectados."
+    },
+    {
+      "ref": "Artículo 39.3 — Ley 39/2015",
+      "q": "Excepcionalmente, podrá otorgarse eficacia retroactiva a los actos administrativos:",
+      "opciones": [
+        "Siempre que produzcan efectos favorables al interesado, aunque lesionen intereses legítimos de otras personas.",
+        "Cuando sustituyan a actos anulados, pero nunca cuando se trate de actos favorables al interesado que no sustituyan a otros anteriores.",
+        "Cuando se dicten en sustitución de actos anulados o produzcan efectos favorables al interesado, siempre que concurran los requisitos legalmente establecidos.",
+        "Cuando el órgano competente lo considere oportuno, siempre que no lesione derechos de otras personas, aunque los supuestos de hecho no existieran en la fecha a la que se retrotraen los efectos."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 39.3 admite estos supuestos de retroactividad si los hechos necesarios existían ya en la fecha anterior y no se lesionan derechos o intereses legítimos de otras personas."
+    },
+    {
+      "ref": "Artículo 19.3 — Ley 39/2015",
+      "q": "Una persona comparece ante una oficina pública en cumplimiento de una citación administrativa. ¿En qué supuesto deberá la Administración entregarle certificación acreditativa de la comparecencia?",
+      "opciones": [
+        "Siempre que la comparecencia haya sido obligatoria.",
+        "Cuando así lo solicite el interesado.",
+        "Únicamente cuando se haya producido presencialmente.",
+        "Cuando la comparecencia se haya efectuado en el marco de un procedimiento sancionador."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 19.3 obliga a entregar la certificación acreditativa de la comparecencia cuando el interesado así lo solicite."
+    },
+    {
+      "ref": "Artículo 39.5 — Ley 39/2015",
+      "q": "Una Administración Pública debe dictar un acto que necesariamente tiene por base otro dictado por una Administración Pública distinta, considerando que este último es ilegal. Conforme al artículo 39.5 de la Ley 39/2015:",
+      "opciones": [
+        "Podrá requerir previamente a la otra Administración para que anule o revise el acto y, si rechaza el requerimiento, podrá interponer recurso contencioso-administrativo, quedando suspendido el procedimiento para dictar resolución en los términos del artículo.",
+        "Deberá requerir a la otra Administración para que anule o revise el acto y estará obligada a interponer recurso contencioso-administrativo si se rechaza el requerimiento.",
+        "Podrá anular directamente el acto de la otra Administración cuando éste constituya la base necesaria de su propia resolución.",
+        "Podrá requerir la revisión del acto e interponer recurso contencioso-administrativo si se rechaza el requerimiento, pero el procedimiento deberá continuar hasta dictarse resolución."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 39.5 contempla el requerimiento previo de anulación o revisión y, si es rechazado, el posible recurso contencioso-administrativo. En estos casos queda suspendido el procedimiento para dictar resolución."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
