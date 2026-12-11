@@ -3,7 +3,12 @@
    Mi Academia · datos y piezas compartidas por Inicio, Temario, Tests y Biblioteca
    ===================================================================== */
 let items = [], TS = {}, cnt = {}, errC = {}, dudC = {};
-const pct = a => Math.round(a.r / a.t * 100);
+/* Acierto por tema: NETO ((aciertos − errores/3) / total) cuando se conocen los errores (a.neto); si no, bruto. Puede ser negativo. */
+const pctEx = a => (a.neto ? (a.r - a.w / 3) / a.t * 100 : a.r / a.t * 100);
+const pct = a => Math.round(pctEx(a));
+const pctTxt = a => pct(a) + ' %' + (a.neto ? '' : ' bruto');
+const flojoLim = a => (a.neto ? 80 : 85);                          // por debajo, el tema es «flojo» (el neto es más duro que el bruto)
+const agrega = l => l.reduce((x, a) => ({ r: x.r + a.r, t: x.t + a.t, w: x.w + (a.w || 0), neto: x.neto && !!a.neto }), { r: 0, t: 0, w: 0, neto: true });
 const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
 const reciente = id => (TS[id] && TS[id].reciente.t ? TS[id].reciente : null);
 
@@ -47,7 +52,7 @@ async function cargarCatalogo() {
 function resumenTema(t) {
   const c = cnt[t.id], a = TS[t.id];
   let s = c ? `${plural(c.tests, 'test', 'tests')} y ${plural(c.preguntas, 'pregunta', 'preguntas')}` : 'sin tests todavía';
-  if (a && a.reciente.t) s += `; acierto ${pct(a.reciente)} % en los últimos intentos, ${plural(a.intentos, 'intento', 'intentos')}, última vez ${haceTexto(a.ultima)}`;
+  if (a && a.reciente.t) s += `; acierto ${pctTxt(a.reciente)} en los últimos intentos, ${plural(a.intentos, 'intento', 'intentos')}, última vez ${haceTexto(a.ultima)}`;
   return s;
 }
 const urlMixto = id => `test.html?t=mixto&tema=${encodeURIComponent(id)}&n=20${qFuente()}`;

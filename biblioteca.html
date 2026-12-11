@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261250"></script>
+<script src="puerta.js?v=20261251"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261250">
+<link rel="stylesheet" href="style.css?v=20261251">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -98,7 +98,7 @@
       </div>
       <div class="bib-barra">
         <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
-        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option><option value="fallada">Falladas alguna vez</option></select>
+        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option><option value="fallada">Falladas alguna vez</option><option value="acertada">Acertadas alguna vez</option></select>
         <select id="t-etq" class="hide" aria-label="Filtrar por etiqueta"></select>
       </div>
     </section>
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261250"></script>
-<script src="vistas.js?v=20261250"></script>
-<script src="biblioteca.js?v=20261250"></script>
+<script src="app.js?v=20261251"></script>
+<script src="vistas.js?v=20261251"></script>
+<script src="biblioteca.js?v=20261251"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -765,7 +765,7 @@ const etqTodas = () => { const t = ETQ_BASE.slice(); tjEtiquetas().forEach(e => 
 const normEt = v => { v = v.trim(); return etqTodas().find(x => x.toLowerCase() === v.toLowerCase()) || v; };
 const filtraTj = lista => {
   const t = $('t-filtro').value, e = $('t-est').value, q = normaBusca($('t-q').value.trim());
-  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
+  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : e === 'acertada' ? !!(k.fa || (k.c || 0) > 0) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
 };
 const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
 const SVG = {
@@ -866,6 +866,7 @@ function itemTj(k) {
   const w = el('div', 'fc-item'), m = el('div', 'fc-meta'), e = tjEstado(k);
   m.append(el('span', 'fc-st fc-st-' + e, ESTADO_TX[e]), el('span', '', e === 'nueva' ? 'Sin repasar' : tarjetaToca(k) ? 'Toca hoy' : 'Próximo repaso: ' + fechaCorta(k.s)));
   if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') + (k.ff ? ' · último ' + fechaCorta(k.ff) : '') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f + (k.ff ? ' · último ' + fechaCorta(k.ff) : '')));
+  if (k.fa) m.append(el('span', 'fc-meta-f', 'Aciertos: ' + (k.ac || 1) + ' · último ' + fechaCorta(k.fa)));
   const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'), bD = el('button', 'mini', esDificil(k) ? 'Quitar de difíciles' : 'Marcar difícil');
   bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); renderTarjetas(); });
   bE.type = 'button'; bB.type = 'button';
@@ -1008,6 +1009,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261250"></script>
+<script src="temporizador.js?v=20261251"></script>
 </body>
 </html>

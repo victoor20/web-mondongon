@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261250"></script>
+<script src="puerta.js?v=20261251"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261250">
+<link rel="stylesheet" href="style.css?v=20261251">
 </head>
 <body data-pagina="inicio">
 <div class="wrap">
@@ -47,14 +47,14 @@
   <section class="hoja hoja-resp" aria-labelledby="mapa-t">
     <div class="hr-cab">
       <h2 id="mapa-t">Hoja de respuestas</h2>
-      <p>Cada círculo es un tema. Se rellena según tu acierto en los últimos intentos.</p>
+      <p>Cada círculo es un tema. Se rellena según tu acierto neto (descontando errores) en los últimos intentos.</p>
     </div>
     <div id="mapa-filas"></div>
     <div class="minfo" id="minfo" aria-live="polite"><span class="fine">Toca un círculo para ver el tema.</span></div>
     <div class="leyenda" aria-hidden="true">
       <span><i class="b-no"></i>Sin tests</span>
       <span><i class="b-si"></i>Con tests, sin intentos</span>
-      <span><i class="b-ac"></i>Relleno: tu acierto</span>
+      <span><i class="b-ac"></i>Relleno: tu acierto neto</span>
       <span><i class="b-bj"></i>Bajo el 60 %</span>
     </div>
   </section>
@@ -64,8 +64,8 @@
     <div id="ultimos"></div>
   </section>
 </div>
-<script src="app.js?v=20261250"></script>
-<script src="vistas.js?v=20261250"></script>
+<script src="app.js?v=20261251"></script>
+<script src="vistas.js?v=20261251"></script>
 <script>
 let selTema = null, primera = true;
 
@@ -82,7 +82,7 @@ const fmtT = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m 
 function temaFlojoAhora() {
   const conDatos = Object.entries(TS).filter(([t]) => _temario.byId[t] && cnt[t]);
   const flojos = conDatos.filter(([, a]) => a.reciente.t >= 10).sort((x, y) => pct(x[1].reciente) - pct(y[1].reciente));
-  return flojos.length && pct(flojos[0][1].reciente) < 85 ? flojos[0][0] : null;
+  return flojos.length && pct(flojos[0][1].reciente) < flojoLim(flojos[0][1].reciente) ? flojos[0][0] : null;
 }
 let catListo = false;                                              // el catálogo de tests llega después de la primera pintada
 function renderSesion() {                                        // un orden sencillo para hoy, sin objetivos ni contadores de cumplimiento
@@ -93,7 +93,7 @@ function renderSesion() {                                        // un orden sen
   if (nTj) pasos.push(['Repasa tus tarjetas', plural(nTj, 'tarjeta toca', 'tarjetas tocan') + ' hoy.', 'biblioteca.html#tarjetas', 'Repasar', 'p-tj']);
   if (nErr) pasos.push(['Repasa tus errores', plural(nErr, 'pregunta fallada', 'preguntas falladas') + ' pendientes.', 'test.html?t=errores', 'Repasar', 'p-err']);
   let p3 = null;                                                    // el tercer paso depende del catálogo: hasta que llega se muestra el último que hubo (o un hueco) para que nada salte
-  if (flojo) p3 = ['Test corto de ' + temaLabel(flojo), 'Es tu tema más flojo ahora: ' + pct(TS[flojo].reciente) + ' % en tus últimos intentos.', urlMixto(flojo), 'Empezar'];
+  if (flojo) p3 = ['Test corto de ' + temaLabel(flojo), 'Es tu tema más flojo ahora: ' + pctTxt(TS[flojo].reciente) + ' en tus últimos intentos.', urlMixto(flojo), 'Empezar'];
   else if (total) p3 = ['Test mixto de 20 preguntas', 'Preguntas al azar de todos tus tests.', 'test.html?t=mixto&n=20', 'Empezar'];
   if (catListo) { if (JSON.stringify(getPrefs().ses3 || null) !== JSON.stringify(p3)) setPref('ses3', p3); }
   else p3 = getPrefs().ses3 || ['', '', '', '', 'p-cargando'];
@@ -181,8 +181,8 @@ let refFiltro = 'todos';
 function renderSugerencias() {                                     // todos los temas que piden atención, con filtro y límite
   const box = $('sugerencias'); box.replaceChildren();
   const conDatos = Object.entries(TS).filter(([t]) => _temario.byId[t] && cnt[t]);
-  const flojos = conDatos.filter(([, a]) => a.reciente.t >= 10 && pct(a.reciente) < 85).sort((x, y) => pct(x[1].reciente) - pct(y[1].reciente))
-    .map(([t, a]) => ({ k: 'flojos', t, txt: `${temaLabel(t)}: ${pct(a.reciente)} % en tus últimos intentos.` }));
+  const flojos = conDatos.filter(([, a]) => a.reciente.t >= 10 && pct(a.reciente) < flojoLim(a.reciente)).sort((x, y) => pct(x[1].reciente) - pct(y[1].reciente))
+    .map(([t, a]) => ({ k: 'flojos', t, txt: `${temaLabel(t)}: ${pctTxt(a.reciente)} en tus últimos intentos.` }));
   const yaF = new Set(flojos.map(x => x.t));
   const viejos = conDatos.filter(([t, a]) => !yaF.has(t) && (Date.now() - new Date(a.ultima).getTime()) / 864e5 >= 7).sort((x, y) => x[1].ultima.localeCompare(y[1].ultima))
     .map(([t, a]) => ({ k: 'viejos', t, txt: `${temaLabel(t)}: lo practicaste por última vez ${haceTexto(a.ultima)}.` }));
@@ -250,7 +250,7 @@ function renderHoja() {
       btn.type = 'button'; btn.dataset.id = t.id;
       btn.setAttribute('aria-label', `${codigoTema(t.id)} ${t.corto}: ${resumenTema(t)}`);
       btn.title = `${codigoTema(t.id)} ${t.corto}`;
-      fills.push([btn, r ? pct(r) : 0, idx++]);
+      fills.push([btn, r ? Math.max(0, pct(r)) : 0, idx++]);
       btn.append(el('b', '', String(t.n)));
       btn.addEventListener('click', () => selectTema(t.id));
       cells.append(btn);
@@ -293,7 +293,7 @@ function renderUltimos() {
   cab.append(barra); box.append(cab);
   const lista = el('div', 'res-lista');
   h.forEach(e => {
-    const p = e.total ? Math.round(e.right / e.total * 100) : 0;
+    const p = Math.round(calcMetricas(e).pctNeto || 0);                // % neto del intento
     const a = el('a', 'res-fila'); a.href = `test.html?t=${encodeURIComponent(e.id)}`;
     const m = el('div'); m.append(el('div', 'res-tit', String(e.titulo || '').replace(' · ', ': ')), el('div', 'fine', `${haceTexto(e.date)}, ${plural(e.right, 'acierto', 'aciertos')} de ${e.total}`));
     a.append(m, el('b', 'res-pct' + (p < 60 ? ' low' : ''), p + ' %')); lista.append(a);
@@ -319,6 +319,6 @@ window.addEventListener('online', () => { if (getToken()) sincronizar(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && getToken() && items.length) sincronizar(); });
 init();
 </script>
-<script src="temporizador.js?v=20261250"></script>
+<script src="temporizador.js?v=20261251"></script>
 </body>
 </html>

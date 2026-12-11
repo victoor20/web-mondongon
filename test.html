@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261250"></script>
+<script src="puerta.js?v=20261251"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261250">
+<link rel="stylesheet" href="style.css?v=20261251">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -160,8 +160,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261250"></script>
-<script src="descarga.js?v=20261250"></script>
+<script src="app.js?v=20261251"></script>
+<script src="descarga.js?v=20261251"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -286,7 +286,7 @@ function showWelcome() {
   $('w-desc').textContent = meta.desc;
   $('w-n').textContent = pool.length;
   const s = statsFor(T), h = getHist().filter(x => x.id === T);
-  if (s) { $('w-best').textContent = Math.round(s.mejor * 100) + ' %'; $('w-best-l').textContent = `mejor nota en ${plural(s.intentos, 'intento', 'intentos')}`; }
+  if (s) { $('w-best').textContent = Math.round(s.mejor * 100) + ' %'; $('w-best-l').textContent = `mejor nota neta en ${plural(s.intentos, 'intento', 'intentos')}`; }
   else if (h.length) { $('w-best').textContent = String(h.length); $('w-best-l').textContent = 'intentos'; }
   $('o-tiempo').checked = getPrefs().timer !== false;
   applyDefaultCuenta(); applyDefaultFb(); pintarModos();
@@ -324,7 +324,7 @@ function pintaHistorial() {
   h.slice().reverse().forEach(x => body.append(filaIntento(x, h.indexOf(x) + 1)));
 }
 function filaIntento(x, n) {
-  const d = el('details', 'hist-int'), s = el('summary', 'hist-sum'), pct = Math.round(x.right / x.total * 100);
+  const d = el('details', 'hist-int'), s = el('summary', 'hist-sum'), pct = Math.round(calcMetricas(x).pctNeto || 0);
   s.append(el('b', 'hist-n', '#' + n), el('span', 'hist-f', fechaHora(x.date)), el('span', 'hist-p' + (pct < 60 ? ' low' : ''), pct + ' %'),
     el('span', 'hist-r', `${x.right} ✓ · ${x.wrong} ✗ · ${x.blank || 0} –`), el('span', 'hist-t', fmtTime(x.elapsed || 0) + ' · ' + (x.mode === 'estudio' ? 'Estudio' : 'Examen')));
   d.append(s);
@@ -690,7 +690,7 @@ function finishExam() {
   });
   if (countIt) {
     const byTema = {};
-    exam.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; });
+    exam.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0, w: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; else if (q.selected !== null) byTema[q.tema].w++; });
     const ar = {};                                                 // acierto por artículo (para la vista Estructura): clave = número, o L+número en la LOTC
     exam.forEach(q => new Set(refInfo(q).map(r => (r.norma === 'LOTC' ? 'L' : '') + r.n)).forEach(k => { const a = ar[k] = ar[k] || [0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; }));
     addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, dudas, neta: right - wrong / 3, total: exam.length, elapsed, mode, byTema, ar,

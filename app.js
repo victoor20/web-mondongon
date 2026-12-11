@@ -573,7 +573,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
@@ -583,7 +583,7 @@ function delTarjeta(id) {
 function repasaTarjeta(id, sabia) {
   const raw = tarjetasRaw(), k = raw[id]; if (!k || k.del) return;
   const c = sabia ? Math.min((k.c || 0) + 1, CAJAS.length - 1) : 0, f = new Date(); f.setDate(f.getDate() + CAJAS[c]);
-  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? {} : { f: (k.f || 0) + 1, d: 1, ff: hoyISO() }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
+  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? { ac: (k.ac || 0) + 1, fa: hoyISO() } : { f: (k.f || 0) + 1, d: 1, ff: hoyISO() }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
 }
 
 const esDificil = k => !!k.d;
@@ -595,17 +595,22 @@ function statsFor(id) {                                              // resultad
   const h = getHist().filter(x => x.id === id);
   if (!h.length) return null;
   const ult = h.slice().sort((a, b) => b.date.localeCompare(a.date))[0];
-  return { intentos: h.length, ultimo: ult, ultimoPct: Math.round(ult.right / ult.total * 100), mejor: Math.max(...h.map(x => x.right / x.total)) };
+  const net = x => (calcMetricas(x).pctNeto || 0) / 100;              // % neto (descuenta 1/3 por error); puede ser negativo
+  return { intentos: h.length, ultimo: ult, ultimoPct: Math.round(net(ult) * 100), mejor: Math.max(...h.map(net)) };
 }
 // Por tema: acierto RECIENTE (últimos 3 intentos, refleja lo que sabes ahora) y datos de uso
 function temaStats(ok) {                                          // ok: filtro opcional de intentos (por origen)
   const h = getHist().filter(ok || (() => true)).sort((a, b) => a.date.localeCompare(b.date)), por = {}, out = {};
-  h.forEach(e => Object.entries(e.byTema || {}).forEach(([t, v]) => { (por[t] = por[t] || []).push({ date: e.date, r: v.r, t: v.t }); }));
+  h.forEach(e => Object.entries(e.byTema || {}).forEach(([t, v]) => {
+    // errores del tema: los intentos nuevos los guardan (v.w); en los antiguos solo se sabe si el test era de un único tema (errores = los del intento)
+    const w = v.w !== undefined ? v.w : (Object.keys(e.byTema).length === 1 && e.wrong !== undefined ? e.wrong : undefined);
+    (por[t] = por[t] || []).push({ date: e.date, r: v.r, t: v.t, w });
+  }));
+  const suma = l => { const neto = l.every(x => x.w !== undefined), o = { r: l.reduce((a, x) => a + x.r, 0), t: l.reduce((a, x) => a + x.t, 0) }; if (neto) { o.w = l.reduce((a, x) => a + x.w, 0); o.neto = true; } return o; };   // neto solo si TODOS los intentos del grupo tienen sus errores
   Object.entries(por).forEach(([t, arr]) => {
     const rec = arr.slice(-3);
     out[t] = { intentos: arr.length, ultima: arr[arr.length - 1].date,
-      reciente: { r: rec.reduce((a, x) => a + x.r, 0), t: rec.reduce((a, x) => a + x.t, 0) },
-      total: { r: arr.reduce((a, x) => a + x.r, 0), t: arr.reduce((a, x) => a + x.t, 0) } };
+      reciente: suma(rec), total: suma(arr) };
   });
   return out;
 }
