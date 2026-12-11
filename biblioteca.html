@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261254"></script>
+<script src="puerta.js?v=20261255"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261254">
+<link rel="stylesheet" href="style.css?v=20261255">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261254"></script>
-<script src="vistas.js?v=20261254"></script>
-<script src="biblioteca.js?v=20261254"></script>
+<script src="app.js?v=20261255"></script>
+<script src="vistas.js?v=20261255"></script>
+<script src="biblioteca.js?v=20261255"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -318,6 +318,61 @@ function vistaBloques(box) {
   });
   box.append(grid);
 }
+/* personalizar un bloque: nombres propios (bloque y temas) y orden/visibilidad de sus secciones; nada se borra, solo cambia lo que se ve */
+const SEC_DEF = ['g-ej', 'g-tp', 'g-ap'], SEC_NOM = { 'g-ej': 'Ejercicios', 'g-tp': 'Tests', 'g-ap': 'Apuntes' };
+let persAbierto = '';
+function seccConf(bid) {
+  const v = persRaw()['s:' + bid], ok = v && !v.del;
+  const o = ok && Array.isArray(v.o) ? v.o.filter(x => SEC_DEF.includes(x)) : [];
+  SEC_DEF.forEach(x => { if (!o.includes(x)) o.push(x); });
+  return { o, h: ok && Array.isArray(v.h) ? v.h.filter(x => SEC_DEF.includes(x)) : [] };
+}
+function panelPers(b) {
+  const f = el('form', 'bib-pers'); f.autocomplete = 'off';
+  f.append(el('h3', '', 'Personalizar el bloque ' + b.id), el('p', 'fine', 'Los nombres que pongas se ven en toda la web y se sincronizan entre tus dispositivos. Si dejas un campo vacío vuelve el nombre oficial. Ocultar una sección no borra nada.'));
+  const campos = [];
+  const campo = (id, etq, actual, oficial) => { const l = el('label', 'bf-f'), i = el('input'); i.type = 'text'; i.maxLength = 120; i.value = actual; i.placeholder = oficial; l.append(el('span', '', etq), i); campos.push({ id, i, oficial }); return l; };
+  f.append(campo(b.id, 'Nombre del bloque', b.titulo, b._tit || b.titulo));
+  const gt = el('div', 'bp-temas'); b.temas.forEach(t => gt.append(campo(t.id, codigoTema(t.id), t.corto, t._cor || t.corto))); f.append(gt);
+  const cf = seccConf(b.id), ord = cf.o.slice(), ocu = new Set(cf.h), box = el('div', 'bp-sec');
+  const pinta = () => {
+    box.replaceChildren();
+    ord.forEach((k, i) => {
+      const r = el('div', 'bp-fila'), c = el('input'), l = el('label', '', SEC_NOM[k]), up = el('button', 'mini', '↑'), dn = el('button', 'mini', '↓');
+      c.type = 'checkbox'; c.id = 'bps-' + k; c.checked = !ocu.has(k); l.htmlFor = c.id; c.addEventListener('change', () => { if (c.checked) ocu.delete(k); else ocu.add(k); });
+      up.type = dn.type = 'button'; up.disabled = i === 0; dn.disabled = i === ord.length - 1;
+      up.setAttribute('aria-label', 'Subir ' + SEC_NOM[k]); dn.setAttribute('aria-label', 'Bajar ' + SEC_NOM[k]);
+      up.addEventListener('click', () => { [ord[i - 1], ord[i]] = [ord[i], ord[i - 1]]; pinta(); });
+      dn.addEventListener('click', () => { [ord[i + 1], ord[i]] = [ord[i], ord[i + 1]]; pinta(); });
+      r.append(c, l, up, dn); box.append(r);
+    });
+  };
+  pinta();
+  f.append(el('h4', '', 'Secciones de cada tema'), el('p', 'fine', 'El orden en que salen en los temas de este bloque y cuáles se muestran.'), box);
+  const ac = el('div', 'bf-ac'), ok = el('button', 'btn', 'Guardar'), ca = el('button', 'btn cancelar', 'Cancelar'), rs = el('button', 'btn cancelar', 'Restaurar todo');
+  ok.type = 'submit'; ca.type = rs.type = 'button';
+  ca.addEventListener('click', () => { persAbierto = ''; renderMaterial(); });
+  let tR = 0;
+  rs.addEventListener('click', () => {                             // dos pulsaciones seguidas, sin ventanas emergentes
+    if (!tR) { rs.textContent = '¿Seguro? Pulsa otra vez'; tR = setTimeout(() => { tR = 0; rs.textContent = 'Restaurar todo'; }, 3500); return; }
+    clearTimeout(tR); campos.forEach(c => { if (nombrePers(c.id)) persSet('n:' + c.id, null); });
+    if (persRaw()['s:' + b.id] && !persRaw()['s:' + b.id].del) persSet('s:' + b.id, null);
+    aplicaNombres(); persAbierto = ''; renderMaterial();
+  });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    campos.forEach(({ id, i, oficial }) => {
+      const v = i.value.trim().replace(/\s+/g, ' '), ya = nombrePers(id);
+      if (!v || v === oficial) { if (ya) persSet('n:' + id, null); } else if (v !== ya) persSet('n:' + id, { x: v });
+    });
+    const s0 = persRaw()['s:' + b.id], def = ord.every((k, i) => k === SEC_DEF[i]) && !ocu.size;
+    if (def) { if (s0 && !s0.del) persSet('s:' + b.id, null); } else persSet('s:' + b.id, { o: ord, h: [...ocu] });
+    aplicaNombres(); persAbierto = ''; renderMaterial();
+  });
+  ac.append(ok, ca, rs); f.append(ac);
+  setTimeout(() => campos[0].i.focus({ preventScroll: true }), 0);
+  return f;
+}
 /* menú «Secciones» de cada tema: reúne los accesos a Ejercicios, Tests y Apuntes en un solo botón desplegable */
 const cierraMenus = () => document.querySelectorAll('.tsec-m').forEach(m => { m.hidden = true; const b = m.parentNode.querySelector('.tsec-b'); if (b) b.setAttribute('aria-expanded', 'false'); });
 document.addEventListener('click', cierraMenus);
@@ -340,7 +395,12 @@ function vistaBloque(box, sub) {
   const w = el('section', 'bib-vista'); w.dataset.b = general ? 'x' : b.id;
   const vol = el('a', 'bib-volver', '← Biblioteca'); vol.href = '#material';
   const cab = el('div', 'bib-cab'), h = el('h2', '', general ? 'General' : b.titulo); h.id = 'bib-vt'; h.tabIndex = -1;
-  cab.append(el('span', 'rn', general ? 'G' : b.id), h); w.append(vol, cab);
+  cab.append(el('span', 'rn', general ? 'G' : b.id), h);
+  if (!general) {
+    const bp = el('button', 'mini bib-pers-b', 'Personalizar'); bp.type = 'button'; bp.setAttribute('aria-expanded', String(persAbierto === b.id));
+    bp.addEventListener('click', () => { persAbierto = persAbierto === b.id ? '' : b.id; renderMaterial(); }); cab.append(bp);
+  }
+  w.append(vol, cab); if (!general && persAbierto === b.id) w.append(panelPers(b));
   const subirAqui = tema => { const s = el('button', 'mini azul', 'Subir aquí'); s.type = 'button'; s.addEventListener('click', () => abrirForm(null, tema)); return s; };
   const docs = bibVisibles();
   const listaDocs = (c, todos, key, tema) => {                      // la lista de un tema (o de General), con su propio filtro por tipo y orden
@@ -374,11 +434,12 @@ function vistaBloque(box, sub) {
   if (general) {
     const c = el('div', 'bib-tb'); listaDocs(c, docs.filter(esGeneral), 'general', ''); w.append(c);
   } else {
+    const cf = seccConf(b.id);                                     // orden y visibilidad de Ejercicios, Tests y Apuntes en este bloque
     temasConGeneral(b).forEach(t => {
       const todosT = docs.filter(d => d.tema === t.id), aparte = GRUPOS.map(g => ({ g, l: todosT.filter(d => d.tipo === g.tipo) })).filter(x => x.l.length), lista = todosT.filter(d => !GRUPOS.some(g => g.tipo === d.tipo)), det = el('details', 'bib-tema'); det.id = 'bt-' + t.id;
       det.open = !!abierto[t.id];                                   // todo plegado al entrar; se abre lo que tú abras
       det.addEventListener('toggle', () => { abierto[t.id] = det.open; });
-      const sum = el('summary', 'bib-ts'), apartes = [], sec = [];  // Ejercicios, Tests y Apuntes van aparte; sus accesos salen juntos en el menú «Secciones»
+      const sum = el('summary', 'bib-ts'), apartes = [], sec = [], nodos = {};  // Ejercicios, Tests y Apuntes van aparte; sus accesos salen juntos en el menú «Secciones»
       sum.append(el('span', 'tid', codigoTema(t.id)), el('span', 'tname', t.corto), el('span', 'tn' + (lista.length ? '' : ' cero'), lista.length ? plural(lista.length, 'documento', 'documentos') : 'sin documentos'));
       aparte.forEach(({ g, l }) => {
         const d2 = el('details', 'bib-ej ' + g.cls); apartes.push({ g, l, d2 });
@@ -388,7 +449,8 @@ function vistaBloque(box, sub) {
       if (ns.length) {
         sec.push({ cls: 'g-ap', txt: 'Apuntes (' + ns.length + ')', tip: 'Ir a tus apuntes de este tema', go: () => { det.open = true; abierto[t.id] = true; dn.open = true; abierto['ap-' + t.id] = true; dn.scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
       }
-      if (sec.length) sum.append(menuSecciones(sec));
+      const vis = sec.filter(s => !cf.h.includes(s.cls)).sort((x, y) => cf.o.indexOf(x.cls) - cf.o.indexOf(y.cls));
+      if (vis.length) sum.append(menuSecciones(vis));
       sum.append(el('span', 'chev'));
       det.append(sum);
       const c = el('div', 'bib-tb'); listaDocs(c, lista, t.id, t.id); det.append(c);
@@ -397,13 +459,14 @@ function vistaBloque(box, sub) {
         d2.append(s2); l.slice().sort((x, y) => x.titulo.localeCompare(y.titulo, 'es', { numeric: true, sensitivity: 'base' })).forEach(d => d2.append(filaDoc(d)));
         const sj = el('button', 'mini azul', g.subir); sj.type = 'button'; sj.addEventListener('click', () => abrirForm(null, t.id, g.tipo)); d2.append(sj);
         d2.open = !!abierto[g.clave + '-' + t.id]; d2.addEventListener('toggle', () => { abierto[g.clave + '-' + t.id] = d2.open; });
-        eb.append(d2); det.append(eb);
+        eb.append(d2); nodos[g.cls] = eb;
       });
       dn.append(el('summary', '', 'Mis apuntes (' + ns.length + ')'));
       ns.forEach(n => dn.append(tarjetaApunte(n, dn, t.id)));
       const nb = el('button', 'mini azul', 'Nuevo apunte'); nb.type = 'button'; nb.addEventListener('click', () => abreApunte(dn, t.id, null, nb)); dn.append(nb);
       dn.open = !!abierto['ap-' + t.id]; dn.addEventListener('toggle', () => { abierto['ap-' + t.id] = dn.open; });
-      const nw = el('div', 'bib-tb bib-ejw'); nw.append(dn); det.append(nw);
+      const nw = el('div', 'bib-tb bib-ejw'); nw.append(dn); nodos['g-ap'] = nw;
+      cf.o.forEach(k => { if (nodos[k] && !cf.h.includes(k)) det.append(nodos[k]); });
       w.append(det);
     });
   }
@@ -1026,6 +1089,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261254"></script>
+<script src="temporizador.js?v=20261255"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ const CFG = {
 const FUENTES = ['ChatGPT', 'Claude', 'Gemini', 'Propio', 'Academia'];
 // ----------------------------------------------------------------------
 
-const LS = { hist: 'ma2_historial', err: 'ma2_errores', list: 'ma2_lista', dud: 'ma2_dudosas', notas: 'ma2_notas', prefs: 'ma2_prefs', bloc: 'ma2_bloc', curso: 'ma2_curso:', cursoT: 'ma2_cursos_t', bloc2: 'ma2_bloc2', sync: 'ma2_sync', estudio: 'ma2_estudio', libres: 'ma2_libres', tarjetas: 'ma2_tarjetas', itin: 'ma2_itin', apuntes: 'ma2_apuntes' };
+const LS = { hist: 'ma2_historial', err: 'ma2_errores', list: 'ma2_lista', dud: 'ma2_dudosas', notas: 'ma2_notas', prefs: 'ma2_prefs', bloc: 'ma2_bloc', curso: 'ma2_curso:', cursoT: 'ma2_cursos_t', bloc2: 'ma2_bloc2', sync: 'ma2_sync', estudio: 'ma2_estudio', libres: 'ma2_libres', tarjetas: 'ma2_tarjetas', itin: 'ma2_itin', apuntes: 'ma2_apuntes', pers: 'ma2_pers' };
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const $ = id => document.getElementById(id);
@@ -159,6 +159,7 @@ async function loadTemario() {
       _temario.byId[b.id + '-0'] = { id: b.id + '-0', corto: 'Globales del bloque', titulo: 'Tests globales del bloque ' + b.id, general: true };
       b.temas.forEach(t => { _temario.byId[t.id] = t; });
     });
+    aplicaNombres();
   } catch (e) { _temario = { bloques: [], byId: {} }; }
   _temarioLoaded = true;
   return _temario;
@@ -627,6 +628,18 @@ function haceTexto(iso) {
 /* ---------- sincronización entre dispositivos ----------
    Guarda tu progreso, errores, dudas y notas en un repositorio PRIVADO (CFG.datos) usando tu token.
    Fusiona sin perder nada: gana siempre el cambio más reciente de cada elemento. */
+/* personalización: nombres propios de bloques y temas («n:<id>» = {x}) y orden/visibilidad de secciones por bloque («s:<bloque>» = {o, h}); se sincroniza como el resto */
+const persRaw = () => jget(localStorage, LS.pers, {});
+function nombrePers(id, P) { const v = (P || persRaw())['n:' + id]; return v && !v.del && v.x ? v.x : ''; }
+function persSet(k, v) { const raw = persRaw(); raw[k] = v ? { ...v, t: nowT() } : { del: true, t: nowT() }; jset(localStorage, LS.pers, raw); scheduleSync(); }
+function aplicaNombres() {                                         // pone los nombres propios en el temario cargado (el oficial queda en _tit / _cor); lo usa toda la web
+  const P = persRaw();
+  _temario.bloques.forEach(b => {
+    if (b._tit === undefined) b._tit = b.titulo;
+    b.titulo = nombrePers(b.id, P) || b._tit;
+    b.temas.forEach(t => { if (t._cor === undefined) t._cor = t.corto; t.corto = nombrePers(t.id, P) || t._cor; });
+  });
+}
 const SYNC_VER = 2;
 const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
 /* tests sin terminar: se sincronizan como el resto (clave = parte «?t=…» de la dirección) */
@@ -648,7 +661,7 @@ function cursoDel(key) {
 }
 let _thr = null;
 function scheduleSyncSoon(ms) { if (!getToken() || _thr) return; _thr = setTimeout(() => { _thr = null; syncNow(); }, ms || 30000); }
-function snapshot() { return { v: SYNC_VER, hist: getHist(), err: jget(localStorage, LS.err, {}), dud: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), cursos: cursosRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw() }; }
+function snapshot() { return { v: SYNC_VER, hist: getHist(), err: jget(localStorage, LS.err, {}), dud: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), cursos: cursosRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw() }; }
 function mergeMap(a, b) {
   const out = {}, limite = Date.now() - 90 * 864e5;
   new Set([...Object.keys(a || {}), ...Object.keys(b || {})]).forEach(k => {
@@ -665,12 +678,12 @@ function mergeSnap(a, b) {
   [...(a.hist || []), ...(b.hist || [])].forEach(e => { const k = e.date + '|' + e.id; if (!vistos.has(k)) { vistos.add(k); hist.push(e); } });
   hist.sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const ba = a.bloc || { x: '', t: 0 }, bb = b.bloc || { x: '', t: 0 };
-  return { v: SYNC_VER, hist: hist.slice(0, 1000), err: mergeMap(a.err, b.err), dud: mergeMap(a.dud, b.dud), notas: mergeMap(a.notas, b.notas), cursos: mergeMap(a.cursos, b.cursos), estudio: mergeMap(a.estudio, b.estudio), libres: mergeMap(a.libres, b.libres), tarjetas: mergeMap(a.tarjetas, b.tarjetas), itin: mergeMap(a.itin, b.itin), apuntes: mergeMap(a.apuntes, b.apuntes), bloc: (bb.t || 0) > (ba.t || 0) ? bb : ba };
+  return { v: SYNC_VER, hist: hist.slice(0, 1000), err: mergeMap(a.err, b.err), dud: mergeMap(a.dud, b.dud), notas: mergeMap(a.notas, b.notas), cursos: mergeMap(a.cursos, b.cursos), estudio: mergeMap(a.estudio, b.estudio), libres: mergeMap(a.libres, b.libres), tarjetas: mergeMap(a.tarjetas, b.tarjetas), itin: mergeMap(a.itin, b.itin), apuntes: mergeMap(a.apuntes, b.apuntes), pers: mergeMap(a.pers, b.pers), bloc: (bb.t || 0) > (ba.t || 0) ? bb : ba };
 }
 function applySnap(s) {
   jset(localStorage, LS.hist, s.hist); jset(localStorage, LS.err, s.err); jset(localStorage, LS.dud, s.dud);
   jset(localStorage, LS.notas, s.notas); jset(localStorage, LS.bloc2, s.bloc);
-  jset(localStorage, LS.estudio, s.estudio || {}); jset(localStorage, LS.libres, s.libres || {}); jset(localStorage, LS.tarjetas, s.tarjetas || {}); jset(localStorage, LS.itin, s.itin || {}); jset(localStorage, LS.apuntes, s.apuntes || {});
+  jset(localStorage, LS.estudio, s.estudio || {}); jset(localStorage, LS.libres, s.libres || {}); jset(localStorage, LS.tarjetas, s.tarjetas || {}); jset(localStorage, LS.itin, s.itin || {}); jset(localStorage, LS.apuntes, s.apuntes || {}); jset(localStorage, LS.pers, s.pers || {}); if (_temarioLoaded) aplicaNombres();
   const tumbas = {};
   Object.entries(s.cursos || {}).forEach(([q, v]) => {
     const k = LS.curso + q;
@@ -759,7 +772,7 @@ function migrarTrasEditar(oldQs, newQs) {
 }
 
 function exportProgress() {
-  const data = { version: 4, historial: getHist(), errores: jget(localStorage, LS.err, {}), dudosas: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw() };
+  const data = { version: 4, historial: getHist(), errores: jget(localStorage, LS.err, {}), dudosas: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw() };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = el('a'); a.href = URL.createObjectURL(blob);
   a.download = `mi-academia-progreso-${new Date().toISOString().slice(0, 10)}.json`;
@@ -781,6 +794,7 @@ function importProgress(file, done) {
       if (d.tarjetas && typeof d.tarjetas === 'object') jset(localStorage, LS.tarjetas, mergeMap(tarjetasRaw(), d.tarjetas));
       if (d.itin && typeof d.itin === 'object') jset(localStorage, LS.itin, mergeMap(itinRaw(), d.itin));
       if (d.apuntes && typeof d.apuntes === 'object') jset(localStorage, LS.apuntes, mergeMap(apuntesRaw(), d.apuntes));
+      if (d.pers && typeof d.pers === 'object') jset(localStorage, LS.pers, mergeMap(persRaw(), d.pers));
       if (typeof d.bloc === 'string') jset(localStorage, LS.bloc2, { x: d.bloc, t: nowT() });
       else if (d.bloc && typeof d.bloc === 'object') jset(localStorage, LS.bloc2, d.bloc);
       done(true);
