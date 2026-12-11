@@ -1,0 +1,584 @@
+{
+  "titulo": "Test 04 — PAC 2: Nulidad, anulabilidad y figuras relacionadas",
+  "tema": "III-3",
+  "fecha": "2026-12-11",
+  "preguntas": [
+    {
+      "ref": "Artículo 47.1.d — Ley 39/2015",
+      "q": "Respecto a las infracciones penales, son nulos de pleno derecho los actos:",
+      "opciones": [
+        "Constitutivos de cualquier infracción administrativa o penal.",
+        "Dictados como consecuencia de infracción penal, pero no los constitutivos de ésta.",
+        "Constitutivos de infracción penal o dictados como consecuencia de ésta.",
+        "Constitutivos de infracción penal, pero no los dictados como consecuencia de ésta."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 47.1.d comprende tanto los actos constitutivos de infracción penal como los dictados a consecuencia de ella."
+    },
+    {
+      "ref": "Artículo 52.4 — Ley 39/2015",
+      "q": "Un acto anulable carece de una autorización necesaria. ¿Cómo puede convalidarse?",
+      "opciones": [
+        "Mediante el otorgamiento de la autorización por el órgano competente.",
+        "Mediante la ratificación del acto por su autor, aunque no pueda autorizar.",
+        "Mediante la solicitud de autorización sin necesidad de otorgarla.",
+        "Mediante la conservación del acto por el órgano que declare su nulidad."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 52.4 exige otorgamiento de la autorización por el órgano competente."
+    },
+    {
+      "ref": "Artículo 37.2 — Ley 39/2015",
+      "q": "¿Cómo califica el artículo 37.2 las resoluciones administrativas que vulneren una disposición reglamentaria?",
+      "opciones": [
+        "Anulables susceptibles de convalidación por el órgano superior.",
+        "Irregulares no invalidantes si están motivadas.",
+        "Anulables siempre que causen indefensión.",
+        "Nulas."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 37.2 declara nulas esas resoluciones y las que incurran en causas del art. 47."
+    },
+    {
+      "ref": "Artículo 47.1.e — Ley 39/2015",
+      "q": "En un órgano colegiado, ¿qué vulneración recoge específicamente el artículo 47.1.e?",
+      "opciones": [
+        "Prescindir de reglas esenciales únicamente si se acredita indefensión.",
+        "Incumplir cualquier formalidad de comunicación de sus acuerdos.",
+        "Incumplir cualquier regla accesoria de organización interna.",
+        "Prescindir total y absolutamente de las normas que contienen las reglas esenciales para formar su voluntad."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo incluye las normas que contienen las reglas esenciales para formar la voluntad de órganos colegiados."
+    },
+    {
+      "ref": "Artículo 49.2 — Ley 39/2015",
+      "q": "¿Se aplica el límite a la extensión parcial del artículo 49.2 también a la anulabilidad?",
+      "opciones": [
+        "No, solo a anulabilidad por defecto de forma.",
+        "No, solo a nulidad de pleno derecho.",
+        "Sí, pero solo si se convalida previamente el acto.",
+        "Sí, tanto a nulidad como a anulabilidad."
+      ],
+      "correcta": 3,
+      "explicacion": "El apartado menciona expresamente nulidad o anulabilidad en parte del acto."
+    },
+    {
+      "ref": "Artículo 47.2 — Ley 39/2015",
+      "q": "Una disposición administrativa vulnera otra disposición administrativa de rango superior. ¿Qué consecuencia establece el artículo 47.2?",
+      "opciones": [
+        "Anulabilidad susceptible de convalidación jerárquica.",
+        "Nulidad de pleno derecho.",
+        "Invalidez únicamente si vulnera además una ley.",
+        "Anulabilidad si produce indefensión."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 47.2 incluye la vulneración de la Constitución, leyes u otras disposiciones administrativas de rango superior."
+    },
+    {
+      "ref": "Artículo 52.1 — Ley 39/2015",
+      "q": "¿Qué actos podrá convalidar la Administración subsanando sus vicios?",
+      "opciones": [
+        "Los actos anulables.",
+        "Los actos nulos y anulables indistintamente.",
+        "Los actos nulos si contienen elementos de otro acto distinto.",
+        "Los actos nulos cuando sus efectos sean favorables."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 52.1 limita la convalidación a los actos anulables; el último supuesto confunde con conversión."
+    },
+    {
+      "ref": "Artículo 47.1.c — Ley 39/2015",
+      "q": "Se ordena demoler un local que nunca se ha construido. ¿Qué causa de invalidez describe directamente el supuesto?",
+      "opciones": [
+        "Nulidad por incompetencia material.",
+        "Anulabilidad por defecto formal indispensable.",
+        "Anulabilidad por desviación de poder.",
+        "Nulidad por contenido imposible."
+      ],
+      "correcta": 3,
+      "explicacion": "El contenido imposible es causa de nulidad del art. 47.1.c; es el ejemplo del temario."
+    },
+    {
+      "ref": "Artículo 52.3 — Ley 39/2015",
+      "q": "Si el vicio consiste en incompetencia no determinante de nulidad, ¿quién puede convalidar?",
+      "opciones": [
+        "El órgano competente cuando sea superior jerárquico del que dictó el acto viciado.",
+        "El órgano que dictó el acto, con autorización de cualquier superior.",
+        "Cualquier órgano superior jerárquico, aunque no sea competente.",
+        "El órgano competente aunque no sea superior jerárquico."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 52.3 exige conjuntamente competencia y superioridad jerárquica."
+    },
+    {
+      "ref": "Artículo 50 — Ley 39/2015",
+      "q": "Los actos nulos o anulables que contengan los elementos constitutivos de otro distinto:",
+      "opciones": [
+        "Quedarán convalidados como actos originales.",
+        "Solo producirán efectos si no son nulos de pleno derecho.",
+        "Producirán los efectos del acto original desde su fecha.",
+        "Producirán los efectos de este último."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 50 regula la conversión: efectos de otro acto, no saneamiento del original."
+    },
+    {
+      "ref": "Artículo 37.1 — Ley 39/2015",
+      "q": "Una resolución particular procede de un órgano superior al que dictó la disposición general aplicable. ¿Puede vulnerarla?",
+      "opciones": [
+        "No, salvo si el órgano superior tiene competencia para dictar resoluciones particulares.",
+        "Sí, si procede de un órgano de igual jerarquía y es favorable.",
+        "No, aunque proceda de un órgano de igual o superior jerarquía.",
+        "Sí, si procede de un órgano superior y está motivada."
+      ],
+      "correcta": 2,
+      "explicacion": "La inderogabilidad singular impide excepcionar mediante resolución particular la disposición general, incluso por órgano igual o superior."
+    },
+    {
+      "ref": "Artículo 50 y 52 — Ley 39/2015",
+      "q": "¿Qué diferencia correctamente conversión y convalidación?",
+      "opciones": [
+        "Ambas se limitan a actos anulables.",
+        "Conversión: solo anulables; convalidación: nulos y anulables.",
+        "Ambas subsanan el acto original aunque sea nulo.",
+        "Conversión: actos nulos o anulables; convalidación: solo anulables."
+      ],
+      "correcta": 3,
+      "explicacion": "La conversión opera sobre nulos o anulables con elementos de otro acto; la convalidación solo subsana anulables."
+    },
+    {
+      "ref": "Artículo 48.2 — Ley 39/2015",
+      "q": "Una errata formal no impide alcanzar el fin del acto ni causa indefensión. ¿Qué establece el artículo 48.2 respecto de ese defecto?",
+      "opciones": [
+        "Determina anulabilidad si el interesado solicita corregirla.",
+        "No determina por sí solo la anulabilidad.",
+        "Determina anulabilidad por cualquier infracción formal.",
+        "Determina nulidad por defecto de forma."
+      ],
+      "correcta": 1,
+      "explicacion": "Sin requisito formal indispensable omitido ni indefensión, el defecto formal no determina anulabilidad por sí solo."
+    },
+    {
+      "ref": "Artículo 37 y 47 — Ley 39/2015",
+      "q": "¿Cuál de estas afirmaciones es correcta?",
+      "opciones": [
+        "La inderogabilidad singular afecta a resoluciones particulares que vulneran disposiciones generales.",
+        "La inderogabilidad singular permite excepciones individuales si las dicta el superior.",
+        "El artículo 37.2 solo declara nulas las resoluciones que incurran en el artículo 47.",
+        "La nulidad por vulneración reglamentaria del artículo 37.2 exige indefensión."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 37.1 prohíbe vulnerar disposiciones generales y el 37.2 prevé nulidad por vulneración reglamentaria, además de las causas del 47."
+    },
+    {
+      "ref": "Artículo 48.2 — Ley 39/2015",
+      "q": "El defecto de forma solo determinará la anulabilidad cuando:",
+      "opciones": [
+        "Falten requisitos formales indispensables y se produzca indefensión simultáneamente.",
+        "Se produzca indefensión y además se incumpla un plazo esencial.",
+        "Falte cualquier requisito formal, aunque no afecte al fin ni a la defensa.",
+        "Falten requisitos formales indispensables para alcanzar el fin del acto o se produzca indefensión."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 48.2 establece condiciones alternativas, unidas por la conjunción o."
+    },
+    {
+      "ref": "Artículo 47.1.a — Ley 39/2015",
+      "q": "¿Qué lesión determina la nulidad de pleno derecho de un acto?",
+      "opciones": [
+        "La de cualquier derecho constitucional, aunque no sea susceptible de amparo.",
+        "La de cualquier interés legítimo individual o colectivo.",
+        "La de derechos y libertades susceptibles de amparo constitucional.",
+        "La de cualquier derecho subjetivo reconocido por una ley."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 47.1.a exige que los derechos y libertades lesionados sean susceptibles de amparo constitucional."
+    },
+    {
+      "ref": "Artículo 47.1.f y 52.1 — Ley 39/2015",
+      "q": "Se concede una beca a quien carece de un requisito esencial para adquirirla, mediante acto contrario al ordenamiento. ¿Qué afirmación es correcta?",
+      "opciones": [
+        "El acto es anulable si fue expreso y nulo si fue presunto.",
+        "El acto es convalidable si se motiva posteriormente.",
+        "El acto es nulo y no puede convalidarse.",
+        "El acto es anulable por faltar un requisito formal."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 47.1.f incluye actos expresos o presuntos; el 52.1 excluye la convalidación de actos nulos."
+    },
+    {
+      "ref": "Artículo 49 y 51 — Ley 39/2015",
+      "q": "Se anula un ejercicio de oposición, pero los restantes trámites habrían tenido idéntico contenido sin la infracción. ¿Qué regla ordena conservarlos?",
+      "opciones": [
+        "La inderogabilidad singular del artículo 37.",
+        "La conversión de actos viciados del artículo 50.",
+        "La convalidación del ejercicio anulado del artículo 52.",
+        "La conservación de actos y trámites del artículo 51."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 51 ordena mantener actuaciones cuyo contenido habría sido igual sin la infracción."
+    },
+    {
+      "ref": "Artículo 47.1.d y 47.1.e — Ley 39/2015",
+      "q": "¿Cuál de los siguientes pares contiene exclusivamente causas de nulidad de pleno derecho?",
+      "opciones": [
+        "Acto dictado fuera de plazo y acto con incompetencia jerárquica no determinante de nulidad.",
+        "Acto constitutivo de infracción penal y acto con cualquier defecto de forma.",
+        "Acto constitutivo de infracción penal y acto dictado prescindiendo total y absolutamente del procedimiento.",
+        "Acto con desviación de poder y acto dictado prescindiendo total y absolutamente del procedimiento."
+      ],
+      "correcta": 2,
+      "explicacion": "Ambas causas de la primera opción están recogidas en los apartados d y e del artículo 47.1."
+    },
+    {
+      "ref": "Artículo 47.1.a y 48.1 — Ley 39/2015",
+      "q": "¿Cuál de las siguientes circunstancias encaja específicamente en el artículo 47.1.a y no en la mera regla general del 48.1?",
+      "opciones": [
+        "Realizar una actuación tardía cuando la naturaleza del plazo impone anulabilidad.",
+        "Lesionar un derecho susceptible de amparo constitucional.",
+        "Cometer un defecto formal que causa indefensión sin otra causa de nulidad.",
+        "Incurrir en desviación de poder sin otra causa de nulidad."
+      ],
+      "correcta": 1,
+      "explicacion": "La lesión de derechos y libertades susceptibles de amparo es causa específica de nulidad; las demás son supuestos de anulabilidad según su formulación."
+    },
+    {
+      "ref": "Artículo 47.1.g y 47.2 — Ley 39/2015",
+      "q": "Una disposición reglamentaria pretende establecer por sí sola una nueva causa de nulidad de actos al amparo del 47.1.g. ¿Es suficiente su rango?",
+      "opciones": [
+        "Sí, si se refiere a actos de órganos dependientes.",
+        "No, la causa debe establecerse expresamente en disposición con rango de ley.",
+        "Sí, si la disposición se publica en el diario oficial.",
+        "Sí, si el reglamento es estatal."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 47.1.g exige rango de ley, no basta el carácter general de un reglamento."
+    },
+    {
+      "ref": "Artículo 48.3 — Ley 39/2015",
+      "q": "¿Qué afirmación es correcta respecto a una actuación tardía cuya naturaleza del plazo no impone anulabilidad?",
+      "opciones": [
+        "El retraso implica anulabilidad salvo convalidación expresa del superior.",
+        "El retraso no implica por sí mismo la anulabilidad conforme al artículo 48.3.",
+        "El retraso implica nulidad si no se amplió previamente el plazo.",
+        "El retraso implica siempre anulabilidad si el plazo era obligatorio."
+      ],
+      "correcta": 1,
+      "explicacion": "La actuación fuera de tiempo solo implica anulabilidad si lo impone la naturaleza del término o plazo."
+    },
+    {
+      "ref": "Artículo 47.1.e y 48.2 — Ley 39/2015",
+      "q": "¿Qué combinación distingue correctamente los supuestos legales?",
+      "opciones": [
+        "Omisión total del procedimiento: anulabilidad si no hay indefensión; defecto formal: nulidad si hay indefensión.",
+        "Omisión total del procedimiento: anulabilidad; cualquier defecto formal: nulidad.",
+        "Omisión total y absoluta del procedimiento: nulidad; defecto formal causante de indefensión: anulabilidad, si no concurre nulidad.",
+        "Ambos supuestos determinan siempre nulidad de pleno derecho."
+      ],
+      "correcta": 2,
+      "explicacion": "Los artículos 47.1.e y 48.2 diferencian estos vicios; no todo defecto formal equivale a prescindir totalmente del procedimiento."
+    },
+    {
+      "ref": "Artículo 49.1 — Ley 39/2015",
+      "q": "La nulidad o anulabilidad de un acto en un procedimiento:",
+      "opciones": [
+        "No implica la de los actos sucesivos independientes del primero.",
+        "Solo deja indemnes los actos anteriores al acto viciado.",
+        "No implica nunca la de los actos sucesivos, aunque dependan del primero.",
+        "Implica la de todos los actos sucesivos, aunque sean independientes."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 49.1 protege los actos sucesivos independientes."
+    },
+    {
+      "ref": "Artículo 52.2 — Ley 39/2015",
+      "q": "¿Desde cuándo produce efecto el acto de convalidación?",
+      "opciones": [
+        "Desde la fecha de notificación del acto viciado, sin excepciones.",
+        "Desde su fecha, salvo lo dispuesto en el artículo 39.3.",
+        "Desde la fecha del acto original siempre que sea favorable.",
+        "Desde la fecha del acto viciado, como regla general."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 52.2 fija la fecha de la convalidación, con la salvedad de la retroactividad del 39.3."
+    },
+    {
+      "ref": "Artículo 47.1 y 48.1 — Ley 39/2015",
+      "q": "Señale la pareja correctamente clasificada, sin otras causas concurrentes:",
+      "opciones": [
+        "Contenido imposible: nulidad; desviación de poder: anulabilidad.",
+        "Contenido imposible: anulabilidad; infracción penal constitutiva del acto: anulabilidad.",
+        "Desviación de poder: nulidad; incompetencia jerárquica no determinante de nulidad: nulidad.",
+        "Contenido imposible: anulabilidad; desviación de poder: nulidad."
+      ],
+      "correcta": 0,
+      "explicacion": "El contenido imposible se recoge en el 47.1.c y la desviación de poder en el 48.1."
+    },
+    {
+      "ref": "Artículo 47.1.e — Ley 39/2015",
+      "q": "¿Qué omisión del procedimiento legalmente establecido recoge literalmente el artículo 47.1.e?",
+      "opciones": [
+        "Prescindir de cualquier trámite preceptivo.",
+        "Prescindir total y absolutamente de él.",
+        "Prescindir de trámites que no alteren el contenido del acto.",
+        "Prescindir de cualquier requisito formal."
+      ],
+      "correcta": 1,
+      "explicacion": "La causa se refiere a prescindir total y absolutamente del procedimiento, no a cualquier defecto de tramitación."
+    },
+    {
+      "ref": "Artículo 47.1 y 47.2 — Ley 39/2015",
+      "q": "¿Cuál de las siguientes parejas distingue correctamente una causa de nulidad de actos y una de disposiciones?",
+      "opciones": [
+        "Acto: desviación de poder; disposición: regulación de materia reservada a ley.",
+        "Acto: contenido imposible; disposición: regulación de materia reservada a ley.",
+        "Acto: contenido imposible; disposición: retroactividad sancionadora favorable.",
+        "Acto: defecto formal no invalidante; disposición: vulneración de una ley."
+      ],
+      "correcta": 1,
+      "explicacion": "El contenido imposible pertenece al 47.1.c y la reserva de ley al 47.2."
+    },
+    {
+      "ref": "Artículo 51 — Ley 39/2015",
+      "q": "¿Qué actos y trámites debe conservar el órgano que declara la nulidad o anula actuaciones?",
+      "opciones": [
+        "Aquellos cuyo contenido se hubiera mantenido igual sin la infracción.",
+        "Todos los anteriores, aunque su contenido hubiera variado.",
+        "Únicamente los que sean susceptibles de convalidación.",
+        "Todos los posteriores, aunque dependan de la infracción."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 51 establece la conservación siempre que el contenido hubiera permanecido igual."
+    },
+    {
+      "ref": "Artículo 49.2 — Ley 39/2015",
+      "q": "La nulidad parcial de un acto no implica la de las partes independientes, salvo cuando:",
+      "opciones": [
+        "La parte viciada sea tan importante que sin ella el acto no hubiera sido dictado.",
+        "Las partes independientes se hayan notificado conjuntamente.",
+        "La parte viciada sea separable sin modificar la decisión adoptada.",
+        "La parte viciada haya sido dictada por un órgano distinto."
+      ],
+      "correcta": 0,
+      "explicacion": "La excepción del art. 49.2 depende de la importancia de la parte viciada para dictar el acto."
+    },
+    {
+      "ref": "Artículo 47.2 y 37.2 — Ley 39/2015",
+      "q": "Un reglamento vulnera una ley y una resolución particular vulnera un reglamento válido. ¿Qué clasificación corresponde respectivamente según los artículos 47.2 y 37.2?",
+      "opciones": [
+        "Anulabilidad y nulidad.",
+        "Nulidad y nulidad.",
+        "Anulabilidad y anulabilidad.",
+        "Nulidad y anulabilidad."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 47.2 declara nulas las disposiciones que vulneran leyes y el 37.2 las resoluciones que vulneran disposiciones reglamentarias."
+    },
+    {
+      "ref": "Artículo 47.1.b — Ley 39/2015",
+      "q": "¿Qué incompetencia constituye expresamente causa de nulidad de pleno derecho?",
+      "opciones": [
+        "La incompetencia por materia o territorio, aunque no sea manifiesta.",
+        "La manifiesta por razón de la materia o de la jerarquía.",
+        "La manifiesta por razón de la materia o del territorio.",
+        "La manifiesta por razón de la jerarquía o del territorio."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 47.1.b exige incompetencia manifiesta por materia o territorio."
+    },
+    {
+      "ref": "Artículo 47.1.f — Ley 39/2015",
+      "q": "¿Qué actos adquisitivos de facultades o derechos son nulos conforme al artículo 47.1.f?",
+      "opciones": [
+        "Solo los presuntos contrarios al ordenamiento cuando falta cualquier requisito accesorio.",
+        "Los expresos o presuntos contrarios al ordenamiento cuando faltan requisitos esenciales para adquirirlos.",
+        "Los expresos o presuntos contrarios al ordenamiento cuando falta cualquier requisito, esencial o no.",
+        "Solo los expresos contrarios al ordenamiento cuando faltan requisitos esenciales."
+      ],
+      "correcta": 1,
+      "explicacion": "La norma incluye actos expresos y presuntos y exige carencia de requisitos esenciales."
+    },
+    {
+      "ref": "Artículo 48.3 — Ley 39/2015",
+      "q": "Una actuación administrativa se realiza fuera del tiempo establecido. ¿Cuándo implica anulabilidad?",
+      "opciones": [
+        "Cuando el interesado solicite su anulación, con independencia de la naturaleza del plazo.",
+        "Cuando así lo imponga la naturaleza del término o plazo.",
+        "Cuando la demora sea superior al plazo inicial.",
+        "Siempre que el plazo esté fijado en una ley."
+      ],
+      "correcta": 1,
+      "explicacion": "El criterio del art. 48.3 es la naturaleza del término o plazo."
+    },
+    {
+      "ref": "Artículo 52.2 y 39.3 — Ley 39/2015",
+      "q": "¿Qué excepción contempla expresamente la regla temporal de la convalidación?",
+      "opciones": [
+        "Lo dispuesto sobre publicación en el artículo 45.",
+        "Lo dispuesto sobre notificación infructuosa en el artículo 44.",
+        "Lo dispuesto sobre eficacia demorada en el artículo 39.2.",
+        "Lo dispuesto sobre eficacia retroactiva en el artículo 39.3."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 52.2 remite expresamente al art. 39.3."
+    },
+    {
+      "ref": "Artículo 49 y 50 — Ley 39/2015",
+      "q": "Un acto nulo contiene todos los elementos constitutivos de otro acto distinto. ¿Qué figura permite que produzca los efectos de ese otro acto?",
+      "opciones": [
+        "Convalidación.",
+        "Límite a la extensión de la nulidad.",
+        "Conservación.",
+        "Conversión."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 50 regula exactamente este supuesto."
+    },
+    {
+      "ref": "Artículo 48.2 — Ley 39/2015",
+      "q": "Un defecto formal impide al acto alcanzar su fin porque falta un requisito indispensable, pero no provoca indefensión. Sin otra causa de invalidez, ¿qué procede?",
+      "opciones": [
+        "Calificarlo como anulable.",
+        "Considerarlo anulable solo si el plazo también es esencial.",
+        "Considerarlo válido por faltar la indefensión.",
+        "Calificarlo necesariamente como nulo de pleno derecho."
+      ],
+      "correcta": 0,
+      "explicacion": "Basta una de las dos circunstancias del art. 48.2."
+    },
+    {
+      "ref": "Artículo 52.3 y 52.4 — Ley 39/2015",
+      "q": "¿Qué requisitos corresponden respectivamente a la convalidación por incompetencia no determinante de nulidad y por falta de autorización?",
+      "opciones": [
+        "Órgano autor del acto; ratificación por cualquier órgano superior.",
+        "Órgano competente sin superioridad jerárquica; mera incorporación de solicitud de autorización.",
+        "Órgano competente superior jerárquico; otorgamiento de autorización por órgano competente.",
+        "Cualquier órgano superior; solicitud de autorización por el interesado."
+      ],
+      "correcta": 2,
+      "explicacion": "Los apartados 3 y 4 del artículo 52 establecen mecanismos distintos y requisitos concretos."
+    },
+    {
+      "ref": "Artículo 47.1.g — Ley 39/2015",
+      "q": "¿Qué instrumento puede establecer expresamente otras causas de nulidad de pleno derecho de los actos?",
+      "opciones": [
+        "Una disposición reglamentaria de carácter general.",
+        "Una resolución motivada del órgano competente.",
+        "Una instrucción del órgano superior.",
+        "Una disposición con rango de ley."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 47.1.g exige una disposición con rango de ley."
+    },
+    {
+      "ref": "Artículo 47.2 — Ley 39/2015",
+      "q": "Respecto a la retroactividad, ¿qué disposiciones administrativas son nulas conforme al artículo 47.2?",
+      "opciones": [
+        "Las que establezcan retroactividad sancionadora no favorable o restrictiva de derechos individuales.",
+        "Únicamente las que establezcan simultáneamente retroactividad sancionadora no favorable y restrictiva de derechos individuales.",
+        "Las que establezcan retroactividad sancionadora favorable o ampliatoria de derechos individuales.",
+        "Las que establezcan cualquier retroactividad, incluso sancionadora favorable."
+      ],
+      "correcta": 0,
+      "explicacion": "La norma contempla dos supuestos alternativos: sancionadoras no favorables o restrictivas de derechos individuales."
+    },
+    {
+      "ref": "Artículo 49.1 y 49.2 — Ley 39/2015",
+      "q": "¿Qué distingue los dos apartados del artículo 49?",
+      "opciones": [
+        "El primero trata actos sucesivos independientes; el segundo partes independientes del mismo acto.",
+        "El primero trata convalidación; el segundo conversión.",
+        "El primero trata partes del mismo acto; el segundo actos anteriores independientes.",
+        "El primero solo trata nulidad; el segundo solo anulabilidad."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 49.1 se refiere a actos sucesivos y el 49.2 a la invalidez parcial del mismo acto."
+    },
+    {
+      "ref": "Artículo 48.2 y 48.3 — Ley 39/2015",
+      "q": "¿Cuál de las siguientes afirmaciones reúne correctamente las condiciones de anulabilidad por forma y tiempo?",
+      "opciones": [
+        "Forma: cualquier incumplimiento; tiempo: únicamente si existe indefensión.",
+        "Forma: requisito indispensable e indefensión; tiempo: cualquier actuación tardía.",
+        "Forma: requisito indispensable omitido o indefensión; tiempo: cuando lo imponga la naturaleza del término o plazo.",
+        "Forma: únicamente indefensión; tiempo: solo si el plazo está fijado por ley."
+      ],
+      "correcta": 2,
+      "explicacion": "Los apartados 2 y 3 del artículo 48 contienen condiciones específicas y diferentes."
+    },
+    {
+      "ref": "Artículo 47.1.b y 52.3 — Ley 39/2015",
+      "q": "Un órgano manifiestamente incompetente por razón del territorio dicta una resolución. ¿Puede convalidarse por un superior competente?",
+      "opciones": [
+        "Sí, si el superior es competente y jerárquicamente superior.",
+        "Sí, si la resolución produce efectos favorables.",
+        "No, el vicio determina nulidad de pleno derecho.",
+        "Sí, si no se acredita indefensión del interesado."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 47.1.b determina nulidad y el art. 52.3 solo permite convalidar incompetencia no determinante de nulidad."
+    },
+    {
+      "ref": "Artículo 51 — Ley 39/2015",
+      "q": "En relación con la conservación de actos y trámites, el órgano que declare la nulidad o anule las actuaciones:",
+      "opciones": [
+        "Podrá conservarlos discrecionalmente aunque cumplan la condición legal.",
+        "Deberá conservar únicamente los que solicite el interesado.",
+        "Podrá conservarlos solo en caso de anulabilidad, no de nulidad.",
+        "Dispondrá siempre la conservación de los que cumplan la condición legal."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 51 utiliza dispondrá siempre y se aplica a nulidad y anulación."
+    },
+    {
+      "ref": "Artículo 47.1.b, 48.1 y 52.3 — Ley 39/2015",
+      "q": "Un inferior dicta un acto reservado a su superior jerárquico competente. No concurre causa de nulidad. ¿Qué figura puede aplicarse?",
+      "opciones": [
+        "Anulabilidad y convalidación por el mismo órgano incompetente.",
+        "Nulidad y convalidación por el superior competente.",
+        "Anulabilidad y posible convalidación por el superior competente.",
+        "Nulidad por incompetencia territorial y conservación automática."
+      ],
+      "correcta": 2,
+      "explicacion": "La incompetencia jerárquica no determinante de nulidad puede convalidarse por el órgano competente si es superior jerárquico."
+    },
+    {
+      "ref": "Artículo 47.2 — Ley 39/2015",
+      "q": "¿Qué disposición administrativa es nula de pleno derecho por razón de la materia regulada?",
+      "opciones": [
+        "La que regula materias de competencia propia sin reserva de ley.",
+        "La que regula materias reservadas a la ley.",
+        "La que modifica otra disposición de igual rango conforme al procedimiento.",
+        "La que desarrolla una ley dentro de su habilitación."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 47.2 declara nulas las disposiciones que regulen materias reservadas a la ley."
+    },
+    {
+      "ref": "Artículo 48.1 — Ley 39/2015",
+      "q": "Un acto incurre en desviación de poder y no concurre causa de nulidad. ¿Cómo se califica?",
+      "opciones": [
+        "Nulo de pleno derecho por infracción penal necesariamente.",
+        "Irregular no invalidante por tratarse de una cuestión de finalidad.",
+        "Anulable.",
+        "Nulo de pleno derecho por contenido imposible."
+      ],
+      "correcta": 2,
+      "explicacion": "La desviación de poder está expresamente incluida en el art. 48.1."
+    },
+    {
+      "ref": "Artículo 48.1 — Ley 39/2015",
+      "q": "Según la literalidad del artículo 48.1, son anulables los actos de la Administración que incurran en:",
+      "opciones": [
+        "Cualquier infracción del ordenamiento jurídico, incluso la desviación de poder.",
+        "Infracciones exclusivamente de carácter formal, incluida la desviación de poder.",
+        "Infracciones de disposiciones con rango de ley, excluidas las reglamentarias.",
+        "Cualquier infracción del ordenamiento jurídico, excepto la desviación de poder."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 48.1 utiliza literalmente cualquier infracción del ordenamiento jurídico, incluso la desviación de poder, sin perjuicio de las causas de nulidad."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
