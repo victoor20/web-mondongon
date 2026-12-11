@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261247"></script>
+<script src="puerta.js?v=20261248"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261247">
+<link rel="stylesheet" href="style.css?v=20261248">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -117,7 +117,7 @@
     </form>
     <form id="t-form2" class="bib-form hide" autocomplete="off">
       <h2>Pegar varias tarjetas</h2>
-      <label class="bf-f">Una por línea, con la pregunta y la respuesta separadas por una barra vertical (|) <textarea id="t-lote" rows="8" placeholder="Plazo para interponer recurso de alzada | Un mes si el acto es expreso"></textarea></label>
+      <label class="bf-f">Una por línea, con la pregunta y la respuesta separadas por una barra vertical (|). Una línea que empiece por «## » da su etiqueta a las tarjetas que vienen después <textarea id="t-lote" rows="8" placeholder="Plazo para interponer recurso de alzada | Un mes si el acto es expreso"></textarea></label>
       <div class="bf-fila">
         <label class="bf-f">Tema <select id="t-tema2"></select></label>
         <label class="bf-f">Etiqueta (opcional) <input type="text" id="t-et2" maxlength="40" placeholder="Para todas las tarjetas"></label>
@@ -164,9 +164,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261247"></script>
-<script src="vistas.js?v=20261247"></script>
-<script src="biblioteca.js?v=20261247"></script>
+<script src="app.js?v=20261248"></script>
+<script src="vistas.js?v=20261248"></script>
+<script src="biblioteca.js?v=20261248"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -919,16 +919,21 @@ $('t-form').addEventListener('submit', e => {
 });
 $('t-form2').addEventListener('submit', e => {
   e.preventDefault();
-  let ok = 0, mal = 0; const et = normEt($('t-et2').value);
+  let ok = 0, mal = 0, rep = 0, et = normEt($('t-et2').value).slice(0, 40);
+  const tema = $('t-tema2').value, ya = new Set(getTarjetas().map(k => [k.tema, k.p, k.r].join('\u0001')));   // las que ya existen en ese tema no se duplican
   $('t-lote').value.split(/\r?\n/).forEach(l => {
     if (!l.trim()) return;
+    if (/^##\s/.test(l)) { et = normEt(l.replace(/^##\s*/, '')).slice(0, 40); return; }   // «## nombre»: etiqueta de las siguientes
     const i = l.indexOf('|'), p = i > 0 ? l.slice(0, i).trim() : '', r = i > 0 ? l.slice(i + 1).trim() : '';
-    if (p && r) { setTarjeta(null, { p: p, r: r, tema: $('t-tema2').value, et: et }); ok++; } else mal++;
+    if (p && r) {
+      const k = [tema, p, r].join('\u0001'); if (ya.has(k)) { rep++; return; }
+      ya.add(k); setTarjeta(null, { p: p, r: r, tema: tema, et: et }); ok++;
+    } else mal++;
   });
-  if (!ok) { $('t-msg2').textContent = 'No he encontrado ninguna línea con pregunta | respuesta.'; return; }
+  if (!ok) { $('t-msg2').textContent = rep ? 'Esas ' + plural(rep, 'tarjeta ya existe', 'tarjetas ya existen') + ' en ese tema; no he creado ninguna.' : 'No he encontrado ninguna línea con pregunta | respuesta.'; return; }
   $('t-lote').value = ''; cierraLote(); est = null; renderTarjetas();
   $('t-msg2').textContent = '';
-  const m = $('t-rep'); m.classList.remove('hide'); m.replaceChildren(el('p', 'fc-msg', 'Se han creado ' + plural(ok, 'tarjeta', 'tarjetas') + (mal ? '. ' + plural(mal, 'línea', 'líneas') + ' sin barra vertical, ignoradas.' : '.')));
+  const m = $('t-rep'); m.classList.remove('hide'); m.replaceChildren(el('p', 'fc-msg', 'Se han creado ' + plural(ok, 'tarjeta', 'tarjetas') + (rep ? '. ' + plural(rep, 'repetida', 'repetidas') + ', omitidas' : '') + (mal ? '. ' + plural(mal, 'línea', 'líneas') + ' sin barra vertical, ignoradas.' : '.')));
 });
 
 /* modo estudio: una tarjeta grande; se gira, se marca ✕ (no la sabía) o ✓ (la sabía) y se pasa a la siguiente */
@@ -1008,6 +1013,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261247"></script>
+<script src="temporizador.js?v=20261248"></script>
 </body>
 </html>
