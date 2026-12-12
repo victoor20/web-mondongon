@@ -1,0 +1,248 @@
+{
+  "titulo": "Test 01 — PAC 3: Documentos públicos, registros y archivos",
+  "tema": "III-3",
+  "fecha": "2026-12-12",
+  "preguntas": [
+    {
+      "ref": "Artículo 26.1",
+      "q": "De acuerdo con la Ley 39/2015, se entiende por documentos públicos administrativos:",
+      "opciones": [
+        "Los documentos emitidos por cualquier entidad integrante del sector público, con independencia de su validez.",
+        "Los válidamente emitidos por los órganos de las Administraciones Públicas.",
+        "Los documentos electrónicos incorporados a un expediente administrativo por un órgano competente.",
+        "Los documentos emitidos o recibidos por las Administraciones Públicas en el ejercicio de sus competencias."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 26.1 define los documentos públicos administrativos como los válidamente emitidos por los órganos de las Administraciones Públicas."
+    },
+    {
+      "ref": "Artículo 27.3.b",
+      "q": "Para garantizar la autenticidad de una copia electrónica de un documento original en papel susceptible de digitalización, será necesario:",
+      "opciones": [
+        "Incorporar un código generado electrónicamente que permita acceder al documento original, sin necesidad de digitalizarlo.",
+        "Digitalizar el documento e incorporar únicamente la firma electrónica del funcionario habilitado.",
+        "Digitalizar el documento e incluir los metadatos que acrediten su condición de copia y que se visualicen al consultar el documento.",
+        "Incorporar los metadatos que acrediten su condición de copia, siendo facultativa la digitalización del documento original."
+      ],
+      "correcta": 2,
+      "explicacion": "Se exige la digitalización y la inclusión de metadatos que acrediten la condición de copia y sean visibles al consultarla."
+    },
+    {
+      "ref": "Artículo 16.1",
+      "q": "En relación con el Registro Electrónico General y los registros electrónicos de los organismos públicos vinculados o dependientes, señale la respuesta correcta:",
+      "opciones": [
+        "Cada Administración y cada organismo público deberán disponer obligatoriamente de su propio Registro Electrónico General.",
+        "Cada Administración podrá disponer de un Registro Electrónico General, siendo obligatorio el registro propio de los organismos públicos.",
+        "Los organismos públicos podrán disponer de registros propios sin necesidad de interconectarlos con el Registro Electrónico General si garantizan la protección de datos.",
+        "Cada Administración dispondrá de un Registro Electrónico General y sus organismos públicos podrán disponer de registros propios plenamente interoperables e interconectados con aquel."
+      ],
+      "correcta": 3,
+      "explicacion": "El registro general es obligatorio para cada Administración; los registros propios de sus organismos son potestativos y deben estar plenamente interconectados y ser interoperables."
+    },
+    {
+      "ref": "Artículo 26.2",
+      "q": "Conforme al artículo 26.2 de la Ley 39/2015, ¿cuál de los siguientes NO constituye un requisito expresamente exigido para la validez de los documentos electrónicos administrativos?",
+      "opciones": [
+        "Su incorporación obligatoria a un expediente administrativo electrónico.",
+        "La incorporación de una referencia temporal del momento en que han sido emitidos.",
+        "La incorporación de los metadatos mínimos exigidos.",
+        "La disponibilidad de datos de identificación que permitan su individualización."
+      ],
+      "correcta": 0,
+      "explicacion": "La incorporación obligatoria a un expediente no figura entre los cinco requisitos de validez del artículo 26.2."
+    },
+    {
+      "ref": "Artículo 27.4",
+      "q": "Un interesado solicita una copia auténtica de un documento público administrativo válidamente emitido. Salvo las excepciones legalmente previstas, dicha copia deberá expedirse:",
+      "opciones": [
+        "En quince días desde la presentación de la solicitud en cualquiera de los registros del sector público.",
+        "En diez días desde la recepción de la solicitud por el órgano que emitió el documento original.",
+        "En quince días desde la recepción de la solicitud en el registro electrónico de la Administración u Organismo competente.",
+        "En quince días naturales desde la fecha de emisión del documento original."
+      ],
+      "correcta": 2,
+      "explicacion": "El plazo es de quince días desde la recepción en el registro electrónico de la Administración u Organismo competente, salvo las excepciones derivadas de la Ley 19/2013."
+    },
+    {
+      "ref": "Artículo 16.3",
+      "q": "De acuerdo con la Ley 39/2015, el registro electrónico garantizará la constancia, en cada asiento que se practique, de:",
+      "opciones": [
+        "La identificación del interesado, si procede, y del órgano administrativo remitente en todo caso.",
+        "La identificación del interesado y del órgano administrativo remitente, si procede.",
+        "La identificación del interesado, la referencia al contenido en todo caso y el órgano administrativo remitente, si procede.",
+        "La identificación del interesado y del órgano administrativo remitente en todo caso, siendo facultativa la identificación del destinatario."
+      ],
+      "correcta": 1,
+      "explicacion": "El órgano administrativo remitente consta si procede y la referencia al contenido del documento, en su caso; la identificación del interesado no lleva esa salvedad."
+    },
+    {
+      "ref": "Artículo 28.5",
+      "q": "Un interesado presenta una copia de un documento cuya calidad genera dudas a la Administración. Conforme al artículo 28.5, esta podrá:",
+      "opciones": [
+        "Exigir sistemáticamente la aportación del original siempre que el documento presentado sea una copia.",
+        "Solicitar el cotejo únicamente cuando concurran conjuntamente la especial relevancia del documento y las dudas sobre la calidad de la copia.",
+        "Solicitar el cotejo sin necesidad de motivación cuando existan dudas sobre la calidad de la copia.",
+        "Solicitar excepcionalmente y de manera motivada el cotejo de la copia, pudiendo requerir la exhibición del documento o de la información original."
+      ],
+      "correcta": 3,
+      "explicacion": "El cotejo puede solicitarse excepcionalmente y de manera motivada cuando la relevancia del documento lo exija o existan dudas sobre la calidad de la copia."
+    },
+    {
+      "ref": "Artículo 17.1",
+      "q": "¿Cuál de las siguientes afirmaciones es correcta respecto al archivo electrónico único previsto en el artículo 17.1 de la Ley 39/2015?",
+      "opciones": [
+        "Cada Administración deberá mantener un archivo electrónico único de los documentos electrónicos correspondientes a procedimientos finalizados.",
+        "Cada organismo público deberá mantener un archivo electrónico único de todos los procedimientos que se encuentren en tramitación.",
+        "Cada Administración podrá mantener un archivo electrónico único de procedimientos finalizados cuando disponga de los medios técnicos necesarios.",
+        "Cada Administración deberá mantener un archivo electrónico único exclusivamente de los documentos electrónicos emitidos por sus propios órganos."
+      ],
+      "correcta": 0,
+      "explicacion": "Cada Administración debe mantener un archivo electrónico único de los documentos electrónicos correspondientes a procedimientos finalizados."
+    },
+    {
+      "ref": "Artículo 27.1 y 27.2",
+      "q": "Respecto a las copias auténticas de documentos públicos administrativos o privados, señale la respuesta INCORRECTA:",
+      "opciones": [
+        "Cada Administración Pública determinará los órganos competentes para su expedición.",
+        "Las copias auténticas de documentos privados surten efectos tanto administrativos como privados en los mismos términos que los originales.",
+        "Las copias auténticas realizadas por una Administración Pública tendrán validez en las restantes Administraciones.",
+        "Su carácter auténtico exige garantizar la identidad del órgano que realiza la copia y su contenido."
+      ],
+      "correcta": 1,
+      "explicacion": "Las copias auténticas de documentos privados surten únicamente efectos administrativos, conforme al artículo 27.1."
+    },
+    {
+      "ref": "Artículo 16.4",
+      "q": "Según el artículo 16.4 de la Ley 39/2015, ¿cuál de las siguientes enumeraciones recoge correctamente los lugares en los que podrán presentarse los documentos dirigidos a las Administraciones Públicas?",
+      "opciones": [
+        "Registros electrónicos, oficinas de Correos, representaciones diplomáticas u oficinas consulares de cualquier Estado miembro de la Unión Europea y oficinas de asistencia en materia de registros.",
+        "Registro electrónico del organismo destinatario exclusivamente, oficinas de Correos, representaciones diplomáticas españolas y oficinas de asistencia en materia de registros.",
+        "Registros electrónicos, oficinas de Correos, notarías, oficinas consulares españolas y oficinas de asistencia en materia de registros, en todo caso.",
+        "Registros electrónicos en los términos previstos por la ley, oficinas de Correos, representaciones diplomáticas u oficinas consulares de España en el extranjero, oficinas de asistencia en materia de registros y otros lugares establecidos por las disposiciones vigentes."
+      ],
+      "correcta": 3,
+      "explicacion": "El artículo 16.4 recoge esas cinco vías de presentación, incluidos los registros electrónicos de los sujetos del artículo 2.1 en los términos legales."
+    },
+    {
+      "ref": "Artículo 26.3",
+      "q": "Los documentos electrónicos emitidos por las Administraciones Públicas que se publiquen con carácter meramente informativo:",
+      "opciones": [
+        "No requerirán firma electrónica, pero será necesario identificar su origen.",
+        "No requerirán firma electrónica ni identificación de su origen si están disponibles en una sede electrónica.",
+        "Requerirán firma electrónica cuando puedan ser consultados por terceros.",
+        "Únicamente estarán exentos de firma electrónica cuando tampoco formen parte de un expediente administrativo."
+      ],
+      "correcta": 0,
+      "explicacion": "Los documentos meramente informativos y los que no formen parte de un expediente no requieren firma electrónica, pero debe identificarse su origen."
+    },
+    {
+      "ref": "Artículo 27.3.c",
+      "q": "Cuando se expida una copia auténtica en soporte papel de un documento electrónico, deberá:",
+      "opciones": [
+        "Incluir exclusivamente los metadatos que acrediten su condición de copia.",
+        "Incorporar necesariamente una firma manuscrita del titular del órgano que emitió el documento electrónico.",
+        "Hacer constar su condición de copia y contener un código generado electrónicamente u otro sistema que permita contrastar su autenticidad.",
+        "Ser expedida mediante una nueva digitalización del documento electrónico original y la incorporación de sus metadatos."
+      ],
+      "correcta": 2,
+      "explicacion": "La copia en papel debe indicar su condición de copia y permitir contrastar su autenticidad mediante código electrónico u otro sistema de verificación."
+    },
+    {
+      "ref": "Artículo 16.5",
+      "q": "Cuando un interesado presenta presencialmente un documento en papel que debe incorporarse a un expediente administrativo electrónico, como regla general:",
+      "opciones": [
+        "La oficina conservará el original hasta que finalice el procedimiento y entregará al interesado una copia electrónica.",
+        "La oficina de asistencia en materia de registros deberá digitalizarlo para su incorporación al expediente electrónico y devolver el original al interesado.",
+        "El interesado deberá digitalizar previamente el documento, salvo que carezca de medios electrónicos.",
+        "La oficina podrá optar entre digitalizar el documento o incorporarlo directamente en papel al expediente electrónico."
+      ],
+      "correcta": 1,
+      "explicacion": "La oficina digitaliza el documento conforme al artículo 27 y devuelve el original, salvo las excepciones legales de custodia o soportes no digitalizables."
+    },
+    {
+      "ref": "Artículo 28.2",
+      "q": "¿Cuál de las siguientes circunstancias impide al interesado oponerse a que la Administración consulte o recabe documentos, conforme al artículo 28.2?",
+      "opciones": [
+        "Que los documentos hayan sido elaborados por una Administración distinta de la actuante.",
+        "Que los documentos ya hayan sido aportados anteriormente a cualquier Administración Pública.",
+        "Que la aportación documental sea necesaria en cualquier procedimiento iniciado de oficio.",
+        "Que la aportación del documento se exija en el marco del ejercicio de potestades sancionadoras o de inspección."
+      ],
+      "correcta": 3,
+      "explicacion": "No cabe oposición cuando la aportación se exige en el marco del ejercicio de potestades sancionadoras o de inspección."
+    },
+    {
+      "ref": "Artículo 16.8",
+      "q": "Conforme al artículo 16.8 de la Ley 39/2015:",
+      "opciones": [
+        "Los documentos cuyo régimen especial establezca otra forma de presentación deberán admitirse en el registro, aunque posteriormente se requiera su subsanación.",
+        "Los documentos cuyo régimen especial establezca otra forma de presentación se considerarán presentados cuando exista un asiento registral.",
+        "No se tendrán por presentados en el registro aquellos documentos e información cuyo régimen especial establezca otra forma de presentación.",
+        "No se tendrán por presentados aquellos documentos cuyo régimen especial establezca un plazo de presentación diferente del ordinario."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 16.8 excluye la consideración de presentados en el registro de los documentos e información cuyo régimen especial establezca otra forma de presentación."
+    },
+    {
+      "ref": "Artículo 17.2",
+      "q": "¿Cuál de las siguientes enumeraciones recoge los requisitos que debe garantizar el formato de conservación de los documentos electrónicos según el artículo 17.2 de la Ley 39/2015?",
+      "opciones": [
+        "Autenticidad, integridad y conservación del documento, así como su consulta con independencia del tiempo transcurrido desde su emisión.",
+        "Autenticidad, integridad, confidencialidad y calidad del documento, así como la identificación de los usuarios.",
+        "Conservación, protección, confidencialidad y control de accesos, así como la consulta del documento.",
+        "Identidad, integridad y recuperación a largo plazo, sin necesidad de garantizar su consulta con independencia del tiempo transcurrido."
+      ],
+      "correcta": 0,
+      "explicacion": "El formato debe garantizar autenticidad, integridad, conservación y consulta con independencia del tiempo transcurrido desde la emisión."
+    },
+    {
+      "ref": "Artículo 27.1",
+      "q": "En relación con los funcionarios habilitados para la expedición de copias auténticas, señale la afirmación correcta:",
+      "opciones": [
+        "El registro de funcionarios habilitados incluirá exclusivamente a quienes presten servicios en las oficinas de asistencia en materia de registros.",
+        "La expedición de copias auténticas corresponde exclusivamente a funcionarios habilitados, sin posibilidad de actuación administrativa automatizada.",
+        "Los registros de funcionarios habilitados deberán estar interconectados, aunque no se exige su plena interoperabilidad.",
+        "En el registro o sistema equivalente constarán, al menos, los funcionarios que presten servicios en las oficinas de asistencia en materia de registros."
+      ],
+      "correcta": 3,
+      "explicacion": "La ley exige que consten al menos los funcionarios que prestan servicios en las oficinas de asistencia en materia de registros."
+    },
+    {
+      "ref": "Artículo 28.2",
+      "q": "Cuando se trate de informes preceptivos ya elaborados por un órgano administrativo distinto del que tramita el procedimiento, el artículo 28.2 establece que:",
+      "opciones": [
+        "Deberán remitirse en quince días desde su solicitud y, transcurrido ese plazo, el interesado deberá aportarlos obligatoriamente.",
+        "Deberán remitirse en diez días desde su solicitud y, cumplido dicho plazo, se informará al interesado de que puede aportarlos o esperar a su remisión.",
+        "Deberán remitirse en diez días desde la iniciación del procedimiento y, transcurrido dicho plazo, se continuará necesariamente sin ellos.",
+        "Deberán remitirse en quince días desde su solicitud, pudiendo el interesado optar por aportarlos o esperar a su remisión."
+      ],
+      "correcta": 1,
+      "explicacion": "El plazo es de diez días desde la solicitud; cumplido, se informa al interesado de que puede aportar el informe o esperar su remisión."
+    },
+    {
+      "ref": "Artículo 16.2",
+      "q": "Concluido el trámite de registro de un documento, según el artículo 16.2:",
+      "opciones": [
+        "El documento permanecerá en el registro hasta que la unidad administrativa destinataria solicite expresamente su remisión.",
+        "El documento será cursado a su destinatario en el plazo máximo de diez días desde la práctica del asiento registral.",
+        "El documento será cursado sin dilación a su destinatario y a las unidades administrativas correspondientes desde el registro en que hubiera sido recibido.",
+        "El documento será remitido al Registro Electrónico General, que resolverá sobre su posterior envío al órgano competente."
+      ],
+      "correcta": 2,
+      "explicacion": "Finalizado el trámite de registro, los documentos se cursan sin dilación a sus destinatarios y a las unidades administrativas correspondientes."
+    },
+    {
+      "ref": "Artículo 27.3.d",
+      "q": "Respecto a las copias en soporte papel de documentos originales emitidos en dicho soporte, el artículo 27.3 establece que se proporcionarán:",
+      "opciones": [
+        "Mediante una copia auténtica en papel del documento electrónico que se encuentre en poder de la Administración o mediante una puesta de manifiesto electrónica que contenga copia auténtica del documento original.",
+        "Exclusivamente mediante una fotocopia del original debidamente firmada por un funcionario habilitado.",
+        "Mediante una copia electrónica con metadatos, sin que pueda facilitarse una copia auténtica en soporte papel.",
+        "Exclusivamente mediante una puesta de manifiesto electrónica, aunque exista un documento electrónico en poder de la Administración."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 27.3.d permite ambas vías: copia auténtica en papel del documento electrónico en poder de la Administración o puesta de manifiesto electrónica con copia auténtica del original."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
