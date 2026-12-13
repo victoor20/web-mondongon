@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261257"></script>
+<script src="puerta.js?v=20261258"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261257">
+<link rel="stylesheet" href="style.css?v=20261258">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -47,7 +47,7 @@
       <div class="bf-fila">
         <label class="bf-f">Tema <select id="i-tema"></select></label>
         <label class="bf-f">Tipo <select id="i-tipo"></select><input type="text" id="i-tipo-x" class="hide" maxlength="30" placeholder="Escribe el tipo, por ejemplo Mapa conceptual" aria-label="Tipo propio"></label>
-        <label class="bf-f">Origen <select id="i-origen"></select></label>
+        <label class="bf-f">Origen <select id="i-origen"></select><input type="text" id="i-origen-x" class="hide" maxlength="30" placeholder="Escribe el origen, por ejemplo INAP" aria-label="Origen propio"></label>
       </div>
       <label class="fc-op bf-auto" id="bf-auto"><input type="checkbox" id="i-auto" checked> Clasificar por el nombre del archivo (B1-T01-…)</label>
       <ul class="bf-prev" id="i-prev"></ul>
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261257"></script>
-<script src="vistas.js?v=20261257"></script>
-<script src="biblioteca.js?v=20261257"></script>
+<script src="app.js?v=20261258"></script>
+<script src="vistas.js?v=20261258"></script>
+<script src="biblioteca.js?v=20261258"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -218,7 +218,7 @@ const slugOrigen = f => String(f || '').toLowerCase().normalize('NFD').replace(/
 const bibVisibles = () => bibLista().filter(d => fOrigenMat === 'Todos' || origenDe(d) === fOrigenMat);
 function renderOrigenMat() {
   const box = $('f-origen'); box.replaceChildren();
-  const hay = ORIGENES.filter(o => bibLista().some(d => origenDe(d) === o));
+  const hay = origenesConocidos().filter(o => bibLista().some(d => origenDe(d) === o));
   if (hay.length < 2) fOrigenMat = 'Todos';
   else if (fOrigenMat !== 'Todos' && !hay.includes(fOrigenMat)) fOrigenMat = 'Todos';
   if (hay.length >= 2) box.append(el('span', 'rot', 'Origen'));
@@ -256,8 +256,24 @@ function tipoForm() {
   const igual = tiposConocidos().find(x => x.toLowerCase() === t.toLowerCase());   // «ejercicios» = Ejercicios, sin duplicar
   return igual || t.charAt(0).toUpperCase() + t.slice(1);
 }
+const ORIGEN_NUEVO = '__nuevo';
+function origenesConocidos() {                                    // Academia, BOE y Propio, más los que hayas escrito tú
+  const x = []; bibLista().forEach(d => { const o = origenDe(d); if (!ORIGENES.includes(o) && !x.includes(o)) x.push(o); });
+  return ORIGENES.concat(x.sort((a, b) => a.localeCompare(b, 'es')));
+}
+function rellenaOrigenes(sel) {
+  const s = $('i-origen'), os = ['Propio', ...origenesConocidos().filter(o => o !== 'Propio').reverse()]; if (sel && !os.includes(sel)) os.push(sel);
+  s.replaceChildren(); os.forEach(o => s.append(new Option(o, o))); s.append(new Option('Otro origen (escribirlo)…', ORIGEN_NUEVO));
+  s.value = sel || 'Propio'; $('i-origen-x').value = ''; $('i-origen-x').classList.add('hide');
+}
+function origenForm() {
+  const v = $('i-origen').value; if (v !== ORIGEN_NUEVO) return v;
+  const t = $('i-origen-x').value.trim().replace(/\s+/g, ' ').slice(0, 30); if (!t) return 'Propio';
+  const igual = origenesConocidos().find(x => x.toLowerCase() === t.toLowerCase());   // «boe» = BOE, sin duplicar
+  return igual || t.charAt(0).toUpperCase() + t.slice(1);
+}
 function metaArchivo(f) {                                         // valores del formulario; con «Clasificar por el nombre» manda el nombre
-  const m = { tema: $('i-tema').value, tipo: tipoForm(), origen: $('i-origen').value };
+  const m = { tema: $('i-tema').value, tipo: tipoForm(), origen: origenForm() };
   if ($('i-auto').checked) { const c = clasificaNombre(f.name); if (c.tema && _temario.byId[c.tema]) m.tema = c.tema; if (c.tipo) m.tipo = c.tipo; if (c.origen) m.origen = c.origen; }
   return m;
 }
@@ -561,7 +577,7 @@ function abrirForm(d, tema, tipo) {
   $('subir').classList.remove('hide');
   $('subir-t').textContent = d ? 'Editar documento' : 'Subir material';
   $('bf-archivo').classList.toggle('hide', !!d); $('subir-nota').classList.toggle('hide', !!d);
-  $('i-archivo').value = ''; $('i-titulo').value = d ? d.titulo : ''; $('i-tema').value = d ? d.tema : (tema || ''); rellenaTipos(d ? d.tipo : (tipo || 'Ley')); $('i-origen').value = d ? origenDe(d) : 'Propio';
+  $('i-archivo').value = ''; $('i-titulo').value = d ? d.titulo : ''; $('i-tema').value = d ? d.tema : (tema || ''); rellenaTipos(d ? d.tipo : (tipo || 'Ley')); rellenaOrigenes(d ? origenDe(d) : 'Propio');
   $('bf-auto').classList.toggle('hide', !!d); $('i-prev').replaceChildren();
   $('bf-titulo').classList.remove('hide');
   $('i-ok').textContent = d ? 'Guardar cambios' : 'Subir'; $('i-ok').disabled = false;
@@ -587,7 +603,9 @@ function initMaterial() {
   rellenaTipos('Ley');
   $('i-tipo').addEventListener('change', () => { const n = $('i-tipo').value === TIPO_NUEVO; $('i-tipo-x').classList.toggle('hide', !n); if (n) $('i-tipo-x').focus(); });
   $('i-tipo-x').addEventListener('input', vistaPrevia);
-  ORIGENES.slice().reverse().forEach(o => $('i-origen').append(new Option(o, o)));
+  rellenaOrigenes('Propio');
+  $('i-origen').addEventListener('change', () => { const n = $('i-origen').value === ORIGEN_NUEVO; $('i-origen-x').classList.toggle('hide', !n); if (n) $('i-origen-x').focus(); });
+  $('i-origen-x').addEventListener('input', vistaPrevia);
   ['i-tema', 'i-tipo', 'i-origen', 'i-auto'].forEach(i => $(i).addEventListener('change', vistaPrevia));
   $('f-q').addEventListener('input', renderMaterial);
   $('b-subir').addEventListener('click', () => abrirForm(null)); $('i-cancel').addEventListener('click', cerrarForm);
@@ -596,7 +614,7 @@ function initMaterial() {
   $('i-archivo').addEventListener('change', () => { vistaPrevia(); const fs = $('i-archivo').files; $('bf-titulo').classList.toggle('hide', fs.length > 1); if (fs.length === 1 && !$('i-titulo').value) $('i-titulo').value = fs[0].name.replace(/\.[^.]+$/, ''); });
   $('subir').addEventListener('submit', async e => {
     e.preventDefault();
-    const tema = $('i-tema').value, tipo = tipoForm(), origen = $('i-origen').value, ok = $('i-ok');
+    const tema = $('i-tema').value, tipo = tipoForm(), origen = origenForm(), ok = $('i-ok');
     if (edit) {
       const titulo = $('i-titulo').value.trim(); if (!titulo) { msg('Escribe un título.', true); return; }
       ok.disabled = true; msg('Guardando…');
@@ -1091,6 +1109,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261257"></script>
+<script src="temporizador.js?v=20261258"></script>
 </body>
 </html>
