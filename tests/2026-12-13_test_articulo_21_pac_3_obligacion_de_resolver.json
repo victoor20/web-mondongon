@@ -1,0 +1,368 @@
+{
+  "titulo": "Test Artículo 21 — PAC 3: Obligación de resolver",
+  "tema": "III-3",
+  "fecha": "2026-12-13",
+  "preguntas": [
+    {
+      "ref": "Artículo 21.3.b",
+      "q": "Una solicitud entra el 2 de marzo en el registro de otra Administración y el 4 de marzo en el registro electrónico de la Administración competente para tramitarla. ¿Qué fecha determina el inicio del plazo máximo para resolver?",
+      "opciones": [
+        "2 de marzo.",
+        "5 de marzo.",
+        "3 de marzo.",
+        "4 de marzo."
+      ],
+      "correcta": 3,
+      "explicacion": "A estos efectos se atiende a la entrada en el registro electrónico de la Administración competente para tramitar."
+    },
+    {
+      "ref": "Artículo 21.5",
+      "q": "¿Quién puede habilitar los medios personales y materiales a propuesta razonada del órgano instructor?",
+      "opciones": [
+        "Cualquier órgano administrativo del mismo departamento.",
+        "El órgano competente para resolver.",
+        "El interesado mediante solicitud motivada.",
+        "El órgano instructor directamente por el solo hecho de instruir."
+      ],
+      "correcta": 1,
+      "explicacion": "El órgano competente para resolver puede hacerlo a propuesta razonada del instructor."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "¿Qué información debe figurar en las relaciones de procedimientos publicadas en el portal web?",
+      "opciones": [
+        "Los plazos mínimos de duración y los efectos de la caducidad exclusivamente.",
+        "Los plazos máximos de duración y los efectos del silencio administrativo.",
+        "Únicamente los plazos máximos de duración.",
+        "La identidad de todos los interesados y los plazos de recurso."
+      ],
+      "correcta": 1,
+      "explicacion": "La información comprende tanto duración máxima como efectos del silencio."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "¿Cuál de estos supuestos constituye una excepción a la obligación general de resolver?",
+      "opciones": [
+        "Terminación del procedimiento por pacto o convenio.",
+        "Prescripción.",
+        "Desistimiento de la solicitud.",
+        "Caducidad del procedimiento."
+      ],
+      "correcta": 0,
+      "explicacion": "El pacto o convenio es una excepción; los otros tres supuestos requieren resolución declarativa."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "¿Cuál de estas afirmaciones sobre la comunicación informativa es INCORRECTA?",
+      "opciones": [
+        "En procedimientos a solicitud debe indicarse la fecha de recepción por el órgano competente.",
+        "En procedimientos de oficio se incluye en la notificación o publicación del acuerdo de iniciación.",
+        "En procedimientos a solicitud del interesado, puede omitirse la información sobre los efectos del silencio si aparece en el portal web.",
+        "Debe informarse del plazo máximo para resolver y notificar."
+      ],
+      "correcta": 2,
+      "explicacion": "La información individual es obligatoria en todo caso, con independencia de la publicación en el portal web."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "En procedimientos iniciados a solicitud del interesado, ¿en qué plazo se dirige la comunicación informativa prevista en el artículo 21.4?",
+      "opciones": [
+        "Dentro de los diez días siguientes a la recepción de la solicitud iniciadora en el registro electrónico de la Administración u organismo competente para su tramitación.",
+        "Dentro de los quince días siguientes a la recepción de la solicitud.",
+        "Dentro de los diez días siguientes a la firma de la solicitud por el interesado.",
+        "Dentro de los veinte días siguientes al comienzo de la instrucción."
+      ],
+      "correcta": 0,
+      "explicacion": "El plazo es de diez días desde la recepción de la solicitud en el registro electrónico competente para tramitar."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "¿Qué dato adicional debe indicar la comunicación dirigida al interesado cuando el procedimiento se inicia a su solicitud?",
+      "opciones": [
+        "El nombre de todos los funcionarios que tramitarán el expediente.",
+        "La fecha en que la solicitud ha sido recibida por el órgano competente.",
+        "La fecha prevista de emisión de todos los informes preceptivos.",
+        "La fecha de publicación de la norma reguladora del procedimiento."
+      ],
+      "correcta": 1,
+      "explicacion": "El último inciso del artículo 21.4 exige indicar la fecha de recepción por el órgano competente."
+    },
+    {
+      "ref": "Artículo 21.2",
+      "q": "Un reglamento fija un plazo máximo ordinario de ocho meses sin cobertura en una norma con rango de ley ni en el Derecho de la UE. ¿Se ajusta al límite del artículo 21.2?",
+      "opciones": [
+        "No, porque ningún procedimiento puede superar tres meses.",
+        "Sí, cualquier norma reguladora puede superar los seis meses.",
+        "Sí, siempre que se publique en el diario oficial.",
+        "No, supera el límite general de seis meses sin la cobertura exigida."
+      ],
+      "correcta": 3,
+      "explicacion": "Un reglamento por sí solo no permite superar el límite general de seis meses."
+    },
+    {
+      "ref": "Artículo 21.2",
+      "q": "¿Qué determina, como regla general, el plazo máximo en que debe notificarse la resolución expresa?",
+      "opciones": [
+        "El artículo 21, que fija siempre tres meses.",
+        "La fecha que solicite el interesado.",
+        "El órgano instructor mediante acuerdo de iniciación.",
+        "La norma reguladora del correspondiente procedimiento."
+      ],
+      "correcta": 3,
+      "explicacion": "Se aplica el plazo fijado por la norma reguladora."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "En procedimientos iniciados de oficio, ¿dónde se incluye la información sobre plazo máximo y silencio?",
+      "opciones": [
+        "Exclusivamente en la resolución final.",
+        "En la notificación o publicación del acuerdo de iniciación.",
+        "En el recibo de presentación de la solicitud del interesado.",
+        "En una comunicación independiente dentro de los quince días siguientes al acuerdo."
+      ],
+      "correcta": 1,
+      "explicacion": "La información se incorpora a la notificación o publicación del acuerdo de iniciación de oficio."
+    },
+    {
+      "ref": "Artículo 21.3.a",
+      "q": "En procedimientos iniciados de oficio, el plazo máximo se cuenta desde:",
+      "opciones": [
+        "El día siguiente a la notificación del acuerdo de iniciación.",
+        "La fecha del primer acto de instrucción.",
+        "La fecha del acuerdo de iniciación.",
+        "La fecha de recepción del acuerdo por el interesado."
+      ],
+      "correcta": 2,
+      "explicacion": "El artículo 21.3.a fija como referencia la fecha del acuerdo de iniciación."
+    },
+    {
+      "ref": "Artículo 21.5",
+      "q": "¿Cuál es la relación correcta entre órgano que propone y órgano que puede habilitar medios?",
+      "opciones": [
+        "Órgano resolutor → instructor; superior jerárquico → órgano resolutor.",
+        "Instructor, mediante propuesta razonada → órgano competente para resolver; órgano competente para resolver → su superior jerárquico.",
+        "Interesado → órgano resolutor; instructor → interesado.",
+        "Instructor → superior jerárquico del órgano resolutor; interesado → instructor."
+      ],
+      "correcta": 1,
+      "explicacion": "El artículo 21.5 establece esas dos vías de habilitación de medios."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "¿Cuál es la regla general sobre la obligación de resolver?",
+      "opciones": [
+        "Resolver todos los procedimientos sin obligación de notificar los iniciados de oficio.",
+        "Dictar resolución expresa únicamente en los iniciados a solicitud del interesado.",
+        "Notificar exclusivamente las resoluciones desfavorables.",
+        "Dictar resolución expresa y notificarla en todos los procedimientos, cualquiera que sea su forma de iniciación."
+      ],
+      "correcta": 3,
+      "explicacion": "La obligación comprende tanto dictar resolución expresa como notificarla, con independencia de la forma de iniciación."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "¿Dónde deben publicar y mantener actualizadas las Administraciones las relaciones de procedimientos de su competencia a efectos informativos?",
+      "opciones": [
+        "En el portal web.",
+        "Únicamente en el registro electrónico de apoderamientos.",
+        "En el expediente individual de cada interesado, sin publicación general.",
+        "Exclusivamente en el diario oficial correspondiente."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 21.4 exige publicar y mantener actualizadas estas relaciones en el portal web."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "En caso de renuncia del derecho, la resolución consistirá en:",
+      "opciones": [
+        "Una decisión sobre el fondo del asunto en todo caso.",
+        "El archivo automático sin resolución expresa.",
+        "La declaración de la circunstancia concurrente, con indicación de los hechos producidos y las normas aplicables.",
+        "La declaración de la circunstancia sin necesidad de indicar las normas aplicables."
+      ],
+      "correcta": 2,
+      "explicacion": "La renuncia no exime de resolver: se declara la circunstancia con hechos y normas."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "Un solicitante de una beca desiste válidamente de su solicitud. ¿Qué debe hacer la Administración?",
+      "opciones": [
+        "Dictar resolución declarativa sin necesidad de notificarla.",
+        "Dictar y notificar una resolución que declare el desistimiento, indicando hechos y normas aplicables.",
+        "Continuar necesariamente hasta decidir si concede la beca.",
+        "Archivar sin dictar resolución, por tratarse de una excepción a la obligación de resolver."
+      ],
+      "correcta": 1,
+      "explicacion": "El desistimiento exige resolución declarativa y notificación, no una decisión sobre el fondo."
+    },
+    {
+      "ref": "Artículo 21.3.b",
+      "q": "En procedimientos iniciados a solicitud del interesado, el plazo máximo se cuenta desde:",
+      "opciones": [
+        "La fecha de firma de la solicitud por el interesado.",
+        "La fecha de entrada de la solicitud en el registro electrónico de la Administración u organismo competente para su tramitación.",
+        "La fecha de entrada en cualquier registro del sector público, con independencia de su competencia.",
+        "La fecha en que el órgano instructor comienza a examinar el expediente."
+      ],
+      "correcta": 1,
+      "explicacion": "La referencia legal es la entrada en el registro electrónico de la Administración u organismo competente para tramitar."
+    },
+    {
+      "ref": "Artículo 21.5",
+      "q": "¿A propuesta de quién puede el superior jerárquico del órgano competente para resolver habilitar los medios personales y materiales?",
+      "opciones": [
+        "Del órgano instructor directamente.",
+        "Del órgano encargado de las notificaciones.",
+        "Del órgano competente para resolver.",
+        "Del interesado."
+      ],
+      "correcta": 2,
+      "explicacion": "La segunda vía del artículo 21.5 atribuye la propuesta al órgano competente para resolver."
+    },
+    {
+      "ref": "Artículo 21.2",
+      "q": "¿Qué puede establecer un plazo máximo superior a seis meses?",
+      "opciones": [
+        "Una norma con rango de ley o el Derecho de la Unión Europea.",
+        "Un acuerdo de iniciación motivado, sin cobertura normativa adicional.",
+        "Cualquier reglamento aprobado por el órgano competente.",
+        "Una instrucción del órgano instructor."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 21.2 reserva esta excepción a norma con rango de ley o Derecho de la UE."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "¿Cuál de las siguientes afirmaciones es INCORRECTA?",
+      "opciones": [
+        "En caso de prescripción se indican los hechos producidos y las normas aplicables.",
+        "La caducidad requiere una resolución declarativa.",
+        "La terminación por convenio está exceptuada de la obligación general de resolver.",
+        "La desaparición sobrevenida del objeto exime de dictar resolución expresa."
+      ],
+      "correcta": 3,
+      "explicacion": "La desaparición sobrevenida del objeto es un supuesto de resolución declarativa, no una excepción."
+    },
+    {
+      "ref": "Artículo 21.3",
+      "q": "Si las normas reguladoras no fijan plazo máximo, ¿cuál será?",
+      "opciones": [
+        "Seis meses.",
+        "Treinta días hábiles.",
+        "Tres meses.",
+        "Dos meses."
+      ],
+      "correcta": 2,
+      "explicacion": "El plazo supletorio es de tres meses."
+    },
+    {
+      "ref": "Artículo 21.2",
+      "q": "El plazo máximo para notificar la resolución expresa no podrá exceder, como regla general, de:",
+      "opciones": [
+        "Doce meses.",
+        "Noventa días naturales.",
+        "Tres meses.",
+        "Seis meses."
+      ],
+      "correcta": 3,
+      "explicacion": "El límite general es seis meses, salvo norma con rango de ley o Derecho de la UE."
+    },
+    {
+      "ref": "Artículo 21.2 y 21.3",
+      "q": "La norma reguladora fija válidamente un plazo máximo de cuatro meses. ¿Qué plazo se aplica?",
+      "opciones": [
+        "Cuatro meses.",
+        "Tres meses por ser el plazo supletorio.",
+        "Seis meses por ser el máximo general.",
+        "El que decida el órgano competente en cada expediente."
+      ],
+      "correcta": 0,
+      "explicacion": "El plazo supletorio de tres meses solo opera cuando la norma no fija plazo."
+    },
+    {
+      "ref": "Artículo 21.3.a",
+      "q": "Se acuerda iniciar de oficio un procedimiento el 5 de marzo y se notifica el acuerdo el 9 de marzo. ¿Qué fecha determina el inicio del cómputo del plazo máximo del artículo 21?",
+      "opciones": [
+        "6 de marzo.",
+        "10 de marzo.",
+        "9 de marzo.",
+        "5 de marzo."
+      ],
+      "correcta": 3,
+      "explicacion": "En la iniciación de oficio se atiende a la fecha del acuerdo, no a su notificación."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "En todo caso, ¿de qué debe informarse a los interesados?",
+      "opciones": [
+        "Del plazo mínimo de instrucción y de los recursos contra actos de trámite.",
+        "Solo del sentido del silencio si es desestimatorio.",
+        "Del plazo máximo para resolver y notificar los actos que pongan término al procedimiento y de los efectos del silencio administrativo.",
+        "Solo del plazo para dictar resolución, sin referencia a su notificación."
+      ],
+      "correcta": 2,
+      "explicacion": "La obligación informativa incluye el plazo máximo de resolución y notificación y los efectos del silencio."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "Señale la enumeración que recoge los cinco supuestos de resolución declarativa.",
+      "opciones": [
+        "Prescripción, caducidad, convenio, desistimiento y desaparición sobrevenida del objeto.",
+        "Renuncia, desistimiento, caducidad, declaración responsable y comunicación.",
+        "Prescripción, renuncia del derecho, desistimiento de la solicitud, caducidad y desaparición sobrevenida del objeto.",
+        "Prescripción, renuncia, desistimiento, caducidad y pacto."
+      ],
+      "correcta": 2,
+      "explicacion": "Los cinco supuestos están enumerados en el segundo párrafo del artículo 21.1."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "¿Qué procedimientos relativos al ejercicio de derechos quedan exceptuados de la obligación general de resolver?",
+      "opciones": [
+        "Los sometidos únicamente al deber de declaración responsable o comunicación a la Administración.",
+        "Los que requieran una solicitud acompañada de declaración responsable y resolución autorizatoria.",
+        "Todos aquellos en los que se presente una declaración responsable, aunque se exija autorización previa.",
+        "Los iniciados por comunicación interna entre órganos administrativos."
+      ],
+      "correcta": 0,
+      "explicacion": "La excepción exige que el ejercicio del derecho esté sometido únicamente a declaración responsable o comunicación."
+    },
+    {
+      "ref": "Artículo 21.6",
+      "q": "El incumplimiento de la obligación legal de dictar resolución expresa en plazo dará lugar a:",
+      "opciones": [
+        "La exigencia de responsabilidad disciplinaria, sin perjuicio de la que hubiere lugar conforme a la normativa aplicable.",
+        "La ausencia de responsabilidad si el interesado no interpone recurso.",
+        "La exigencia exclusiva de responsabilidad patrimonial.",
+        "La nulidad automática de todas las actuaciones realizadas."
+      ],
+      "correcta": 0,
+      "explicacion": "El artículo 21.6 prevé responsabilidad disciplinaria sin excluir otras responsabilidades procedentes."
+    },
+    {
+      "ref": "Artículo 21.6",
+      "q": "¿Quiénes son directamente responsables del cumplimiento de la obligación de dictar resolución expresa en plazo, dentro de sus competencias?",
+      "opciones": [
+        "Exclusivamente el superior jerárquico del órgano instructor.",
+        "El personal encargado del despacho de los asuntos y los titulares de los órganos competentes para instruir y resolver.",
+        "Solo el personal encargado de practicar notificaciones.",
+        "Exclusivamente los titulares de los órganos competentes para resolver."
+      ],
+      "correcta": 1,
+      "explicacion": "La responsabilidad alcanza al personal encargado del despacho y a los titulares de los órganos instructores y resolutores."
+    },
+    {
+      "ref": "Artículo 21.5",
+      "q": "¿Qué medida contempla el artículo 21.5 si el número de solicitudes o personas afectadas amenaza el cumplimiento del plazo máximo?",
+      "opciones": [
+        "Habilitar los medios personales y materiales para cumplir con el despacho adecuado y en plazo.",
+        "Suspender automáticamente todos los procedimientos afectados.",
+        "Ampliar necesariamente el plazo máximo en la mitad.",
+        "Eximir al órgano competente de la obligación de resolver."
+      ],
+      "correcta": 0,
+      "explicacion": "La medida prevista en el artículo 21.5 es habilitar medios personales y materiales."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
