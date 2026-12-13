@@ -4,9 +4,9 @@
    Los archivos viven en el repositorio PRIVADO (biblioteca/…) y la lista en biblioteca.json.
    ===================================================================== */
 const BIB = { indice: 'biblioteca.json', dir: 'biblioteca/', limite: 60 * 1024 * 1024, clave: 'ma2_bib', cache: 'ma-bib' };
-const TIPOS = ['Temario', 'Esquema', 'Anexo', 'Test PDF', 'Audio', 'Ley', 'Apuntes', 'Resumen', 'Ejercicios', 'Otro'];
+const TIPOS = ['Temario', 'Esquema', 'Anexo', 'Test PDF', 'Audio', 'Ley', 'Apuntes', 'Resumen', 'Ejercicios', 'Examen', 'Otro'];
 const ixTipo = t => { const i = TIPOS.indexOf(t); return i < 0 ? 98 : i; };   // los tipos propios van después de los de siempre
-const ORIGENES = ['Academia', 'Propio'];
+const ORIGENES = ['Academia', 'BOE', 'Propio'];
 const origenDe = d => (d && d.origen) || 'Propio';           // el material anterior a esta función es tuyo
 const MIME = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4', csv: 'text/csv', md: 'text/markdown', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', xls: 'application/vnd.ms-excel', ods: 'application/vnd.oasis.opendocument.spreadsheet', odp: 'application/vnd.oasis.opendocument.presentation',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', odt: 'application/vnd.oasis.opendocument.text',
@@ -29,10 +29,12 @@ function clasificaNombre(nombre) {
   const m = /^B(\d)\s*-\s*T(\d{1,2})(?!\d)/i.exec(base);
   if (m && ROMANOS[+m[1]]) { r.tema = ROMANOS[+m[1]] + '-' + (+m[2]); r.origen = 'Academia'; }
   else if (/academia/i.test(base)) r.origen = 'Academia';
+  else if (/\bboe\b/i.test(base)) r.origen = 'BOE';
   if (ext === 'mp3' || ext === 'm4a') r.tipo = 'Audio';
   else if (/\btest/i.test(base)) r.tipo = 'Test PDF';
   else if (/esquema/i.test(base)) r.tipo = 'Esquema';
   else if (/anexo/i.test(base)) r.tipo = 'Anexo';
+  else if (/examen|cuestionario|plantilla/i.test(base)) r.tipo = 'Examen';
   else if (/ejercicio|supuesto pr/i.test(base)) r.tipo = 'Ejercicios';
   else if (/resumen/i.test(base)) r.tipo = 'Resumen';
   else if (r.origen === 'Academia' || /temario/i.test(base)) r.tipo = 'Temario';

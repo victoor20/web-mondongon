@@ -397,6 +397,9 @@ ol.pasos li{margin:.4rem 0}
 .ins.sin{border-style:dashed}
 .org{display:inline-block;padding:.08rem .6rem;border-radius:999px;border:1px solid var(--linea2);font:700 .72rem/1.5 var(--sans);color:var(--tinta);white-space:nowrap}
 .fmeta .org.org-academia,.org.org-academia{background:#15803D;border-color:#15803D;color:#FFFFFF}
+.fmeta .org.org-boe,.org.org-boe{background:#9F1239;border-color:#9F1239;color:#FFFFFF}
+.chips.origen .chip.o-boe{border-left:4px solid #9F1239}
+.chips.origen .chip.o-boe.on{background:#9F1239;border-color:#9F1239;color:#FFFFFF}
 .chips.origen .chip.o-academia{border-left:4px solid #15803D}
 .chips.origen .chip.o-academia.on{background:#15803D;border-color:#15803D;color:#FFFFFF}
 .barra .limpiar{min-height:2.25rem;padding:.3rem .8rem;font-size:.82rem}
