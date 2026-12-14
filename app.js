@@ -144,7 +144,7 @@ function refInfo(q) {                                              // [{ n: art�
     else if (ultima) ls = ultima;                                  // «Artículo 5 y 6 de la Ley 40/2015»: el trozo sin norma hereda la anterior
     else if (RE_OTRA.test(p)) return;                              // otra norma (TREBEP, Ley 53/1984…): no cuenta en ninguna estructura
     else ls = defecto;
-    numsArt(p).forEach(n => ls.forEach(norma => out.push({ n: n, norma: norma })));
+    numsArt(p).forEach(n => ls.forEach(norma => out.push({ n: n, norma: (norma === 'LOTC' && n > 102 && n <= 169) ? 'CE' : norma })));   // la LOTC tiene 102 artículos: «Artículo 163 y art. 35 LOTC» es el 163 de la CE
   });
   return out;
 }
