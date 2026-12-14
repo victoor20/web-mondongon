@@ -1,0 +1,35 @@
+{
+  "norma": "TREBEP",
+  "nombre": "Texto Refundido de la Ley del Estatuto Básico del Empleado Público (Real Decreto Legislativo 5/2015)",
+  "corto": "TREBEP",
+  "bloque": "IV",
+  "tema": "IV-1",
+  "ultimo": 100,
+  "titulos": [
+    { "id": "T1", "rn": "I", "titulo": "Título I. Objeto y ámbito de aplicación", "desde": 1, "hasta": 7, "tema": "IV-1" },
+    { "id": "T2", "rn": "II", "titulo": "Título II. Personal al servicio de las Administraciones Públicas", "desde": 8, "hasta": 13, "tema": "IV-1", "grupos": [
+      { "titulo": "Capítulo I. Clases de personal", "desde": 8, "hasta": 12 },
+      { "titulo": "Capítulo II. Personal directivo", "desde": 13, "hasta": 13 }
+    ] },
+    { "id": "T3", "rn": "III", "titulo": "Título III. Derechos y deberes. Código de conducta de los empleados públicos", "desde": 14, "hasta": 54, "tema": "IV-5", "grupos": [
+      { "titulo": "Capítulo I. Derechos de los empleados públicos", "desde": 14, "hasta": 15 },
+      { "titulo": "Capítulo II. Derecho a la carrera profesional y a la promoción interna. La evaluación del desempeño", "desde": 16, "hasta": 20 },
+      { "titulo": "Capítulo III. Derechos retributivos", "desde": 21, "hasta": 30 },
+      { "titulo": "Capítulo IV. Derecho a la negociación colectiva, representación y participación institucional. Derecho de reunión", "desde": 31, "hasta": 46 },
+      { "titulo": "Capítulo V. Derecho a la jornada de trabajo, permisos y vacaciones", "desde": 47, "hasta": 51 },
+      { "titulo": "Capítulo VI. Deberes de los empleados públicos. Código de Conducta", "desde": 52, "hasta": 54 }
+    ] },
+    { "id": "T4", "rn": "IV", "titulo": "Título IV. Adquisición y pérdida de la relación de servicio", "desde": 55, "hasta": 68, "tema": "IV-2", "grupos": [
+      { "titulo": "Capítulo I. Acceso al empleo público y adquisición de la relación de servicio", "desde": 55, "hasta": 62 },
+      { "titulo": "Capítulo II. Pérdida de la relación de servicio", "desde": 63, "hasta": 68 }
+    ] },
+    { "id": "T5", "rn": "V", "titulo": "Título V. Ordenación de la actividad profesional", "desde": 69, "hasta": 84, "tema": "IV-5", "grupos": [
+      { "titulo": "Capítulo I. Planificación de recursos humanos", "desde": 69, "hasta": 71 },
+      { "titulo": "Capítulo II. Estructuración del empleo público", "desde": 72, "hasta": 77 },
+      { "titulo": "Capítulo III. Provisión de puestos de trabajo y movilidad", "desde": 78, "hasta": 84 }
+    ] },
+    { "id": "T6", "rn": "VI", "titulo": "Título VI. Situaciones administrativas", "desde": 85, "hasta": 92, "tema": "IV-4" },
+    { "id": "T7", "rn": "VII", "titulo": "Título VII. Régimen disciplinario", "desde": 93, "hasta": 98, "tema": "IV-6" },
+    { "id": "T8", "rn": "VIII", "titulo": "Título VIII. Cooperación entre las Administraciones Públicas", "desde": 99, "hasta": 100, "tema": "IV-1" }
+  ]
+}

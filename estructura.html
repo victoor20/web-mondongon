@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261265"></script>
+<script src="puerta.js?v=20261266"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261265">
+<link rel="stylesheet" href="style.css?v=20261266">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -30,13 +30,13 @@
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261265"></script>
-<script src="vistas.js?v=20261265"></script>
+<script src="app.js?v=20261266"></script>
+<script src="vistas.js?v=20261266"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
-   para añadir otra norma basta otro archivo, una línea en NORMA_URL y su botón en NORMAS_BLOQUE. */
-const NORMA_URL = { ce: 'estructura-ce.json', lotc: 'estructura-lotc.json', lpac: 'estructura-lpac.json', lrjsp: 'estructura-lrjsp.json' };
-const NORMAS_BLOQUE = { I: [['ce', 'Constitución'], ['lotc', 'LOTC']], III: [['lpac', 'Ley 39/2015'], ['lrjsp', 'Ley 40/2015']] };   // normas de cada bloque (botones del Temario y selector de esta página)
+   para añadir otra norma basta otro archivo y una entrada en NORMAS (app.js). */
+const NORMA_URL = Object.fromEntries(NORMAS.map(z => [z.n, 'estructura-' + z.n + '.json']));
+const NORMAS_BLOQUE = {}; NORMAS.forEach(z => (NORMAS_BLOQUE[z.bloque] = NORMAS_BLOQUE[z.bloque] || []).push([z.n, z.corto]));   // normas de cada bloque (selector de esta página); la tabla NORMAS está en app.js
 const N = (new URLSearchParams(location.search).get('n') || 'ce').toLowerCase();
 const COLORES = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 usaFuente = true;
@@ -95,8 +95,8 @@ async function copia(texto) {
   }
   msg.scrollIntoView({ block: 'nearest' });
 }
-const BOE = { CE: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229', LOTC: 'https://www.boe.es/buscar/act.php?id=BOE-A-1979-23709', LPAC: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565', LRJSP: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10566' };
-const SUF = { LOTC: ' LOTC', LPAC: ' — Ley 39/2015', LRJSP: ' — Ley 40/2015' };   // cómo debe terminar cada referencia de las preguntas nuevas
+const BOE = Object.fromEntries(NORMAS.map(z => [z.id, 'https://www.boe.es/buscar/act.php?id=' + z.boe]));
+const SUF = Object.fromEntries(NORMAS.map(z => [z.id, z.suf]));   // cómo debe terminar cada referencia de las preguntas nuevas
 function promptMas(d, h, x) {
   const tit = EST.titulos.find(z => d >= z.desde && h <= z.hasta), t = _temario.byId[(tit && tit.tema) || EST.tema], b = t ? _temario.bloques.find(bb => bb.temas.indexOf(t) >= 0) : null;
   let max = 0; QA.forEach(z => { const m = /Ampliaci[oó]n\s*0*(\d+)/i.exec(z.q.testTitulo || ''); if (m) max = Math.max(max, +m[1]); });
@@ -262,6 +262,6 @@ $('e-volver').addEventListener('click', ev => {                    // vuelve a l
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261265"></script>
+<script src="temporizador.js?v=20261266"></script>
 </body>
 </html>

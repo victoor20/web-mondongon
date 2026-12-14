@@ -116,8 +116,19 @@ function validateTest(d, temaIds) {
 
 /* ---------- artículos citados en la referencia de una pregunta (para ordenar por Título, Capítulo y Sección) ---------- */
 /* Normas con vista «Estructura». Clave de acierto por artículo en el historial (`ar`): CE = número, LOTC = L+n, Ley 39/2015 = P+n, Ley 40/2015 = S+n. */
-const NORMA_PREF = { CE: '', LOTC: 'L', LPAC: 'P', LRJSP: 'S' }, PREF_NORMA = { L: 'LOTC', P: 'LPAC', S: 'LRJSP' };
-const NOMBRE_NORMA = { CE: 'Constitución', LOTC: 'LOTC', LPAC: 'Ley 39/2015', LRJSP: 'Ley 40/2015' };
+/* REGISTRO ÚNICO de normas con vista «Estructura» (estructura.html). Para añadir otra norma: su estructura-XX.json, una entrada aquí
+   (con `re`: cómo la nombra una referencia; se reconoce solo si la ref la nombra) y listo: botones, selector, claves de acierto y prompt salen de esta tabla.
+   Las cuatro primeras tienen reglas propias en refInfo (norma por defecto según el tema); `pref` es la letra de su clave en el historial (`ar`) y no se repite nunca. */
+const NORMAS = [
+  { id: 'CE', n: 'ce', pref: '', corto: 'Constitución', btn: 'Estructura CE', bloque: 'I', boe: 'BOE-A-1978-31229', suf: '' },
+  { id: 'LOTC', n: 'lotc', pref: 'L', corto: 'LOTC', btn: 'Estructura LOTC', bloque: 'I', boe: 'BOE-A-1979-23709', suf: ' LOTC' },
+  { id: 'LPAC', n: 'lpac', pref: 'P', corto: 'Ley 39/2015', btn: 'Estructura Ley 39/2015', bloque: 'III', boe: 'BOE-A-2015-10565', suf: ' — Ley 39/2015' },
+  { id: 'LRJSP', n: 'lrjsp', pref: 'S', corto: 'Ley 40/2015', btn: 'Estructura Ley 40/2015', bloque: 'III', boe: 'BOE-A-2015-10566', suf: ' — Ley 40/2015' },
+  { id: 'TREBEP', n: 'trebep', pref: 'T', corto: 'TREBEP', btn: 'Estructura TREBEP', bloque: 'IV', boe: 'BOE-A-2015-11719', suf: ' — TREBEP',
+    re: /\bTREBEP\b|\bEBEP\b|Estatuto B[áa]sico del Empleado P[úu]blico|(?:RDLeg|Real Decreto Legislativo|\bRDL)\s*5\s*\/\s*2015/i }
+];
+const NORMA_PREF = Object.fromEntries(NORMAS.map(z => [z.id, z.pref])), PREF_NORMA = Object.fromEntries(NORMAS.filter(z => z.pref).map(z => [z.pref, z.id]));
+const NOMBRE_NORMA = Object.fromEntries(NORMAS.map(z => [z.id, z.corto]));
 const claveArt = r => NORMA_PREF[r.norma] + r.n;
 const RE_LPAC = /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b|\bley\s*39\b/i, RE_LRJSP = /\b40\s*\/\s*2015\b|\bLRJSP\b|\bley\s*40\b/i;
 const RE_LOTC = /LOTC|Ley Org[áa]nica\s*2\/1979/i, RE_CE = /\bCE\b|[Cc]onstituci[oó]n/;
@@ -127,22 +138,23 @@ function numsArt(s) {                                              // «47.1 y 4
   let m; while ((m = re.exec(limpio))) out.add(+m[1]);
   return [...out];
 }
-function refInfo(q) {                                              // [{ n: artículo, norma: 'CE' | 'LOTC' | 'LPAC' | 'LRJSP' }]
+function refInfo(q) {                                              // [{ n: artículo, norma: id de NORMAS ('CE', 'LOTC', 'LPAC', 'LRJSP', 'TREBEP'…) }]
   const ref = String(q.ref || ''), tit = String(q.testTitulo || ''), tema = String(q.tema || ''), out = [];
   const lotcTest = RE_LOTC.test(tit) || (/LOTC/i.test(ref) && !/\bCE\b/.test(ref));
   const conBloque = /^[IVX]+-\d+$/.test(tema), enLeyes = /^III-[0-3]$/.test(tema);
   const defecto = enLeyes ? (/Ley 40\b|40\/2015|LRJSP|R[ée]gimen Jur[ií]dico del Sector/i.test(tit) ? ['LRJSP'] : ['LPAC'])    // sin norma en la ref: Ley 39 salvo que el test hable de la 40
     : (!conBloque || /^I-[0-59]$/.test(tema)) ? [lotcTest ? 'LOTC' : 'CE'] : [];                                                     // bloques II, IV, V, VI y otros temas del I: sin norma explícita no es CE
   let ultima = null;
-  ref.split(/\s*;\s*|\s+y\s+(?=art[íi]culos?\b|art\.)|(?<=(?:\b\d{2}\s*\/\s*\d{4}|\b(?:LPAC|LRJSP|LOTC|CE)\b)[^;]*)\s+y\s+(?=\d[\d.a-z]*\s+(?:de\s+la\s+)?(?:ley|LPAC|LRJSP|CE|LOTC)\b)/i).forEach(p => {
+  ref.split(/\s*;\s*|\s+y\s+(?=art[íi]culos?\b|art\.)|(?<=(?:\b\d{2}\s*\/\s*\d{4}|\b(?:LPAC|LRJSP|LOTC|CE|TREBEP)\b)[^;]*)\s+y\s+(?=\d[\d.a-z]*\s+(?:de\s+la\s+|del\s+)?(?:ley|LPAC|LRJSP|CE|LOTC|TREBEP)\b)/i).forEach(p => {
     if (/disposici|\bD[AFT]\b/i.test(p)) return;
     let ls = [];
+    NORMAS.forEach(z => { if (z.re && z.re.test(p)) ls.push(z.id); });   // normas añadidas al registro: solo cuentan si la ref las nombra
     if (RE_LPAC.test(p)) ls.push('LPAC');
     if (RE_LRJSP.test(p)) ls.push('LRJSP');
     if (RE_LOTC.test(p)) ls.push('LOTC'); else if (RE_CE.test(p)) ls.push('CE');
     if (ls.length) ultima = ls;
+    else if (RE_OTRA.test(p)) return;                              // otra norma (Ley 53/1984, RD 33/1986…): no cuenta en ninguna estructura (y no hereda la anterior: «art. 95.2.n TREBEP y art. 7.1.k RD 33/1986»)
     else if (ultima) ls = ultima;                                  // «Artículo 5 y 6 de la Ley 40/2015»: el trozo sin norma hereda la anterior
-    else if (RE_OTRA.test(p)) return;                              // otra norma (TREBEP, Ley 53/1984…): no cuenta en ninguna estructura
     else ls = defecto;
     numsArt(p).forEach(n => ls.forEach(norma => out.push({ n: n, norma: (norma === 'LOTC' && n > 102 && n <= 169) ? 'CE' : norma })));   // la LOTC tiene 102 artículos: «Artículo 163 y art. 35 LOTC» es el 163 de la CE
   });
