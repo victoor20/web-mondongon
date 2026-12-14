@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261259"></script>
+<script src="puerta.js?v=20261260"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Añadir test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261259">
+<link rel="stylesheet" href="style.css?v=20261260">
 </head>
 <body data-pagina="tests" data-angosto>
 <div class="wrap">
@@ -34,6 +34,17 @@
       <input type="file" id="file" accept=".md,.txt,.json,.pdf,text/plain,text/markdown,application/json,application/pdf" class="hide">
     </div>
     <div id="resultado"></div>
+
+    <details class="mas" id="masivo">
+      <summary>Subir varios tests de golpe (.json)</summary>
+      <p class="fine">Elige varios archivos JSON ya preparados (con título, tema, fecha y origen dentro). Cada uno se guarda como «fecha_título.json»; los de origen Academia o INAP van al repositorio privado. Los que ya existan no se sobrescriben.</p>
+      <div class="acciones">
+        <button type="button" class="btn ghost" id="pickmulti">Elegir archivos…</button>
+        <button type="button" class="btn" id="pubmulti" disabled>Publicar todos</button>
+        <input type="file" id="filemulti" accept=".json,application/json" multiple class="hide">
+      </div>
+      <div id="multi-msg" class="fine" style="margin-top:.6rem"></div>
+    </details>
 
     <details class="mas">
       <summary>Pasar capturas de la academia a JSON</summary>
@@ -103,7 +114,7 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
       <div class="campo"><label for="fecha">Fecha del test</label><input type="date" id="fecha"></div>
     </div>
     <div class="campo"><label for="fuente">Origen (herramienta que lo creó)</label><input type="text" id="fuente" list="lista-fuentes" autocomplete="off" placeholder="ChatGPT"><datalist id="lista-fuentes"></datalist></div>
-    <p class="fine hide" id="priv-nota">Origen Academia: este test se guarda en tu repositorio privado y no se publica en la web abierta. Se ve en Tests con el token de este dispositivo.</p>
+    <p class="fine hide" id="priv-nota">Origen Academia o INAP: este test se guarda en tu repositorio privado y no se publica en la web abierta. Se ve en Tests con el token de este dispositivo.</p>
     <div class="campo"><label for="fname">Nombre del archivo</label><input type="text" id="fname" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
     <div class="acciones">
       <button type="button" class="btn" id="pub">Publicar</button>
@@ -137,7 +148,7 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
   </section>
 </div>
 
-<script src="app.js?v=20261259"></script>
+<script src="app.js?v=20261260"></script>
 <script>
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
@@ -408,6 +419,47 @@ $('pub').addEventListener('click', async () => {
   } finally { btn.disabled = false; }
 });
 
+/* ---------- subida de varios tests a la vez ---------- */
+{
+  let lote = [];
+  const mm = (t, mal) => { const m = $('multi-msg'); m.replaceChildren(); m.style.color = mal ? 'var(--mal)' : ''; m.textContent = t; return m; };
+  $('pickmulti').addEventListener('click', () => $('filemulti').click());
+  $('filemulti').addEventListener('change', async e => {
+    lote = []; const malos = [], files = [...e.target.files]; e.target.value = '';
+    for (const f of files) {
+      try {
+        const d = JSON.parse(stripFences(await f.text()));
+        const v = validateTest(d, temaIdSet());
+        if (v.errors.length) { malos.push(f.name + ': ' + v.errors[0]); continue; }
+        const fecha = d.fecha || new Date().toISOString().slice(0, 10);
+        lote.push({ d, name: `${fecha}_${slug(d.titulo)}.json`, priv: esAcademia(d.fuente) });
+      } catch (err) { malos.push(f.name + ': no es un JSON válido'); }
+    }
+    const m = mm(`${lote.length} listos para publicar` + (malos.length ? `, ${malos.length} con problemas` : '') + '.', !lote.length);
+    if (malos.length) { const u = el('ul'); malos.slice(0, 8).forEach(t => u.append(el('li', '', t))); m.append(u); }
+    $('pubmulti').disabled = !lote.length;
+  });
+  $('pubmulti').addEventListener('click', async () => {
+    if (!getToken()) { mm('Primero configura la publicación directa en el recuadro de abajo.', true); $('cfgdet').open = true; return; }
+    const btn = $('pubmulti'); btn.disabled = true; let ok = 0; const ya = [], fallos = [];
+    try {
+      for (let i = 0; i < lote.length; i++) {
+        const t = lote[i]; mm(`Publicando ${i + 1} de ${lote.length}…`);
+        const g = await fetch(ghUrl(t.name, t.priv), { headers: ghHeaders() });
+        if (g.status === 200) { ya.push(t.d.titulo); continue; }
+        if (g.status !== 404) { fallos.push(t.d.titulo + ' (' + ghError(g.status) + ')'); if (g.status === 401 || g.status === 403) break; continue; }
+        const p = await fetch(ghUrl(t.name, t.priv), { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'Añadir test: ' + t.d.titulo, content: b64utf8(JSON.stringify(t.d, null, 2) + '\n') }) });
+        if (p.ok) ok++; else { fallos.push(t.d.titulo + ' (' + ghError(p.status) + ')'); if (p.status === 401 || p.status === 403) break; }
+      }
+      try { sessionStorage.removeItem(LS.list); } catch (e) { /* nada */ }
+      if (lote.some(t => t.priv)) { localStorage.removeItem(PRIV.t); await privRefrescar(true); }
+    } catch (e) { fallos.push('No he podido conectar con GitHub.'); }
+    const m = mm(`Guardados ${ok}` + (ya.length ? `, ya existían ${ya.length}` : '') + (fallos.length ? `, con error ${fallos.length}` : '') + '. ', !!fallos.length);
+    if (fallos.length) { const u = el('ul'); fallos.slice(0, 6).forEach(t => u.append(el('li', '', t))); m.append(u); }
+    else { const a = el('a', '', 'Ir a Tests'); a.href = 'tests.html'; m.append(a); }
+    lote = []; btn.disabled = true;
+  });
+}
 $('fuente').addEventListener('input', () => $('priv-nota').classList.toggle('hide', !esAcademia($('fuente').value)));
 $('fuente').addEventListener('change', () => $('priv-nota').classList.toggle('hide', !esAcademia($('fuente').value)));
 // al pegar el documento, se lee solo

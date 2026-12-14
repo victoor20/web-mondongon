@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261259"></script>
+<script src="puerta.js?v=20261260"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261259">
+<link rel="stylesheet" href="style.css?v=20261260">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -160,8 +160,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261259"></script>
-<script src="descarga.js?v=20261259"></script>
+<script src="app.js?v=20261260"></script>
+<script src="descarga.js?v=20261260"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -383,7 +383,7 @@ async function pintaIntento(box, x) {
 }
 function cardIntento(q, d, i) {
   const st = d[1] < 0 ? 'blank' : d[2] ? 'correct' : 'wrong', card = el('article', 'hoja rev'), head = el('div', 'rh');
-  head.append(el('h3', '', `${i}. ${q ? q.q : 'Pregunta modificada o retirada del test'}`), el('span', 'est ' + st, st === 'correct' ? 'Acierto' : st === 'wrong' ? 'Error' : 'En blanco'));
+  head.append(el('h3', '', `${i}. ${q ? String(q.q).split('\n\n').pop() : 'Pregunta modificada o retirada del test'}`), el('span', 'est ' + st, st === 'correct' ? 'Acierto' : st === 'wrong' ? 'Error' : 'En blanco'));
   card.append(head);
   if (!q) return card;
   if (st === 'blank') card.append(el('p', 'lin bad', 'No respondiste esta pregunta.'));
@@ -514,7 +514,7 @@ function renderQuestions() {
     const head = el('div', 'qhead');
     head.append(el('span', 'qn', `Pregunta ${i + 1} de ${exam.length}`));
     if (item.ref) head.append(el('span', 'qref', item.ref));
-    card.append(head, el('h3', 'qtext', item.q));
+    { const tr = String(item.q).split('\n\n'), pq = tr.pop(); card.append(head); if (tr.length) card.append(el('div', 'qcaso', tr.join('\n\n'))); card.append(el('h3', 'qtext', pq)); }
     const opts = el('div', 'opts'), msg = el('span', 'tip hide', 'Máximo 3 estrellas por pregunta: quita una para marcar otra.');
     msg.setAttribute('role', 'status');
     const blankBtn = el('button', 'blankbtn', 'Dejar en blanco'); blankBtn.type = 'button'; blankBtn.title = 'Quita tu respuesta de esta pregunta';
@@ -646,7 +646,7 @@ function renderReview() {
     if (['wrong', 'blank', 'correct'].includes(filtro) && st !== filtro) return;
     found++;
     const card = el('article', 'hoja rev'), head = el('div', 'rh');
-    head.append(el('h3', '', `${i + 1}. ${q.q}`), el('span', 'est ' + st, st === 'correct' ? 'Correcta' : st === 'wrong' ? 'Incorrecta' : 'En blanco'));
+    head.append(el('h3', '', `${i + 1}. ${String(q.q).split('\n\n').pop()}`), el('span', 'est ' + st, st === 'correct' ? 'Correcta' : st === 'wrong' ? 'Incorrecta' : 'En blanco'));
     if (q.stars.length) head.append(el('span', 'est duda', st === 'correct' ? 'Correcta con duda' : 'Con duda'));
     card.append(head);
     if (st === 'blank') card.append(el('p', 'lin bad', 'No respondiste esta pregunta.'));

@@ -10,7 +10,7 @@ const CFG = {
   datos: { repo: 'mondongon-datos', path: 'progreso.json' },   // repositorio PRIVADO donde se sincroniza tu progreso
   fuenteAntigua: 'ChatGPT'                                       // origen que se asume en los tests que no lo indican
 };
-const FUENTES = ['ChatGPT', 'Claude', 'Gemini', 'Propio', 'Academia'];
+const FUENTES = ['ChatGPT', 'Claude', 'Gemini', 'Propio', 'Academia', 'INAP'];
 // ----------------------------------------------------------------------
 
 const LS = { hist: 'ma2_historial', err: 'ma2_errores', list: 'ma2_lista', dud: 'ma2_dudosas', notas: 'ma2_notas', prefs: 'ma2_prefs', bloc: 'ma2_bloc', curso: 'ma2_curso:', cursoT: 'ma2_cursos_t', bloc2: 'ma2_bloc2', sync: 'ma2_sync', estudio: 'ma2_estudio', libres: 'ma2_libres', tarjetas: 'ma2_tarjetas', itin: 'ma2_itin', apuntes: 'ma2_apuntes', pers: 'ma2_pers' };
@@ -276,7 +276,7 @@ function ghError(status) {
    No están en la web pública. Con el token de este dispositivo se listan, se bajan y se guardan en este
    dispositivo (Cache Storage 'ma-priv') para poder usarlos sin conexión. Sin token no aparecen. */
 const PRIV = { dir: 'tests-academia', cache: 'ma-priv', meta: 'ma2_privcat', t: 'ma2_privcat_t', espera: 120000 };
-const esAcademia = f => String(f || '').trim().toLowerCase() === 'academia';
+const esAcademia = f => /^(academia|inap)$/.test(String(f || '').trim().toLowerCase());   // orígenes que se guardan en el repositorio privado
 const privMeta = () => jget(localStorage, PRIV.meta, {});               // id -> { sha, item } (solo metadatos; el test va en la caché)
 const privKey = id => new Request(location.origin + '/__priv/' + id);
 const privItems = () => (getToken() ? Object.values(privMeta()).filter(m => m && m.item).map(m => m.item) : []);

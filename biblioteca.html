@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261259"></script>
+<script src="puerta.js?v=20261260"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261259">
+<link rel="stylesheet" href="style.css?v=20261260">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261259"></script>
-<script src="vistas.js?v=20261259"></script>
-<script src="biblioteca.js?v=20261259"></script>
+<script src="app.js?v=20261260"></script>
+<script src="vistas.js?v=20261260"></script>
+<script src="biblioteca.js?v=20261260"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -678,7 +678,7 @@ async function renderNotas(forzar) {
     const g = el('details', 'nt-g'), tt = _temario.byId[t], num = grupos[t].length;
     g.dataset.b = bloqueOf(t) || 'x'; g.dataset.t = t; g.open = ab.has(t);
     const h = el('summary', 'notas-t nt-sum');
-    if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'Sin tema'));
+    if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'En general'));
     h.append(el('span', 'notas-n', num + (num === 1 ? ' nota' : ' notas')));
     h.addEventListener('click', () => setTimeout(() => {            // recuerda qué temas has abierto (no mientras hay un filtro)
       if (!$('n-q').value && !$('n-fet').value) { if (g.open) ab.add(t); else ab.delete(t); }
@@ -910,7 +910,7 @@ function renderTarjetas() {
   todas.forEach(k => { const t = tjTema(k); if (temas.indexOf(t) < 0) temas.push(t); });
   const orden = Object.keys(_temario.byId); temas.sort((a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999));
   sel.replaceChildren(new Option('Todos los temas', ''));
-  temas.forEach(t => sel.append(new Option(t === 'General' ? 'Sin tema' : temaLabel(t), t)));
+  temas.forEach(t => sel.append(new Option(t === 'General' ? 'En general' : temaLabel(t), t)));
   sel.value = temas.indexOf(prev) >= 0 ? prev : '';
   const ets = tjEtiquetas(); if (tjEtq && ets.indexOf(tjEtq) < 0) tjEtq = '';
   const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
@@ -939,8 +939,8 @@ function renderTarjetas() {
   const grupoTema = (t, l, bq) => {
     const g = el('details', 'nt-g fc-tm'), tt = _temario.byId[t], h = el('summary', 'notas-t nt-sum');
     g.dataset.b = bq; g.dataset.t = t; g.open = activo || tjAb.has(t);
-    if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'Sin tema'));
-    const bt = botones(l, tt ? 'este tema' : 'las tarjetas sin tema', true);
+    if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'En general'));
+    const bt = botones(l, tt ? 'este tema' : 'las tarjetas generales', true);
     h.append(bt.b1, prog(l), el('span', 'notas-n', resumen(l)));
     h.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (g.open) tjAb.add(t); else tjAb.delete(t); tjGuardaUi(); } etiquetaAbrir(); }, 0));
     const gr = el('div', 'fc-grid'); l.forEach(k => gr.append(itemTj(k)));
@@ -1059,7 +1059,7 @@ function pintaEst() {
   const n = est.ids.length, cuenta = v => Object.keys(est.res).filter(x => est.res[x] === v).length;
   const top = el('div', 'fc-top'), salir = el('button', 'btn small ghost', 'Salir'), ed = el('button', 'mini', 'Editar'), t = tjTema(k);
   salir.type = 'button'; ed.type = 'button'; salir.addEventListener('click', cierraEst); ed.addEventListener('click', () => abreTj(k));
-  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', t === 'General' ? 'Sin tema' : temaLabel(t)), ed);
+  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', t === 'General' ? 'En general' : temaLabel(t)), ed);
   const barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round((est.i + 1) / n * 100) + '%'; barra.append(bi);
   const c = carta(k, true);
   let x0 = null;                                                    // deslizar con el dedo: izquierda = siguiente, derecha = anterior
@@ -1109,6 +1109,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261259"></script>
+<script src="temporizador.js?v=20261260"></script>
 </body>
 </html>

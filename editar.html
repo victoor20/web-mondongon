@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261259"></script>
+<script src="puerta.js?v=20261260"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Editar test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261259">
+<link rel="stylesheet" href="style.css?v=20261260">
 </head>
 <body data-pagina="tests" data-angosto>
 <div class="wrap">
@@ -56,7 +56,7 @@
   </div>
 </div>
 
-<script src="app.js?v=20261259"></script>
+<script src="app.js?v=20261260"></script>
 <script>
 const ID = new URLSearchParams(location.search).get('t');
 let data = null, oldQs = [], baseCanon = '', tarjetas = [], sucio = false, uid = 0, esPriv = false;
@@ -164,7 +164,7 @@ async function pedirArchivo() {
 $('guardar').addEventListener('click', async () => {
   const r = recoger(); if (!r || !validar(r.out)) return;
   if (!getToken()) { const m = setMsg('Para guardar hace falta el token de GitHub de este dispositivo. '); const a = el('a', '', 'Configurarlo'); a.href = 'nuevo.html'; m.append(a, '. Mientras tanto puedes descargar el JSON.'); return; }
-  if (!esPriv && esAcademia(r.out.fuente)) { setMsg('Los tests de la academia se guardan en privado. Créalo de nuevo desde «Añadir test» con origen Academia y elimina este.', 'mal'); return; }
+  if (!esPriv && esAcademia(r.out.fuente)) { setMsg('Los tests de la academia o del INAP se guardan en privado. Créalo de nuevo desde «Añadir test» con ese origen y elimina este.', 'mal'); return; }
   const btn = $('guardar'); btn.disabled = true; setMsg('Guardando…');
   try {
     const f = await pedirArchivo(); if (f.error) { setMsg(f.error, 'mal'); return; }
