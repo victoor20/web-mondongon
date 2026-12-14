@@ -121,7 +121,7 @@ const NOMBRE_NORMA = { CE: 'Constitución', LOTC: 'LOTC', LPAC: 'Ley 39/2015', L
 const claveArt = r => NORMA_PREF[r.norma] + r.n;
 const RE_LPAC = /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b|\bley\s*39\b/i, RE_LRJSP = /\b40\s*\/\s*2015\b|\bLRJSP\b|\bley\s*40\b/i;
 const RE_LOTC = /LOTC|Ley Org[áa]nica\s*2\/1979/i, RE_CE = /\bCE\b|[Cc]onstituci[oó]n/;
-const RE_OTRA = /\b\d{1,3}\s*\/\s*\d{4}\b|TREBEP|\bRDL?\b|\bRDLeg\b|Real Decreto|\bLO\s*\d|\bLGP\b|\bLCSP\b|\bLBRL\b|\bLOPJ\b|\bTUE\b|\bTFUE\b/;
+const RE_OTRA = /\b\d{1,3}\s*\/\s*\d{4}\b|TREBEP|\bRDL?\b|\bRDLeg\b|Real Decreto|\bLO\s*\d|\bLGP\b|\bLCSP\b|\bLBRL\b|\bLOPJ\b|\bTUE\b|\bTFUE\b|C[óo]digo\s+(?:Civil|Penal)/;
 function numsArt(s) {                                              // «47.1 y 48.1» -> [47, 48]; «9.3, 11.3, 12.2 y 13.2» -> [9, 11, 12, 13]
   const limpio = s.replace(/\b\d{1,3}\s*\/\s*\d{4}\b/g, ' ').replace(/\bleyes?\s+(?:org[áa]nica\s+)?\d+\b/ig, ' '), out = new Set(), re = /(?<![\d.])(?<!\d\s?[–-])(\d{1,3})(?!\d)/g;
   let m; while ((m = re.exec(limpio))) out.add(+m[1]);
