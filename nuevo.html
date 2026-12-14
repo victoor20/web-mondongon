@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261260"></script>
+<script src="puerta.js?v=20261261"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Añadir test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261260">
+<link rel="stylesheet" href="style.css?v=20261261">
 </head>
 <body data-pagina="tests" data-angosto>
 <div class="wrap">
@@ -31,13 +31,13 @@
       <button type="button" class="btn ghost" id="pick">Subir archivo</button>
       <button type="button" class="btn ghost" id="pickpdf">Subir PDF de la academia</button>
       <input type="file" id="filepdf" accept=".pdf,application/pdf" class="hide">
-      <input type="file" id="file" accept=".md,.txt,.json,.pdf,text/plain,text/markdown,application/json,application/pdf" class="hide">
+      <input type="file" id="file" accept=".md,.txt,.json,.pdf,text/plain,text/markdown,application/json,application/pdf" multiple class="hide">
     </div>
     <div id="resultado"></div>
 
     <details class="mas" id="masivo">
       <summary>Subir varios tests de golpe (.json)</summary>
-      <p class="fine">Elige varios archivos JSON ya preparados (con título, tema, fecha y origen dentro). Cada uno se guarda como «fecha_título.json»; los de origen Academia o INAP van al repositorio privado. Los que ya existan no se sobrescriben.</p>
+      <p class="fine">También puedes elegir varios a la vez con «Subir archivo» de arriba. Elige varios archivos JSON ya preparados (con título, tema, fecha y origen dentro). Cada uno se guarda como «fecha_título.json»; los de origen Academia o INAP van al repositorio privado. Los que ya existan no se sobrescriben.</p>
       <div class="acciones">
         <button type="button" class="btn ghost" id="pickmulti">Elegir archivos…</button>
         <button type="button" class="btn" id="pubmulti" disabled>Publicar todos</button>
@@ -148,7 +148,7 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
   </section>
 </div>
 
-<script src="app.js?v=20261260"></script>
+<script src="app.js?v=20261261"></script>
 <script>
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
@@ -311,6 +311,7 @@ async function lanzaPdf(f) {
 $('filepdf').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) lanzaPdf(f); });
 $('pick').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => {
+  if (e.target.files.length > 1 && window.procesaLote) { const fs = [...e.target.files]; e.target.value = ''; $('masivo').open = true; window.procesaLote(fs); $('masivo').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }   // varios a la vez: van por la subida múltiple
   const f = e.target.files[0]; if (!f) return;
   if (/\.pdf$/i.test(f.name)) { e.target.value = ''; lanzaPdf(f); return; }     // un solo botón: los PDF también
   const fr = new FileReader();
@@ -422,10 +423,10 @@ $('pub').addEventListener('click', async () => {
 /* ---------- subida de varios tests a la vez ---------- */
 {
   let lote = [];
-  const mm = (t, mal) => { const m = $('multi-msg'); m.replaceChildren(); m.style.color = mal ? 'var(--mal)' : ''; m.textContent = t; return m; };
+  const mm = (t, mal) => { const m = $('multi-msg'); m.replaceChildren(); m.style.color = mal ? 'var(--ko)' : ''; m.textContent = t; return m; };
   $('pickmulti').addEventListener('click', () => $('filemulti').click());
-  $('filemulti').addEventListener('change', async e => {
-    lote = []; const malos = [], files = [...e.target.files]; e.target.value = '';
+  async function procesaLote(files) {
+    lote = []; const malos = [];
     for (const f of files) {
       try {
         const d = JSON.parse(stripFences(await f.text()));
@@ -438,7 +439,9 @@ $('pub').addEventListener('click', async () => {
     const m = mm(`${lote.length} listos para publicar` + (malos.length ? `, ${malos.length} con problemas` : '') + '.', !lote.length);
     if (malos.length) { const u = el('ul'); malos.slice(0, 8).forEach(t => u.append(el('li', '', t))); m.append(u); }
     $('pubmulti').disabled = !lote.length;
-  });
+  }
+  window.procesaLote = procesaLote;
+  $('filemulti').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; procesaLote(fs); });
   $('pubmulti').addEventListener('click', async () => {
     if (!getToken()) { mm('Primero configura la publicación directa en el recuadro de abajo.', true); $('cfgdet').open = true; return; }
     const btn = $('pubmulti'); btn.disabled = true; let ok = 0; const ya = [], fallos = [];

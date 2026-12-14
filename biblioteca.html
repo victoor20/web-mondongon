@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261260"></script>
+<script src="puerta.js?v=20261261"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261260">
+<link rel="stylesheet" href="style.css?v=20261261">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261260"></script>
-<script src="vistas.js?v=20261260"></script>
-<script src="biblioteca.js?v=20261260"></script>
+<script src="app.js?v=20261261"></script>
+<script src="vistas.js?v=20261261"></script>
+<script src="biblioteca.js?v=20261261"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -234,7 +234,7 @@ function renderOrigenMat() {
   const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), tr = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   ico.setAttribute('viewBox', '0 0 24 24'); ico.setAttribute('aria-hidden', 'true'); ico.setAttribute('class', 'bg-i');
   tr.setAttribute('d', 'M3 6.5A1.5 1.5 0 0 1 4.5 5h4.4l2 2.2h8.6A1.5 1.5 0 0 1 21 8.7v8.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z'); ico.append(tr);
-  const tx = el('span', 'bg-t'); tx.append(el('b', '', 'Recursos generales'), el('small', '', 'Material sin tema: análisis de exámenes, academia…'));
+  const tx = el('span', 'bg-t'); tx.append(el('b', '', 'Recursos generales'));
   g.append(ico, tx, el('span', 'bg-n', String(ng)));
   g.title = 'Documentos sin tema: análisis de exámenes, material de la academia…'; g.setAttribute('aria-pressed', String(vista.sub === 'general'));
   g.addEventListener('click', () => irA('material/general'));
@@ -450,7 +450,22 @@ function vistaBloque(box, sub) {
     pinta();
   };
   if (general) {
-    const c = el('div', 'bib-tb'); listaDocs(c, docs.filter(esGeneral), 'general', ''); w.append(c);
+    const esInap = d => origenDe(d) === 'INAP', gen = docs.filter(esGeneral), inap = gen.filter(esInap);
+    if (inap.length) {                                             // exámenes del INAP: una carpeta con una subcarpeta por año
+      const raiz = el('details', 'bib-carp'), sm = el('summary'), cu = el('div', 'cuerpo'), años = {};
+      raiz.open = !!abierto['carp-inap']; raiz.addEventListener('toggle', () => { abierto['carp-inap'] = raiz.open; });
+      sm.append(el('b', '', 'Exámenes INAP'), el('span', 'n', plural(inap.length, 'documento', 'documentos'))); raiz.append(sm, cu);
+      inap.forEach(d => { const m = /\b(?:19|20)\d{2}\b/.exec(d.titulo || ''), y = m ? m[0] : 'Otros'; (años[y] || (años[y] = [])).push(d); });
+      Object.keys(años).sort((a, b) => (a === 'Otros') - (b === 'Otros') || b.localeCompare(a)).forEach(y => {
+        const sub = el('details', 'bib-carp sub'), s2 = el('summary'), c2 = el('div', 'cuerpo');
+        sub.open = !!abierto['carp-inap-' + y]; sub.addEventListener('toggle', () => { abierto['carp-inap-' + y] = sub.open; });
+        s2.append(el('b', '', y === 'Otros' ? 'Otros' : 'Convocatoria ' + y), el('span', 'n', plural(años[y].length, 'documento', 'documentos'))); sub.append(s2, c2);
+        años[y].sort((a, b) => String(a.titulo).localeCompare(String(b.titulo), 'es', { numeric: true })).forEach(d => c2.append(filaDoc(d)));
+        cu.append(sub);
+      });
+      w.append(raiz);
+    }
+    const c = el('div', 'bib-tb'); listaDocs(c, gen.filter(d => !esInap(d)), 'general', ''); w.append(c);
   } else {
     const cf = seccConf(b.id);                                     // orden y visibilidad de Ejercicios, Tests y Apuntes en este bloque
     temasConGeneral(b).forEach(t => {
@@ -1109,6 +1124,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261260"></script>
+<script src="temporizador.js?v=20261261"></script>
 </body>
 </html>
