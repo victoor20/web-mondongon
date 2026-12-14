@@ -1,0 +1,368 @@
+{
+  "titulo": "Test 02 — PAC 3: Términos, plazos, obligación de resolver, suspensión y silencio administrativo",
+  "tema": "III-3",
+  "fecha": "2026-12-14",
+  "preguntas": [
+    {
+      "ref": "Artículo 29",
+      "q": "De conformidad con la Ley 39/2015, los términos y plazos establecidos en esta u otras leyes obligan:",
+      "opciones": [
+        "Únicamente a los titulares de los órganos competentes para resolver y a los interesados.",
+        "A las autoridades y al personal al servicio de las Administraciones Públicas competentes para la tramitación de los asuntos, así como a los interesados.",
+        "Al personal encargado de instruir los procedimientos, pero no a los interesados cuando el procedimiento se inicie de oficio.",
+        "A las autoridades competentes para resolver, siendo potestativo su cumplimiento para el resto del personal."
+      ],
+      "correcta": 1,
+      "explicacion": "Obligan tanto a las autoridades y personal competente para tramitar como a los interesados."
+    },
+    {
+      "ref": "Artículo 21.3",
+      "q": "En un procedimiento cuya normativa reguladora no establece un plazo máximo para notificar la resolución expresa, dicho plazo será de:",
+      "opciones": [
+        "Seis meses.",
+        "Un mes.",
+        "Tres meses.",
+        "Treinta días hábiles."
+      ],
+      "correcta": 2,
+      "explicacion": "A falta de plazo fijado por la norma reguladora, se aplica el plazo supletorio de tres meses."
+    },
+    {
+      "ref": "Artículo 22.2.c",
+      "q": "Conforme al artículo 22 de la Ley 39/2015, ¿cuál de los siguientes supuestos determina obligatoriamente la suspensión del plazo máximo para resolver y notificar?",
+      "opciones": [
+        "La solicitud de informes preceptivos a un órgano de distinta Administración.",
+        "La realización de pruebas técnicas propuestas por los interesados.",
+        "La necesidad de obtener un pronunciamiento previo de un órgano jurisdiccional.",
+        "La recusación promovida por los interesados durante la tramitación del procedimiento."
+      ],
+      "correcta": 3,
+      "explicacion": "La recusación determina suspensión obligatoria; los otros tres supuestos son potestativos."
+    },
+    {
+      "ref": "Artículo 30.1",
+      "q": "Salvo que por ley o en el Derecho de la Unión Europea se disponga otro cómputo, cuando los plazos se señalen por horas:",
+      "opciones": [
+        "Se entenderán hábiles todas las horas que formen parte de un día hábil y no podrán tener una duración superior a veinticuatro horas.",
+        "Se entenderán hábiles exclusivamente las horas comprendidas dentro del horario de apertura de las oficinas administrativas.",
+        "Se entenderán naturales y podrán alcanzar una duración máxima de cuarenta y ocho horas.",
+        "Se entenderán hábiles y comenzarán a computarse desde la primera hora del día siguiente a la notificación."
+      ],
+      "correcta": 0,
+      "explicacion": "Todas las horas de un día hábil son hábiles; si el plazo supera 24 horas se expresará en días."
+    },
+    {
+      "ref": "Artículo 24.1",
+      "q": "En un procedimiento iniciado a solicitud del interesado se produce el vencimiento del plazo máximo sin haberse notificado resolución expresa. Como regla general:",
+      "opciones": [
+        "Se producirá la caducidad del procedimiento.",
+        "El interesado podrá entender desestimada su solicitud.",
+        "El interesado podrá entender estimada su solicitud, salvo las excepciones legalmente previstas.",
+        "La solicitud se entenderá estimada únicamente cuando una norma con rango de ley lo establezca expresamente."
+      ],
+      "correcta": 2,
+      "explicacion": "La regla general a solicitud del interesado es el silencio estimatorio, salvo excepciones."
+    },
+    {
+      "ref": "Artículo 32.1",
+      "q": "La Administración concede un plazo de trámite de 12 días. Conforme al artículo 32.1, ¿cuál será la ampliación máxima que podrá concederse con carácter general?",
+      "opciones": [
+        "Doce días adicionales.",
+        "Seis días adicionales.",
+        "Cuatro días adicionales.",
+        "Ocho días adicionales."
+      ],
+      "correcta": 1,
+      "explicacion": "La ampliación no puede exceder de la mitad del plazo original: seis días."
+    },
+    {
+      "ref": "Artículo 21.1",
+      "q": "¿Cuál de las siguientes circunstancias constituye una excepción a la obligación de dictar resolución expresa prevista en el artículo 21.1?",
+      "opciones": [
+        "La prescripción.",
+        "El desistimiento de la solicitud.",
+        "La desaparición sobrevenida del objeto del procedimiento.",
+        "La terminación del procedimiento por pacto o convenio."
+      ],
+      "correcta": 3,
+      "explicacion": "La terminación por pacto o convenio es una excepción; los demás casos requieren resolución declarativa."
+    },
+    {
+      "ref": "Artículo 31.2.b",
+      "q": "Un interesado presenta electrónicamente un documento en un día inhábil. A efectos del cumplimiento de un plazo fijado en días hábiles, salvo que una norma permita expresamente la recepción en día inhábil, se entenderá presentado:",
+      "opciones": [
+        "En la primera hora del primer día hábil siguiente.",
+        "En la última hora del día inhábil en que se haya presentado.",
+        "En el primer día hábil siguiente, conservando a efectos del cómputo la misma hora de presentación.",
+        "En la primera hora del día natural siguiente."
+      ],
+      "correcta": 0,
+      "explicacion": "Se entiende presentado en la primera hora del primer día hábil siguiente; la hora efectiva determina el orden de presentación."
+    },
+    {
+      "ref": "Artículo 22.1.d",
+      "q": "Cuando se soliciten informes preceptivos a un órgano de la misma o distinta Administración, el plazo de suspensión previsto en el artículo 22.1.d):",
+      "opciones": [
+        "No podrá exceder de seis meses y, transcurridos estos, se producirá la caducidad.",
+        "No podrá exceder de un mes y será obligatoria la suspensión.",
+        "No podrá exceder en ningún caso de tres meses y, si no se recibe el informe en dicho plazo, proseguirá el procedimiento.",
+        "No estará sujeto a un límite temporal cuando el informe resulte preceptivo."
+      ],
+      "correcta": 2,
+      "explicacion": "La suspensión es potestativa, dura como máximo tres meses y el procedimiento continúa si no llega el informe."
+    },
+    {
+      "ref": "Artículo 33",
+      "q": "Señale la respuesta INCORRECTA respecto a la tramitación de urgencia del artículo 33:",
+      "opciones": [
+        "Podrá acordarse cuando razones de interés público lo aconsejen.",
+        "Los plazos para la presentación de solicitudes y recursos también se reducirán a la mitad.",
+        "Podrá acordarse de oficio o a petición del interesado.",
+        "No cabrá recurso directo contra el acuerdo que declare su aplicación."
+      ],
+      "correcta": 1,
+      "explicacion": "Los plazos de presentación de solicitudes y recursos están exceptuados de la reducción a la mitad."
+    },
+    {
+      "ref": "Artículo 30.4",
+      "q": "Una resolución se notifica el día 18 de marzo y el interesado dispone de un mes para realizar un trámite. Suponiendo que los días relevantes sean hábiles, el plazo finalizará:",
+      "opciones": [
+        "El 19 de abril.",
+        "El 17 de abril.",
+        "El 30 de abril.",
+        "El 18 de abril."
+      ],
+      "correcta": 3,
+      "explicacion": "El plazo vence el mismo número de día que la notificación en el mes de vencimiento, aunque empieza al día siguiente."
+    },
+    {
+      "ref": "Artículo 21.3.a",
+      "q": "En los procedimientos iniciados de oficio, el plazo máximo para notificar la resolución expresa se contará desde:",
+      "opciones": [
+        "La fecha del acuerdo de iniciación.",
+        "El día siguiente a la publicación del acuerdo de iniciación.",
+        "La fecha de la primera actuación del órgano instructor.",
+        "La fecha de notificación del acuerdo de iniciación al interesado."
+      ],
+      "correcta": 0,
+      "explicacion": "Se cuenta desde la fecha del acuerdo de iniciación, no desde su notificación."
+    },
+    {
+      "ref": "Artículo 24.1",
+      "q": "¿En cuál de las siguientes materias no opera la regla estimatoria del doble silencio administrativo en un recurso de alzada?",
+      "opciones": [
+        "En cualquier procedimiento cuya normativa específica establezca silencio negativo, sin excepción.",
+        "En los procedimientos en materia de responsabilidad patrimonial de las Administraciones Públicas.",
+        "En todos los procedimientos relativos al acceso a actividades económicas.",
+        "En cualquier procedimiento que no disponga de un plazo máximo expresamente establecido."
+      ],
+      "correcta": 1,
+      "explicacion": "La responsabilidad patrimonial es una de las cuatro materias excluidas de la regla estimatoria del doble silencio."
+    },
+    {
+      "ref": "Artículo 31.3",
+      "q": "En relación con el calendario de días inhábiles aplicable al cómputo de plazos en los registros electrónicos, señale la respuesta correcta:",
+      "opciones": [
+        "Se aplicarán conjuntamente el calendario de residencia del interesado y el de la sede electrónica.",
+        "Se aplicará exclusivamente el calendario del domicilio del interesado.",
+        "Se aplicará el calendario laboral de la oficina de asistencia más próxima al interesado.",
+        "Se aplicará el calendario determinado por la sede electrónica del registro, sin que resulte de aplicación el artículo 30.6."
+      ],
+      "correcta": 3,
+      "explicacion": "Rige únicamente el calendario de la sede electrónica del registro; no se aplica el artículo 30.6."
+    },
+    {
+      "ref": "Artículo 23.1",
+      "q": "Conforme al artículo 23, la ampliación del plazo máximo para resolver y notificar, una vez agotados los medios personales y materiales disponibles:",
+      "opciones": [
+        "Podrá acordarse de manera motivada, sin que la ampliación sea superior al plazo establecido para la tramitación del procedimiento.",
+        "Deberá acordarse obligatoriamente y no podrá exceder de la mitad del plazo original.",
+        "Podrá acordarse sin motivación siempre que no exceda de seis meses.",
+        "Deberá concederse a petición del interesado por un plazo igual al establecido inicialmente."
+      ],
+      "correcta": 0,
+      "explicacion": "La ampliación es excepcional, motivada y no puede superar el plazo original del procedimiento."
+    },
+    {
+      "ref": "Artículo 24.3.a",
+      "q": "En los casos de estimación por silencio administrativo, la resolución expresa posterior:",
+      "opciones": [
+        "Podrá adoptar cualquier sentido siempre que se encuentre debidamente motivada.",
+        "Podrá ser desestimatoria cuando no se haya expedido el certificado acreditativo del silencio.",
+        "Solo podrá dictarse de ser confirmatoria del acto producido por silencio.",
+        "Deberá limitarse a declarar la caducidad del procedimiento."
+      ],
+      "correcta": 2,
+      "explicacion": "La resolución posterior al silencio positivo únicamente puede confirmar el acto producido."
+    },
+    {
+      "ref": "Artículo 21.4",
+      "q": "Las Administraciones Públicas deberán informar al interesado sobre el plazo máximo para resolver y notificar y los efectos del silencio administrativo. En los procedimientos iniciados a solicitud del interesado, dicha comunicación deberá dirigirse:",
+      "opciones": [
+        "Dentro de los quince días siguientes a la recepción de la solicitud en el registro electrónico competente.",
+        "Dentro de los diez días siguientes a la recepción de la solicitud en el registro electrónico de la Administración u organismo competente para su tramitación.",
+        "Dentro de los diez días siguientes a la fecha en que el interesado reciba la resolución.",
+        "Dentro del mes siguiente a la iniciación del procedimiento."
+      ],
+      "correcta": 1,
+      "explicacion": "La comunicación se dirige dentro de los diez días siguientes a la recepción en el registro electrónico competente."
+    },
+    {
+      "ref": "Artículo 22.1.e",
+      "q": "De acuerdo con el artículo 22.1, la realización de pruebas técnicas o análisis contradictorios o dirimentes propuestos por los interesados:",
+      "opciones": [
+        "Determinará obligatoriamente una suspensión máxima de tres meses.",
+        "Permitirá suspender el plazo durante un máximo de quince días.",
+        "Determinará la ampliación automática del plazo máximo para resolver.",
+        "Permitirá suspender el plazo durante el tiempo necesario para incorporar los resultados al expediente."
+      ],
+      "correcta": 3,
+      "explicacion": "Es una suspensión potestativa durante el tiempo necesario para incorporar los resultados."
+    },
+    {
+      "ref": "Artículo 30.5",
+      "q": "Cuando el último día de un plazo sea inhábil, conforme al artículo 30.5:",
+      "opciones": [
+        "Se entenderá prorrogado al primer día hábil siguiente.",
+        "Se entenderá finalizado el último día hábil anterior.",
+        "Se ampliará automáticamente en veinticuatro horas, con independencia de que el día siguiente sea hábil.",
+        "Se mantendrá el vencimiento si la presentación puede realizarse electrónicamente."
+      ],
+      "correcta": 0,
+      "explicacion": "El vencimiento se prorroga al primer día hábil siguiente."
+    },
+    {
+      "ref": "Artículo 24.1",
+      "q": "Señale cuál de los siguientes supuestos NO constituye, por sí mismo, una causa de silencio desestimatorio expresamente recogida en el artículo 24.1:",
+      "opciones": [
+        "El ejercicio del derecho de petición.",
+        "El ejercicio de actividades que puedan dañar el medio ambiente.",
+        "La presentación de una solicitud de reconocimiento de un derecho económico ordinario, sin que concurra ninguna otra excepción legal.",
+        "La transferencia de facultades relativas al dominio público o al servicio público."
+      ],
+      "correcta": 2,
+      "explicacion": "Una solicitud ordinaria de reconocimiento de un derecho económico no es por sí sola una excepción al silencio positivo."
+    },
+    {
+      "ref": "Artículo 32.3",
+      "q": "Conforme al artículo 32.3, respecto de la ampliación de un plazo de trámite:",
+      "opciones": [
+        "Será suficiente que el interesado presente su petición antes del vencimiento, aunque se acuerde después.",
+        "Tanto la petición como la decisión sobre la ampliación deberán producirse antes del vencimiento del plazo.",
+        "La Administración podrá ampliar un plazo vencido cuando lo solicite el interesado y no perjudique a terceros.",
+        "La denegación de la ampliación será susceptible de recurso administrativo directo."
+      ],
+      "correcta": 1,
+      "explicacion": "Tanto la petición como la decisión deben producirse antes del vencimiento; no cabe ampliar un plazo vencido."
+    },
+    {
+      "ref": "Artículo 25.1.a",
+      "q": "En un procedimiento iniciado de oficio del que pudiera derivarse el reconocimiento de derechos o situaciones jurídicas favorables, el vencimiento del plazo máximo sin resolución expresa dictada y notificada determinará que:",
+      "opciones": [
+        "Se produzca necesariamente la caducidad del procedimiento.",
+        "Se entiendan estimadas las pretensiones de todos los posibles interesados.",
+        "Se produzca la estimación de las pretensiones de quienes hubieran comparecido.",
+        "Los interesados que hubieran comparecido puedan entender desestimadas sus pretensiones."
+      ],
+      "correcta": 3,
+      "explicacion": "En estos procedimientos de oficio, quienes hayan comparecido podrán entender desestimadas sus pretensiones."
+    },
+    {
+      "ref": "Artículo 21.2",
+      "q": "¿Cuál de las siguientes afirmaciones sobre los plazos máximos de los procedimientos es correcta?",
+      "opciones": [
+        "El plazo máximo no podrá exceder de seis meses, salvo que una norma con rango de ley establezca uno mayor o así venga previsto en el Derecho de la Unión Europea.",
+        "El plazo máximo no podrá exceder de tres meses, salvo que una disposición reglamentaria establezca otro superior.",
+        "El plazo máximo será siempre de seis meses en los procedimientos iniciados de oficio.",
+        "El plazo máximo podrá superar los seis meses cuando lo determine cualquier norma reguladora del procedimiento."
+      ],
+      "correcta": 0,
+      "explicacion": "El límite general es seis meses, salvo norma con rango de ley o Derecho de la Unión Europea."
+    },
+    {
+      "ref": "Artículo 24.3.b",
+      "q": "La Administración dicta resolución expresa después de haberse producido una desestimación por silencio administrativo. Conforme al artículo 24.3:",
+      "opciones": [
+        "Únicamente podrá confirmar la desestimación producida.",
+        "Deberá estimar la solicitud como consecuencia del incumplimiento del plazo.",
+        "Podrá resolver sin vinculación alguna al sentido del silencio.",
+        "No podrá resolver hasta que el interesado interponga el recurso procedente."
+      ],
+      "correcta": 2,
+      "explicacion": "La resolución posterior al silencio negativo puede estimar o desestimar sin vinculación al sentido del silencio."
+    },
+    {
+      "ref": "Artículo 22.2.b",
+      "q": "Cuando el órgano competente para resolver acuerde realizar actuaciones complementarias, la suspensión del plazo máximo para resolver:",
+      "opciones": [
+        "Será potestativa y comenzará cuando se realice materialmente la primera actuación.",
+        "Será obligatoria desde la notificación del acuerdo motivado de inicio de las actuaciones hasta su terminación.",
+        "Será potestativa desde que el interesado solicite su realización hasta que formule alegaciones.",
+        "Será obligatoria durante un plazo fijo de tres meses."
+      ],
+      "correcta": 1,
+      "explicacion": "La suspensión es obligatoria desde la notificación del acuerdo motivado hasta la terminación de las actuaciones."
+    },
+    {
+      "ref": "Artículo 32.4",
+      "q": "En relación con la ampliación de plazos por una incidencia técnica que imposibilite el funcionamiento ordinario del sistema, el artículo 32.4 establece que:",
+      "opciones": [
+        "La Administración deberá ampliar obligatoriamente todos los plazos, incluidos los vencidos.",
+        "La Administración únicamente deberá publicar la incidencia técnica, sin necesidad de concretar la ampliación.",
+        "La Administración deberá reducir los plazos a la mitad hasta que se solucione el problema.",
+        "La Administración podrá ampliar los plazos no vencidos, publicando en la sede electrónica tanto la incidencia como la ampliación concreta."
+      ],
+      "correcta": 3,
+      "explicacion": "La ampliación es potestativa y afecta a plazos no vencidos; se publican la incidencia y la ampliación concreta."
+    },
+    {
+      "ref": "Artículo 24.4",
+      "q": "El certificado acreditativo del silencio administrativo solicitado por el interesado deberá expedirse:",
+      "opciones": [
+        "En un plazo máximo de quince días, computados desde el día siguiente a la entrada de la petición en el registro electrónico de la Administración u organismo competente para resolver.",
+        "En un plazo máximo de diez días desde el vencimiento del plazo para resolver el procedimiento.",
+        "En un plazo máximo de quince días desde que se produzca el silencio, con independencia de cuándo lo solicite.",
+        "En un plazo máximo de un mes desde la presentación de la petición."
+      ],
+      "correcta": 0,
+      "explicacion": "A petición del interesado, el plazo de quince días se cuenta desde el día siguiente a la entrada en el registro competente para resolver."
+    },
+    {
+      "ref": "Artículo 25.1.b",
+      "q": "En un procedimiento sancionador iniciado de oficio, vence el plazo máximo sin haberse dictado y notificado resolución expresa, sin que concurra una causa de paralización imputable al interesado. ¿Qué efecto se produce?",
+      "opciones": [
+        "Estimación por silencio administrativo.",
+        "Desestimación por silencio administrativo.",
+        "Caducidad, debiendo ordenarse el archivo de las actuaciones en la resolución que la declare.",
+        "Suspensión automática del plazo máximo para resolver."
+      ],
+      "correcta": 2,
+      "explicacion": "En procedimientos sancionadores de oficio se produce la caducidad y la resolución que la declare ordenará el archivo."
+    },
+    {
+      "ref": "Artículo 24.2",
+      "q": "¿Cuál de las siguientes afirmaciones recoge correctamente los efectos de la desestimación por silencio administrativo en los procedimientos iniciados a solicitud del interesado?",
+      "opciones": [
+        "Tiene a todos los efectos la consideración de acto administrativo finalizador del procedimiento.",
+        "Tiene los solos efectos de permitir la interposición del recurso administrativo o contencioso-administrativo que resulte procedente.",
+        "Exime a la Administración de dictar resolución expresa.",
+        "Impide a la Administración estimar posteriormente la solicitud."
+      ],
+      "correcta": 1,
+      "explicacion": "El silencio negativo permite interponer el recurso procedente; no elimina la obligación de resolver."
+    },
+    {
+      "ref": "Artículo 30.8; 21.1 y 21.6",
+      "q": "Señale cuál de las siguientes afirmaciones sobre la obligación de resolver y los plazos administrativos es INCORRECTA:",
+      "opciones": [
+        "La caducidad del procedimiento no elimina la obligación de dictar una resolución que declare dicha circunstancia, indicando los hechos y las normas aplicables.",
+        "El silencio administrativo no libera por sí mismo a la Administración de su obligación legal de resolver.",
+        "El incumplimiento de la obligación legal de dictar resolución expresa en plazo podrá dar lugar a la exigencia de otras responsabilidades, además de la disciplinaria.",
+        "La declaración de un día como inhábil a efectos del cómputo de plazos determina por sí sola el régimen de jornada y horarios de las Administraciones Públicas."
+      ],
+      "correcta": 3,
+      "explicacion": "La declaración de día hábil o inhábil no determina por sí sola el funcionamiento, jornada ni horarios de los centros de trabajo."
+    }
+  ],
+  "fuente": "ChatGPT"
+}
