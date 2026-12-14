@@ -115,12 +115,36 @@ function validateTest(d, temaIds) {
 }
 
 /* ---------- artículos citados en la referencia de una pregunta (para ordenar por Título, Capítulo y Sección) ---------- */
-function refInfo(q) {
-  const ref = String(q.ref || ''), out = [];
-  const lotcTest = /LOTC|Ley Org[áa]nica\s*2\/1979/i.test(q.testTitulo || '') || (/LOTC/i.test(ref) && !/\bCE\b/.test(ref));
-  ref.split(/\s+y\s+|\s*\/\s*|\s*;\s*/).forEach(p => {
-    const m = /(\d+)/.exec(p); if (!m) return;
-    out.push({ n: +m[1], norma: /LOTC/i.test(p) ? 'LOTC' : /\bCE\b/.test(p) ? 'CE' : lotcTest ? 'LOTC' : 'CE' });
+/* Normas con vista «Estructura». Clave de acierto por artículo en el historial (`ar`): CE = número, LOTC = L+n, Ley 39/2015 = P+n, Ley 40/2015 = S+n. */
+const NORMA_PREF = { CE: '', LOTC: 'L', LPAC: 'P', LRJSP: 'S' }, PREF_NORMA = { L: 'LOTC', P: 'LPAC', S: 'LRJSP' };
+const NOMBRE_NORMA = { CE: 'Constitución', LOTC: 'LOTC', LPAC: 'Ley 39/2015', LRJSP: 'Ley 40/2015' };
+const claveArt = r => NORMA_PREF[r.norma] + r.n;
+const RE_LPAC = /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b|\bley\s*39\b/i, RE_LRJSP = /\b40\s*\/\s*2015\b|\bLRJSP\b|\bley\s*40\b/i;
+const RE_LOTC = /LOTC|Ley Org[áa]nica\s*2\/1979/i, RE_CE = /\bCE\b|[Cc]onstituci[oó]n/;
+const RE_OTRA = /\b\d{1,3}\s*\/\s*\d{4}\b|TREBEP|\bRDL?\b|\bRDLeg\b|Real Decreto|\bLO\s*\d|\bLGP\b|\bLCSP\b|\bLBRL\b|\bLOPJ\b|\bTUE\b|\bTFUE\b/;
+function numsArt(s) {                                              // «47.1 y 48.1» -> [47, 48]; «9.3, 11.3, 12.2 y 13.2» -> [9, 11, 12, 13]
+  const limpio = s.replace(/\b\d{1,3}\s*\/\s*\d{4}\b/g, ' ').replace(/\bleyes?\s+(?:org[áa]nica\s+)?\d+\b/ig, ' '), out = new Set(), re = /(?<![\d.])(?<!\d\s?[–-])(\d{1,3})(?!\d)/g;
+  let m; while ((m = re.exec(limpio))) out.add(+m[1]);
+  return [...out];
+}
+function refInfo(q) {                                              // [{ n: artículo, norma: 'CE' | 'LOTC' | 'LPAC' | 'LRJSP' }]
+  const ref = String(q.ref || ''), tit = String(q.testTitulo || ''), tema = String(q.tema || ''), out = [];
+  const lotcTest = RE_LOTC.test(tit) || (/LOTC/i.test(ref) && !/\bCE\b/.test(ref));
+  const conBloque = /^[IVX]+-\d+$/.test(tema), enLeyes = /^III-[0-3]$/.test(tema);
+  const defecto = enLeyes ? (/Ley 40\b|40\/2015|LRJSP|R[ée]gimen Jur[ií]dico del Sector/i.test(tit) ? ['LRJSP'] : ['LPAC'])    // sin norma en la ref: Ley 39 salvo que el test hable de la 40
+    : (!conBloque || /^I-[0-59]$/.test(tema)) ? [lotcTest ? 'LOTC' : 'CE'] : [];                                                     // bloques II, IV, V, VI y otros temas del I: sin norma explícita no es CE
+  let ultima = null;
+  ref.split(/\s*;\s*|\s+y\s+(?=art[íi]culos?\b|art\.)|(?<=(?:\b\d{2}\s*\/\s*\d{4}|\b(?:LPAC|LRJSP|LOTC|CE)\b)[^;]*)\s+y\s+(?=\d[\d.a-z]*\s+(?:de\s+la\s+)?(?:ley|LPAC|LRJSP|CE|LOTC)\b)/i).forEach(p => {
+    if (/disposici|\bD[AFT]\b/i.test(p)) return;
+    let ls = [];
+    if (RE_LPAC.test(p)) ls.push('LPAC');
+    if (RE_LRJSP.test(p)) ls.push('LRJSP');
+    if (RE_LOTC.test(p)) ls.push('LOTC'); else if (RE_CE.test(p)) ls.push('CE');
+    if (ls.length) ultima = ls;
+    else if (ultima) ls = ultima;                                  // «Artículo 5 y 6 de la Ley 40/2015»: el trozo sin norma hereda la anterior
+    else if (RE_OTRA.test(p)) return;                              // otra norma (TREBEP, Ley 53/1984…): no cuenta en ninguna estructura
+    else ls = defecto;
+    numsArt(p).forEach(n => ls.forEach(norma => out.push({ n: n, norma: norma })));
   });
   return out;
 }
@@ -134,7 +158,7 @@ function etiquetasTest(titulo) {                                  // «Ampliaci�
 }
 function nombreAmbito(spec) {
   const p = parteArt(spec); if (!p) return '';
-  return (p.norma === 'CE' ? 'Constitución' : p.norma) + ': ' + (p.d === p.h ? 'artículo ' + p.d : 'artículos ' + p.d + ' a ' + p.h);
+  return (NOMBRE_NORMA[p.norma] || p.norma) + ': ' + (p.d === p.h ? 'artículo ' + p.d : 'artículos ' + p.d + ' a ' + p.h);
 }
 
 function normalizeTest(id, d) {

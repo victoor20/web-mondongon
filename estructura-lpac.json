@@ -1,0 +1,57 @@
+{
+  "norma": "LPAC",
+  "nombre": "Ley 39/2015 del Procedimiento Administrativo Común de las Administraciones Públicas",
+  "corto": "Ley 39/2015",
+  "bloque": "III",
+  "tema": "III-3",
+  "ultimo": 133,
+  "titulos": [
+    { "id": "TP", "rn": "Prel.", "titulo": "Título Preliminar. Disposiciones generales", "desde": 1, "hasta": 2 },
+    { "id": "T1", "rn": "I", "titulo": "Título I. De los interesados en el procedimiento", "desde": 3, "hasta": 12, "grupos": [
+      { "titulo": "Capítulo I. La capacidad de obrar y el concepto de interesado", "desde": 3, "hasta": 8 },
+      { "titulo": "Capítulo II. Identificación y firma de los interesados en el procedimiento administrativo", "desde": 9, "hasta": 12 }
+    ] },
+    { "id": "T2", "rn": "II", "titulo": "Título II. De la actividad de las Administraciones Públicas", "desde": 13, "hasta": 33, "grupos": [
+      { "titulo": "Capítulo I. Normas generales de actuación", "desde": 13, "hasta": 28 },
+      { "titulo": "Capítulo II. Términos y plazos", "desde": 29, "hasta": 33 }
+    ] },
+    { "id": "T3", "rn": "III", "titulo": "Título III. De los actos administrativos", "desde": 34, "hasta": 52, "tema": "III-2", "grupos": [
+      { "titulo": "Capítulo I. Requisitos de los actos administrativos", "desde": 34, "hasta": 36 },
+      { "titulo": "Capítulo II. Eficacia de los actos", "desde": 37, "hasta": 46 },
+      { "titulo": "Capítulo III. Nulidad y anulabilidad", "desde": 47, "hasta": 52 }
+    ] },
+    { "id": "T4", "rn": "IV", "titulo": "Título IV. De las disposiciones sobre el procedimiento administrativo común", "desde": 53, "hasta": 105, "grupos": [
+      { "titulo": "Capítulo I. Garantías del procedimiento", "desde": 53, "hasta": 53 },
+      { "titulo": "Capítulo II. Iniciación del procedimiento", "desde": 54, "hasta": 69, "tramos": [
+        { "titulo": "Sección 1.ª. Disposiciones generales", "desde": 54, "hasta": 57 },
+        { "titulo": "Sección 2.ª. Iniciación del procedimiento de oficio por la Administración", "desde": 58, "hasta": 65 },
+        { "titulo": "Sección 3.ª. Inicio del procedimiento a solicitud del interesado", "desde": 66, "hasta": 69 }
+      ] },
+      { "titulo": "Capítulo III. Ordenación del procedimiento", "desde": 70, "hasta": 74 },
+      { "titulo": "Capítulo IV. Instrucción del procedimiento", "desde": 75, "hasta": 83, "tramos": [
+        { "titulo": "Sección 1.ª. Disposiciones generales", "desde": 75, "hasta": 76 },
+        { "titulo": "Sección 2.ª. Prueba", "desde": 77, "hasta": 78 },
+        { "titulo": "Sección 3.ª. Informes", "desde": 79, "hasta": 81 },
+        { "titulo": "Sección 4.ª. Participación de los interesados", "desde": 82, "hasta": 83 }
+      ] },
+      { "titulo": "Capítulo V. Finalización del procedimiento", "desde": 84, "hasta": 95, "tramos": [
+        { "titulo": "Sección 1.ª. Disposiciones generales", "desde": 84, "hasta": 86 },
+        { "titulo": "Sección 2.ª. Resolución", "desde": 87, "hasta": 92 },
+        { "titulo": "Sección 3.ª. Desistimiento y renuncia", "desde": 93, "hasta": 94 },
+        { "titulo": "Sección 4.ª. Caducidad", "desde": 95, "hasta": 95 }
+      ] },
+      { "titulo": "Capítulo VI. De la tramitación simplificada del procedimiento administrativo común", "desde": 96, "hasta": 96 },
+      { "titulo": "Capítulo VII. Ejecución", "desde": 97, "hasta": 105 }
+    ] },
+    { "id": "T5", "rn": "V", "titulo": "Título V. De la revisión de los actos en vía administrativa", "desde": 106, "hasta": 126, "grupos": [
+      { "titulo": "Capítulo I. Revisión de oficio", "desde": 106, "hasta": 111 },
+      { "titulo": "Capítulo II. Recursos administrativos", "desde": 112, "hasta": 126, "tramos": [
+        { "titulo": "Sección 1.ª. Principios generales", "desde": 112, "hasta": 120 },
+        { "titulo": "Sección 2.ª. Recurso de alzada", "desde": 121, "hasta": 122 },
+        { "titulo": "Sección 3.ª. Recurso potestativo de reposición", "desde": 123, "hasta": 124 },
+        { "titulo": "Sección 4.ª. Recurso extraordinario de revisión", "desde": 125, "hasta": 126 }
+      ] }
+    ] },
+    { "id": "T6", "rn": "VI", "titulo": "Título VI. De la iniciativa legislativa y de la potestad para dictar reglamentos y otras disposiciones", "desde": 127, "hasta": 133 }
+  ]
+}

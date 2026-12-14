@@ -706,7 +706,7 @@ summary.bsum{display:flex;align-items:center;gap:1rem;padding:1.15rem 1.25rem}
 .bsum .bi{display:flex;flex:1;min-width:0;flex-direction:column;gap:.2rem}
 .bsum .bt{flex:none;font:700 1.08rem/1.25 var(--display)}
 .bsum .bs{font-size:.82rem;line-height:1.35;color:var(--muted);white-space:normal}
-.bpract{padding:0 1.25rem .8rem 5.0rem}
+.bpract{padding:0 1.25rem .8rem 5.0rem;display:flex;flex-wrap:wrap;gap:.4rem}
 details.bloque .tema{grid-template-columns:3.8rem minmax(0,1fr);margin:0;padding:.85rem 1.25rem}
 .tema .tname{font:600 1rem/1.4 var(--display)}
 @media(max-width:560px){

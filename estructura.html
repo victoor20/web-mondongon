@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261262"></script>
+<script src="puerta.js?v=20261263"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261262">
+<link rel="stylesheet" href="style.css?v=20261263">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -30,12 +30,13 @@
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261262"></script>
-<script src="vistas.js?v=20261262"></script>
+<script src="app.js?v=20261263"></script>
+<script src="vistas.js?v=20261263"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
-   para añadir otra norma (por ejemplo la LOTC) basta otro archivo y una línea en NORMA_URL. */
-const NORMA_URL = { ce: 'estructura-ce.json', lotc: 'estructura-lotc.json' };
+   para añadir otra norma basta otro archivo, una línea en NORMA_URL y su botón en NORMAS_BLOQUE. */
+const NORMA_URL = { ce: 'estructura-ce.json', lotc: 'estructura-lotc.json', lpac: 'estructura-lpac.json', lrjsp: 'estructura-lrjsp.json' };
+const NORMAS_BLOQUE = { I: [['ce', 'Constitución'], ['lotc', 'LOTC']], III: [['lpac', 'Ley 39/2015'], ['lrjsp', 'Ley 40/2015']] };   // normas de cada bloque (botones del Temario y selector de esta página)
 const N = (new URLSearchParams(location.search).get('n') || 'ce').toLowerCase();
 const COLORES = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 usaFuente = true;
@@ -52,14 +53,15 @@ function comprime(nums) {                                          // [22,23,24,
   return out.join(', ');
 }
 function acierto(d, h) {                                           // acierto en los últimos 3 intentos que tocaron este tramo
-  const hist = getHist().filter(histOk).sort((a, b) => (b.date || '').localeCompare(a.date || '')), esL = EST.norma === 'LOTC';
+  const hist = getHist().filter(histOk).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   let r = 0, t = 0, w = 0, usados = 0, neto = true;                // neto = todos los intentos usados guardan sus errores (los antiguos no)
   for (const e of hist) {
     if (!e.ar) continue;
     let er = 0, et = 0, ew = 0, conErr = true;
     Object.keys(e.ar).forEach(k => {
-      if ((k.charAt(0) === 'L') !== esL) return;
-      const n = parseInt(esL ? k.slice(1) : k, 10);
+      const pre = /^\d/.test(k) ? '' : k.charAt(0);                // clave: número (CE), L+n (LOTC), P+n (Ley 39), S+n (Ley 40)
+      if ((PREF_NORMA[pre] || 'CE') !== EST.norma) return;
+      const n = parseInt(pre ? k.slice(1) : k, 10);
       if (n >= d && n <= h) { er += e.ar[k][0]; et += e.ar[k][1]; if (e.ar[k][2] === undefined) conErr = false; else ew += e.ar[k][2]; }
     });
     if (et) { r += er; t += et; w += ew; if (!conErr) neto = false; if (++usados === 3) break; }
@@ -93,13 +95,14 @@ async function copia(texto) {
   }
   msg.scrollIntoView({ block: 'nearest' });
 }
-const BOE = { CE: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229', LOTC: 'https://www.boe.es/buscar/act.php?id=BOE-A-1979-23709' };
+const BOE = { CE: 'https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229', LOTC: 'https://www.boe.es/buscar/act.php?id=BOE-A-1979-23709', LPAC: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10565', LRJSP: 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-10566' };
+const SUF = { LOTC: ' LOTC', LPAC: ' — Ley 39/2015', LRJSP: ' — Ley 40/2015' };   // cómo debe terminar cada referencia de las preguntas nuevas
 function promptMas(d, h, x) {
-  const t = _temario.byId[EST.tema], b = t ? _temario.bloques.find(bb => bb.temas.indexOf(t) >= 0) : null;
+  const tit = EST.titulos.find(z => d >= z.desde && h <= z.hasta), t = _temario.byId[(tit && tit.tema) || EST.tema], b = t ? _temario.bloques.find(bb => bb.temas.indexOf(t) >= 0) : null;
   let max = 0; QA.forEach(z => { const m = /Ampliaci[oó]n\s*0*(\d+)/i.exec(z.q.testTitulo || ''); if (m) max = Math.max(max, +m[1]); });
   const nn = String(max + 1).padStart(2, '0'), nombre = EST.nombre.replace(/ de \d{4}$/, '');
   const fecha = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-  const rg = d === h ? 'ARTÍCULO ' + d : 'ARTÍCULOS ' + d + '–' + h, suf = EST.norma === 'LOTC' ? ' LOTC' : '';
+  const rg = d === h ? 'ARTÍCULO ' + d : 'ARTÍCULOS ' + d + '–' + h, suf = SUF[EST.norma] || '';
   const L = [];
   L.push('Actúa como redactor y revisor jurídico de preguntas para las oposiciones de ingreso libre al Cuerpo General Administrativo de la Administración del Estado (C1, INAP). Toma como referencia el estilo, la precisión y la dificultad de los cuestionarios oficiales del INAP. Las preguntas que redactes son de elaboración propia, no oficiales.', '');
   L.push('Formato del examen real: 4 opciones (A–D) con una sola correcta; cada error resta un tercio, así que las opciones incorrectas deben ser tentadoras y no absurdas.', '');
@@ -135,7 +138,7 @@ function promptMas(d, h, x) {
   L.push('# PREGUNTAS', '**1. Enunciado de la pregunta.**', 'A) Opción', 'B) Opción', 'C) Opción', 'D) Opción', '');
   L.push('# SOLUCIONARIO Y EXPLICACIONES', '| Nº | Correcta | Artículo |', '|---|---|---|', '| 1 | D | ' + d + suf + ' |', '');
   L.push('**1. Respuesta D — Artículo ' + d + suf + '.** Explicación de 1-2 frases: apartado exacto del artículo y por qué falla la opción incorrecta más tentadora.', '');
-  L.push('Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; no cambies los encabezados ni el orden de las secciones; no reveles respuestas en la sección PREGUNTAS; si una pregunta enumera afirmaciones, numéralas I, II, III (con 1., 2., 3. el documento no se lee bien); escribe siempre el número del artículo con cifras (22.4), nunca con letras.' + (suf ? ' Termina siempre cada referencia con LOTC (por ejemplo, «Artículo 2.1.a LOTC»), también en la tabla del solucionario; si citas también la Constitución, añade CE a esa parte.' : ''));
+  L.push('Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; no cambies los encabezados ni el orden de las secciones; no reveles respuestas en la sección PREGUNTAS; si una pregunta enumera afirmaciones, numéralas I, II, III (con 1., 2., 3. el documento no se lee bien); escribe siempre el número del artículo con cifras (22.4), nunca con letras.' + (EST.norma === 'LOTC' ? ' Termina siempre cada referencia con LOTC (por ejemplo, «Artículo 2.1.a LOTC»), también en la tabla del solucionario; si citas también la Constitución, añade CE a esa parte.' : suf ? ' Termina siempre cada referencia con «' + suf.slice(3) + '» (por ejemplo, «Artículo 21.3.b' + suf + '»), también en la tabla del solucionario; si citas también otra norma, escríbela tras su artículo.' : ''));
   return L.join('\n');
 }
 function pideMas(d, h) { copia(promptMas(d, h, datos(d, h))); }
@@ -202,15 +205,15 @@ function vistaRaiz() {
   box.replaceChildren();
   const barra = el('div', 'est-barra');
   const sel = el('div', 'est-norma');                               // cambiar entre las normas del tema
-  [['ce', 'Constitución'], ['lotc', 'LOTC']].forEach(k => { const a = el('a', 'btn small' + (k[0] === N ? '' : ' ghost'), k[1]); a.href = 'estructura.html?n=' + k[0]; if (k[0] === N) a.setAttribute('aria-current', 'page'); sel.append(a); });
+  (NORMAS_BLOQUE[EST.bloque] || []).forEach(k => { const a = el('a', 'btn small' + (k[0] === N ? '' : ' ghost'), k[1]); a.href = 'estructura.html?n=' + k[0]; if (k[0] === N) a.setAttribute('aria-current', 'page'); sel.append(a); });
   barra.append(sel);
   if (tot.n) { const a = el('a', 'btn small', 'Test de toda la ' + EST.corto); a.href = 'test.html?t=mixto&art=' + espec(1, EST.ultimo) + '&n=20' + qFuente(); barra.append(a); }
-  const t0 = el('a', 'btn small ghost', 'Volver al temario'); t0.href = 'temario.html#tema-' + EST.tema; barra.append(t0);
+  const t0 = el('a', 'btn small ghost', 'Volver al temario'); t0.href = 'temario.html#bloque-' + EST.bloque; barra.append(t0);
   box.append(barra);
   const grid = el('div', 'bib-grid');
   EST.titulos.forEach((t, i) => {
     const x = datos(t.desde, t.hasta), a = el('a', 'bib-bloque'); a.dataset.b = COLORES[i % COLORES.length]; a.href = '#' + t.id;
-    a.append(el('span', 'rn', t.rn), el('h3', '', t.titulo.replace(/^Título [IVX]+(?: bis)?\.\s*/, '')), el('p', 'fine', rango(t.desde, t.hasta)),
+    a.append(el('span', 'rn', t.rn), el('h3', '', t.titulo.replace(/^Título (?:[IVX]+(?: bis)?|Preliminar)\.\s*/, '')), el('p', 'fine', rango(t.desde, t.hasta)),
       el('p', 'fine', x.n ? plural(x.n, 'pregunta', 'preguntas') + '. ' + x.cubiertos + ' de ' + plural(x.total, 'artículo', 'artículos') + ' con pregunta.' : 'Sin preguntas todavía.'), el('span', 'bib-flecha'));
     grid.append(a);
   });
@@ -254,11 +257,11 @@ async function init() {
 }
 $('e-volver').addEventListener('click', ev => {                    // vuelve a la página de antes; si no hay, al temario
   ev.preventDefault();
-  if (history.length > 1) history.back(); else location.href = 'temario.html#tema-' + (EST ? EST.tema : 'I-1');
+  if (history.length > 1) history.back(); else location.href = 'temario.html#bloque-' + (EST ? EST.bloque : 'I');
 });
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261262"></script>
+<script src="temporizador.js?v=20261263"></script>
 </body>
 </html>

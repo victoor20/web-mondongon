@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261262"></script>
+<script src="puerta.js?v=20261263"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temario - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261262">
+<link rel="stylesheet" href="style.css?v=20261263">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -29,8 +29,8 @@
   <details class="itin" id="itin"><summary class="itin-sum"><span class="itin-t">Itinerario de estudio de la academia</span><span class="itin-res" id="itin-res"></span><span class="chev"></span></summary><div id="itin-cuerpo"></div></details>
   <div id="temario"></div>
 </div>
-<script src="app.js?v=20261262"></script>
-<script src="vistas.js?v=20261262"></script>
+<script src="app.js?v=20261263"></script>
+<script src="vistas.js?v=20261263"></script>
 <script>
 const ITIN = [
   ["B1T01 01", "Constitución Española", "I-1"],
@@ -159,7 +159,6 @@ function temaRow(t) {
     const act = el('div', 'tact');
     if (c) {
       const pr = el('a', 'mini azul', 'Practicar'); pr.href = urlMixto(t.id); act.append(pr);
-      if (t.id === 'I-1') [['ce', 'Estructura CE'], ['lotc', 'Estructura LOTC']].forEach(k => { const es = el('a', 'mini', k[1]); es.href = 'estructura.html?n=' + k[0]; act.append(es); });
       const vt = el('a', 'mini', 'Ver tests'); vt.href = `tests.html?tema=${encodeURIComponent(t.id)}${qFuente()}`; act.append(vt);
       if (ne) { const e = el('a', 'mini err', `Errores (${ne})`); e.href = `test.html?t=errores&tema=${encodeURIComponent(t.id)}${qFuente()}`; act.append(e); }
       if (nd) { const d = el('a', 'mini', `Dudas (${nd})`); d.href = `test.html?t=dudosas&tema=${encodeURIComponent(t.id)}${qFuente()}`; act.append(d); }
@@ -170,6 +169,7 @@ function temaRow(t) {
   }
   return row;
 }
+const ESTRUCTURAS = { I: [['ce', 'Estructura CE'], ['lotc', 'Estructura LOTC']], III: [['lpac', 'Estructura Ley 39/2015'], ['lrjsp', 'Estructura Ley 40/2015']] };   // normas con vista de estructura (estructura.html) por bloque
 function renderTemario() {
   const box = $('temario');
   const abiertos = new Set([...box.querySelectorAll('details[open]')].map(d => d.dataset.b));
@@ -178,22 +178,24 @@ function renderTemario() {
     const ids = b.temas.map(t => t.id);
     const con = ids.filter(i => cnt[i]).length;
     const ag = agrega(ids.map(reciente).filter(Boolean)), tt = ag.t;
-    const d = el('details', 'bloque'); d.dataset.b = b.id;
+    const d = el('details', 'bloque'); d.dataset.b = b.id; d.id = 'bloque-' + b.id;
     d.open = abiertos.has(b.id);                                   // cerrados salvo que los abras tú
     const sum = el('summary', 'bsum');
     const info = el('span', 'bi'); info.append(el('span', 'bt', b.titulo),
       el('span', 'bs', `${plural(con, 'tema con tests', 'temas con tests')} de ${ids.length}` + (tt ? `. Acierto reciente: ${pctTxt(ag)}` : '')));
     sum.append(el('span', 'rn', b.id), info, el('span', 'chev'));
     d.append(sum);
-    if (con) {
-      const bp = el('div', 'bpract'), a = el('a', 'mini azul', 'Practicar este bloque');
-      a.href = `test.html?t=mixto&bloque=${b.id}&n=20${qFuente()}`; bp.append(a); d.append(bp);
-    }
+    const bp = el('div', 'bpract');
+    if (con) { const a = el('a', 'mini azul', 'Practicar este bloque'); a.href = `test.html?t=mixto&bloque=${b.id}&n=20${qFuente()}`; bp.append(a); }
+    (ESTRUCTURAS[b.id] || []).forEach(k => { const es = el('a', 'mini', k[1]); es.href = 'estructura.html?n=' + k[0]; es.title = 'Títulos, capítulos y secciones con sus preguntas'; bp.append(es); });
+    if (bp.childNodes.length) d.append(bp);
     b.temas.forEach(t => d.append(temaRow(t)));
     box.append(d);
   });
 }
 function irAHash() {
+  const mb = /^#bloque-(.+)$/.exec(location.hash);
+  if (mb) { const bl = document.getElementById('bloque-' + decodeURIComponent(mb[1])); if (bl) { bl.open = true; bl.scrollIntoView({ block: 'start' }); } return; }
   const m = /^#tema-(.+)$/.exec(location.hash); if (!m) return;
   const row = document.getElementById('tema-' + decodeURIComponent(m[1])); if (!row) return;
   const d = row.closest('details'); if (d) d.open = true;
@@ -209,6 +211,6 @@ async function init() {
 window.addEventListener('hashchange', irAHash);
 init();
 </script>
-<script src="temporizador.js?v=20261262"></script>
+<script src="temporizador.js?v=20261263"></script>
 </body>
 </html>
