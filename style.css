@@ -422,9 +422,11 @@ option.opt-tm{padding-left:1.4rem}
 .bib-carp>summary .n{margin-left:auto;font:600 .78rem/1.5 var(--sans);color:var(--muted)}
 .bib-carp>summary:focus-visible{outline:3px solid var(--foco);outline-offset:2px;border-radius:10px}
 .bib-carp>.cuerpo{padding:.1rem .85rem .8rem}
-.bib-carp.sub{margin:.5rem 0 0;border:0;border-top:1px dashed var(--linea2);border-radius:0;background:transparent}
-.bib-carp.sub>summary{padding:.5rem .1rem;font-weight:600}
-.bib-carp.sub>.cuerpo{padding:.1rem 0 .4rem}
+.bib-carp.sub{margin:.45rem 0 0 1.4rem;border:1px solid var(--linea2);border-left:3px solid #7C9BEF;border-radius:10px;background:var(--fondo,transparent)}
+.bib-carp.sub>summary{padding:.45rem .75rem;font:600 .9rem/1.3 var(--sans);min-height:2.3rem}
+.bib-carp.sub>.cuerpo{padding:.1rem .75rem .6rem}
+.bib-carp>summary b::before{content:'';display:inline-block;width:.45rem;height:.45rem;margin-right:.6rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.bib-carp[open]>summary b::before{transform:rotate(45deg)}
 .bib-gen .bg-t small{font-size:.74rem;color:var(--muted)}
 .bib-gen .bg-n{flex:none;min-width:1.7rem;padding:.1rem .5rem;border-radius:999px;background:var(--linea);font:700 .8rem/1.5 var(--sans);text-align:center;font-variant-numeric:tabular-nums}
 .bib-gen.on{border-color:var(--azul);background:var(--azul);color:var(--on-azul)}
