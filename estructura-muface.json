@@ -1,0 +1,29 @@
+{
+  "norma": "MUFACE",
+  "nombre": "Real Decreto Legislativo 4/2000, texto refundido de la Ley sobre Seguridad Social de los Funcionarios Civiles del Estado",
+  "corto": "MUFACE (RDLeg 4/2000)",
+  "bloque": "IV",
+  "tema": "IV-7",
+  "ultimo": 37,
+  "titulos": [
+    {"id": "C1", "rn": "I", "titulo": "Capítulo I. Disposiciones generales", "desde": 1, "hasta": 3, "tema": "IV-7"},
+    {"id": "C2", "rn": "II", "titulo": "Capítulo II. Mutualidad General de Funcionarios Civiles del Estado", "desde": 4, "hasta": 6, "tema": "IV-7"},
+    {"id": "C3", "rn": "III", "titulo": "Capítulo III. Incorporación y cotización", "desde": 7, "hasta": 10, "tema": "IV-7", "grupos": [
+      {"titulo": "Sección 1.ª. Incorporación", "desde": 7, "hasta": 9},
+      {"titulo": "Sección 2.ª. Cotización", "desde": 10, "hasta": 10}
+    ] },
+    {"id": "C4", "rn": "IV", "titulo": "Capítulo IV. Contingencias y prestaciones en general", "desde": 11, "hasta": 12, "tema": "IV-7"},
+    {"id": "C5", "rn": "V", "titulo": "Capítulo V. Prestaciones en particular", "desde": 13, "hasta": 32, "tema": "IV-7", "grupos": [
+      {"titulo": "Sección 1.ª. Asistencia sanitaria", "desde": 13, "hasta": 17},
+      {"titulo": "Sección 2.ª. Incapacidad temporal", "desde": 18, "hasta": 22},
+      {"titulo": "Sección 3.ª. Incapacidad permanente", "desde": 23, "hasta": 28},
+      {"titulo": "Sección 4.ª. Protección a la familia", "desde": 29, "hasta": 29},
+      {"titulo": "Sección 5.ª. Servicios sociales y asistencia social", "desde": 30, "hasta": 32}
+    ] },
+    {"id": "C6", "rn": "VI", "titulo": "Capítulo VI. Régimen económico", "desde": 33, "hasta": 36, "tema": "IV-7", "grupos": [
+      {"titulo": "Sección 1.ª. Régimen económico y financiero", "desde": 33, "hasta": 35},
+      {"titulo": "Sección 2.ª. Régimen patrimonial", "desde": 36, "hasta": 36}
+    ] },
+    {"id": "C7", "rn": "VII", "titulo": "Capítulo VII. Recursos y régimen jurisdiccional", "desde": 37, "hasta": 37, "tema": "IV-7"}
+  ]
+}

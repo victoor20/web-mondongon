@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261266"></script>
+<script src="puerta.js?v=20261267"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261266">
+<link rel="stylesheet" href="style.css?v=20261267">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -30,8 +30,8 @@
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261266"></script>
-<script src="vistas.js?v=20261266"></script>
+<script src="app.js?v=20261267"></script>
+<script src="vistas.js?v=20261267"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
    para añadir otra norma basta otro archivo y una entrada en NORMAS (app.js). */
@@ -213,7 +213,7 @@ function vistaRaiz() {
   const grid = el('div', 'bib-grid');
   EST.titulos.forEach((t, i) => {
     const x = datos(t.desde, t.hasta), a = el('a', 'bib-bloque'); a.dataset.b = COLORES[i % COLORES.length]; a.href = '#' + t.id;
-    a.append(el('span', 'rn', t.rn), el('h3', '', t.titulo.replace(/^Título (?:[IVX]+(?: bis)?|Preliminar)\.\s*/, '')), el('p', 'fine', rango(t.desde, t.hasta)),
+    a.append(el('span', 'rn', t.rn), el('h3', '', t.titulo.replace(/^(?:T[ií]tulo|Cap[ií]tulo) (?:[IVX]+(?: bis)?|Preliminar)\.\s*/, '')), el('p', 'fine', rango(t.desde, t.hasta)),
       el('p', 'fine', x.n ? plural(x.n, 'pregunta', 'preguntas') + '. ' + x.cubiertos + ' de ' + plural(x.total, 'artículo', 'artículos') + ' con pregunta.' : 'Sin preguntas todavía.'), el('span', 'bib-flecha'));
     grid.append(a);
   });
@@ -262,6 +262,6 @@ $('e-volver').addEventListener('click', ev => {                    // vuelve a l
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261266"></script>
+<script src="temporizador.js?v=20261267"></script>
 </body>
 </html>

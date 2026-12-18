@@ -1,0 +1,15 @@
+{
+  "norma": "L53",
+  "nombre": "Ley 53/1984, de Incompatibilidades del Personal al Servicio de las Administraciones Públicas",
+  "corto": "Ley 53/1984",
+  "bloque": "IV",
+  "tema": "IV-6",
+  "ultimo": 20,
+  "titulos": [
+    {"id": "C1", "rn": "I", "titulo": "Capítulo I. Principios generales", "desde": 1, "hasta": 1, "tema": "IV-6"},
+    {"id": "C2", "rn": "II", "titulo": "Capítulo II. Ámbito de aplicación", "desde": 2, "hasta": 2, "tema": "IV-6"},
+    {"id": "C3", "rn": "III", "titulo": "Capítulo III. Actividades públicas", "desde": 3, "hasta": 10, "tema": "IV-6"},
+    {"id": "C4", "rn": "IV", "titulo": "Capítulo IV. Actividades privadas", "desde": 11, "hasta": 15, "tema": "IV-6"},
+    {"id": "C5", "rn": "V", "titulo": "Capítulo V. Disposiciones comunes", "desde": 16, "hasta": 20, "tema": "IV-6"}
+  ]
+}

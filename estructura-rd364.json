@@ -1,0 +1,32 @@
+{
+  "norma": "RD364",
+  "nombre": "Real Decreto 364/1995, Reglamento General de Ingreso del Personal al servicio de la Administración General del Estado y de Provisión de Puestos de Trabajo y Promoción Profesional de los Funcionarios Civiles de la AGE",
+  "corto": "RD 364/1995",
+  "bloque": "IV",
+  "tema": "IV-5",
+  "ultimo": 80,
+  "titulos": [
+    {"id": "TP", "rn": "Prel.", "titulo": "Título Preliminar", "desde": 1, "hasta": 2, "tema": "IV-2"},
+    {"id": "T1", "rn": "I", "titulo": "Título I. Ingreso en Cuerpos o Escalas de funcionarios", "desde": 3, "hasta": 27, "tema": "IV-2", "grupos": [
+      {"titulo": "Capítulo I. Normas generales", "desde": 3, "hasta": 6},
+      {"titulo": "Capítulo II. Oferta de empleo público", "desde": 7, "hasta": 9},
+      {"titulo": "Capítulo III. Órganos de selección", "desde": 10, "hasta": 14},
+      {"titulo": "Capítulo IV. Convocatorias y procedimiento selectivo", "desde": 15, "hasta": 26},
+      {"titulo": "Capítulo V. Funcionarios interinos", "desde": 27, "hasta": 27}
+    ] },
+    {"id": "T2", "rn": "II", "titulo": "Título II. Selección del personal laboral", "desde": 28, "hasta": 35, "tema": "IV-8"},
+    {"id": "T3", "rn": "III", "titulo": "Título III. Provisión de puestos de trabajo", "desde": 36, "hasta": 69, "tema": "IV-5", "grupos": [
+      {"titulo": "Capítulo I. Disposiciones generales", "desde": 36, "hasta": 38},
+      {"titulo": "Capítulo II. Provisión de puestos de trabajo mediante concurso", "desde": 39, "hasta": 50},
+      {"titulo": "Capítulo III. Libre designación", "desde": 51, "hasta": 58},
+      {"titulo": "Capítulo IV. Otras formas de provisión", "desde": 59, "hasta": 66},
+      {"titulo": "Capítulo V. Provisión de puestos de trabajo en Comunidades Autónomas", "desde": 67, "hasta": 69}
+    ] },
+    {"id": "T4", "rn": "IV", "titulo": "Título IV. Carrera profesional", "desde": 70, "hasta": 72, "tema": "IV-5"},
+    {"id": "T5", "rn": "V", "titulo": "Título V. Promoción interna", "desde": 73, "hasta": 80, "tema": "IV-5", "grupos": [
+      {"titulo": "Capítulo I. Normas generales", "desde": 73, "hasta": 76},
+      {"titulo": "Capítulo II. Promoción desde Cuerpos o Escalas de un grupo de titulación a otro del inmediato superior", "desde": 77, "hasta": 79},
+      {"titulo": "Capítulo III. Promoción a Cuerpos o Escalas del mismo grupo de titulación", "desde": 80, "hasta": 80}
+    ] }
+  ]
+}

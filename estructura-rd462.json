@@ -1,0 +1,24 @@
+{
+  "norma": "RD462",
+  "nombre": "Real Decreto 462/2002, de 24 de mayo, sobre indemnizaciones por razón del servicio",
+  "corto": "RD 462/2002",
+  "bloque": "IV",
+  "tema": "IV-6",
+  "ultimo": 33,
+  "titulos": [
+    {"id": "C1", "rn": "I", "titulo": "Capítulo I. Principios generales y ámbito de aplicación", "desde": 1, "hasta": 2, "tema": "IV-6"},
+    {"id": "C2", "rn": "II", "titulo": "Capítulo II. Comisiones de servicio con derecho a indemnización", "desde": 3, "hasta": 19, "tema": "IV-6", "grupos": [
+      {"titulo": "Sección 1.ª. Normas generales", "desde": 3, "hasta": 8},
+      {"titulo": "Sección 2.ª. Clases de indemnizaciones", "desde": 9, "hasta": 9},
+      {"titulo": "Sección 3.ª. Cuantía de las indemnizaciones", "desde": 10, "hasta": 18},
+      {"titulo": "Sección 4.ª. Anticipos y justificaciones", "desde": 19, "hasta": 19}
+    ] },
+    {"id": "C3", "rn": "III", "titulo": "Capítulo III. Desplazamientos dentro del término municipal por razón del servicio", "desde": 20, "hasta": 21, "tema": "IV-6"},
+    {"id": "C4", "rn": "IV", "titulo": "Capítulo IV. Traslados de residencia", "desde": 22, "hasta": 26, "tema": "IV-6", "grupos": [
+      {"titulo": "Sección 1.ª. Normas generales comunes a todos los traslados de residencia", "desde": 22, "hasta": 22},
+      {"titulo": "Sección 2.ª. Traslados en territorio nacional", "desde": 23, "hasta": 23},
+      {"titulo": "Sección 3.ª. Traslados al extranjero", "desde": 24, "hasta": 26}
+    ] },
+    {"id": "C5", "rn": "V", "titulo": "Capítulo V. Asistencias", "desde": 27, "hasta": 33, "tema": "IV-6"}
+  ]
+}

@@ -125,7 +125,12 @@ const NORMAS = [
   { id: 'LPAC', n: 'lpac', pref: 'P', corto: 'Ley 39/2015', btn: 'Estructura Ley 39/2015', bloque: 'III', boe: 'BOE-A-2015-10565', suf: ' — Ley 39/2015' },
   { id: 'LRJSP', n: 'lrjsp', pref: 'S', corto: 'Ley 40/2015', btn: 'Estructura Ley 40/2015', bloque: 'III', boe: 'BOE-A-2015-10566', suf: ' — Ley 40/2015' },
   { id: 'TREBEP', n: 'trebep', pref: 'T', corto: 'TREBEP', btn: 'Estructura TREBEP', bloque: 'IV', boe: 'BOE-A-2015-11719', suf: ' — TREBEP',
-    re: /\bTREBEP\b|\bEBEP\b|Estatuto B[áa]sico del Empleado P[úu]blico|(?:RDLeg|Real Decreto Legislativo|\bRDL)\s*5\s*\/\s*2015/i }
+    re: /\bTREBEP\b|\bEBEP\b|Estatuto B[áa]sico del Empleado P[úu]blico|(?:RDLeg|Real Decreto Legislativo|\bRDL)\s*5\s*\/\s*2015/i },
+  { id: 'RD364', n: 'rd364', pref: 'R', corto: 'RD 364/1995', btn: 'Estructura RD 364/1995', bloque: 'IV', boe: 'BOE-A-1995-8729', suf: ' — RD 364/1995', re: /\b364\s*\/\s*1995\b/ },
+  { id: 'L53', n: 'incomp', pref: 'I', corto: 'Ley 53/1984', btn: 'Estructura Ley 53/1984', bloque: 'IV', boe: 'BOE-A-1985-151', suf: ' — Ley 53/1984', re: /\b53\s*\/\s*1984\b|Ley de Incompatibilidades/i },
+  { id: 'RD462', n: 'rd462', pref: 'N', corto: 'RD 462/2002', btn: 'Estructura RD 462/2002', bloque: 'IV', boe: 'BOE-A-2002-10337', suf: ' — RD 462/2002', re: /\b462\s*\/\s*2002\b/ },
+  { id: 'MUFACE', n: 'muface', pref: 'M', corto: 'MUFACE (RDLeg 4/2000)', btn: 'Estructura MUFACE (RDLeg 4/2000)', bloque: 'IV', boe: 'BOE-A-2000-12140', suf: ' — RDLeg 4/2000', re: /\b4\s*\/\s*2000\b/ },
+  { id: 'CLPAS', n: 'clasespasivas', pref: 'C', corto: 'Clases Pasivas (RDLeg 670/1987)', btn: 'Estructura Clases Pasivas (RDLeg 670/1987)', bloque: 'IV', boe: 'BOE-A-1987-12636', suf: ' — RDLeg 670/1987', re: /\b670\s*\/\s*1987\b|Clases Pasivas/i }
 ];
 const NORMA_PREF = Object.fromEntries(NORMAS.map(z => [z.id, z.pref])), PREF_NORMA = Object.fromEntries(NORMAS.filter(z => z.pref).map(z => [z.pref, z.id]));
 const NOMBRE_NORMA = Object.fromEntries(NORMAS.map(z => [z.id, z.corto]));

@@ -1,0 +1,30 @@
+{
+  "norma": "CLPAS",
+  "nombre": "Real Decreto Legislativo 670/1987, texto refundido de la Ley de Clases Pasivas del Estado",
+  "corto": "Clases Pasivas (RDLeg 670/1987)",
+  "bloque": "IV",
+  "tema": "IV-7",
+  "ultimo": 64,
+  "titulos": [
+    {"id": "TP", "rn": "Prel.", "titulo": "Título Preliminar. Normas generales", "desde": 1, "hasta": 4, "tema": "IV-7"},
+    {"id": "T1S1", "rn": "I.I", "titulo": "Título I, Subtítulo I. Disposiciones generales", "desde": 5, "hasta": 17, "tema": "IV-7", "grupos": [
+      {"titulo": "Capítulo I. Derechos pasivos", "desde": 5, "hasta": 10},
+      {"titulo": "Capítulo II. Competencia y procedimiento en materia de Clases Pasivas del Estado", "desde": 11, "hasta": 17}
+    ] },
+    {"id": "T1S2", "rn": "I.II", "titulo": "Título I, Subtítulo II. Prestaciones del Régimen de Clases Pasivas del personal del art. 3.1", "desde": 18, "hasta": 53, "tema": "IV-7", "grupos": [
+      {"titulo": "Capítulo I. Disposiciones generales", "desde": 18, "hasta": 27},
+      {"titulo": "Capítulo II. Pensiones ordinarias de jubilación y retiro (personal del art. 3.1.a)", "desde": 28, "hasta": 33},
+      {"titulo": "Capítulo III. Pensiones ordinarias en favor de los familiares (personal del art. 3.1.a)", "desde": 34, "hasta": 46, "tramos": [
+        {"titulo": "Sección 1.ª. Disposiciones generales", "desde": 34, "hasta": 37},
+        {"titulo": "Sección 2.ª. Pensiones de viudedad", "desde": 38, "hasta": 40},
+        {"titulo": "Sección 3.ª. Pensiones de orfandad", "desde": 41, "hasta": 43},
+        {"titulo": "Sección 4.ª. Pensiones en favor de los padres", "desde": 44, "hasta": 46}
+      ] },
+      {"titulo": "Capítulo IV. Pensiones extraordinarias (personal del art. 3.1.a)", "desde": 47, "hasta": 50},
+      {"titulo": "Capítulo V. Pensiones causadas por el personal del art. 3.1.c", "desde": 51, "hasta": 51},
+      {"titulo": "Capítulo VI. Pensiones causadas por el personal del art. 3.1.d y f", "desde": 52, "hasta": 52},
+      {"titulo": "Capítulo VII. Pensiones causadas por el personal del art. 3.1.b y e", "desde": 53, "hasta": 53}
+    ] },
+    {"id": "T2", "rn": "II", "titulo": "Título II. Derechos pasivos del personal del art. 3.2", "desde": 54, "hasta": 64, "tema": "IV-7"}
+  ]
+}
