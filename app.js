@@ -1162,9 +1162,9 @@ const celdasFila = l => l.indexOf('\t') > 0 && l.trim().charAt(0) !== '|' ? l.sp
 const BOE_ALIAS = { CE: /[Cc]onstituci[oó]n(?:\s+[Ee]spa[ñn]ola)?|\bCE\b/, LOTC: /\bLOTC\b|Ley\s+Org[áa]nica\s+2\s*\/\s*1979/i, LPAC: /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b/, LRJSP: /\b40\s*\/\s*2015\b|\bLRJSP\b/ };
 let boeNs = null;
 const boeNormas = () => boeNs || (boeNs = NORMAS.map(z => ({ z: z, re: BOE_ALIAS[z.id] || z.re })).filter(x => x.re).map(x => ({
-  z: x.z, any: new RegExp(x.re.source, x.re.flags.replace('g', '')), ini: new RegExp('^(?:' + x.re.source + ')', x.re.flags.replace('g', '')), fin: new RegExp('(?:' + x.re.source + ')[\\s,(:]*$', x.re.flags.replace('g', '')) })));
+  z: x.z, any: new RegExp(x.re.source, x.re.flags.replace('g', '')), ini: new RegExp('^(?:' + x.re.source + ')', x.re.flags.replace('g', '')), fin: new RegExp('(?:' + x.re.source + ')[\\s,(:·•—–\\-]*$', x.re.flags.replace('g', '')) })));
 function normaCita(pre, post) {                                     // norma que sigue a la cita («art. 14 CE», «art. 5 de la Ley 40/2015») o, si no, la que la precede («Ley 39/2015, art. 21»)
-  const t = post.replace(/^[\s,(]*(?:(?:de|del)\s+)?(?:(?:la|el|los)\s+)?/i, ''), t2 = t.replace(/^(?:Ley(?:\s+Org[áa]nica)?|Real\s+Decreto(?:\s+Legislativo)?|RD(?:Leg)?|LO)\s+/i, '');
+  const t = post.replace(/^[\s,(·•—–:\-]*(?:(?:de|del)\s+)?(?:(?:la|el|los)\s+)?/i, ''), t2 = t.replace(/^(?:Ley(?:\s+Org[áa]nica)?|Real\s+Decreto(?:\s+Legislativo)?|RD(?:Leg)?|LO)\s+/i, '');
   const ns = boeNormas();
   for (const x of ns) if (x.ini.test(t) || x.ini.test(t2)) return x.z;
   for (const x of ns) if (x.fin.test(pre)) return x.z;
@@ -1209,7 +1209,7 @@ function textoConRefs(p, s) {
 /* ---------- visor de artículos dentro de la web ----------
    Normas con texto propio: articulos-<n>.json = { norma, arts: { "41": { t: título, p: [párrafos] }, "37 bis": … } } (texto del BOE, extraído de su PDF consolidado).
    Para añadir otra: su articulos-<n>.json y su `n` en ART_TXT. Las citas de las demás normas siguen yendo al BOE. */
-const ART_TXT = new Set(['rd364', 'incomp', 'rd462', 'muface', 'clasespasivas']);
+const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas']);
 const artCache = {};
 const cargaArts = z => artCache[z.n] || (artCache[z.n] = fetch('articulos-' + z.n + '.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.arts).catch(e => { delete artCache[z.n]; throw e; }));
 const urlBoe = (z, ancla) => 'https://www.boe.es/buscar/act.php?id=' + z.boe + (ancla ? '#a' + ancla : '');
@@ -1233,7 +1233,7 @@ function abreArticulo(z, clave, ret) {
     if (error) cuerpo.append(el('p', '', 'No he podido cargar el texto (¿sin conexión?). Puedes abrir el artículo en el BOE.'));
     else if (!datos) cuerpo.append(el('p', 'fine', 'Cargando…'));
     else if (!a) cuerpo.append(el('p', '', 'No encuentro el artículo ' + cur + ' en esta norma. Puedes buscarlo en el BOE.'));
-    else a.p.forEach(t => cuerpo.append(el('p', /\s{3,}/.test(t) ? 'art-tab' : '', t)));
+    else a.p.forEach(t => { const nota = t.charAt(0) === '§'; cuerpo.append(el('p', nota ? 'art-nota' : /\s{3,}/.test(t) ? 'art-tab' : '', nota ? t.slice(1) : t)); });   // «§…»: nota editorial del BOE (sentencias, remisiones)
     const i = keys.indexOf(cur); ant.disabled = i <= 0; sig.disabled = i < 0 || i >= keys.length - 1;
     boe.href = urlBoe(z, cur.replace(/\s+/g, '')); cuerpo.scrollTop = 0;
   };

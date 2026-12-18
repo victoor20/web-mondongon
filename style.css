@@ -1175,6 +1175,7 @@ button.rs{cursor:pointer}button.rs:hover{filter:brightness(.97);border-color:var
 .art-pie{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem 1.1rem calc(.7rem + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
 .art-pie .mini:disabled{opacity:.4;cursor:default}.art-pie .azul{margin-left:auto}
 body.art-abierto{overflow:hidden}
+.art-cuerpo p.art-nota{margin:.2rem 0 .85rem;padding:.55rem .8rem;border-left:3px solid var(--aviso-fill);border-radius:0 8px 8px 0;background:var(--aviso-bg);color:var(--aviso);font:500 .88rem/1.45 var(--sans)}
 @media(max-width:600px){.art-ov{align-items:flex-end;padding:0}.art-box{border-radius:16px 16px 0 0;max-height:92vh}}
 .md .md-r{color:var(--ko);font-weight:600}.md .md-a{color:var(--md-a);font-weight:600}.md .md-v{color:var(--ok);font-weight:600}.md .md-n{color:var(--md-n);font-weight:600}
 .md .md-g{font-size:1.35em;line-height:1.3}.md .md-p{font-size:.82em}
