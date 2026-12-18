@@ -1163,6 +1163,19 @@ button.rs{cursor:pointer}button.rs:hover{filter:brightness(.97);border-color:var
 .md mark.md-hl{padding:0 .15em;border-radius:3px;background:var(--subraya);color:var(--on-subraya)}
 .md u{text-decoration-thickness:2px;text-underline-offset:2px}
 .md a.md-art{color:var(--azul);font-weight:inherit;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px}.md a.md-art:hover,.md a.md-art:focus-visible{text-decoration-style:solid}
+/* visor de artículos */
+.art-ov{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(8,12,28,.62)}
+.art-box{display:flex;flex-direction:column;width:min(46rem,100%);max-height:min(88vh,100%);border:1px solid var(--linea2);border-radius:16px;background:var(--hoja);color:var(--tinta);box-shadow:0 24px 60px -20px rgba(0,0,0,.55);outline:0;overflow:hidden}
+.art-cab{display:flex;align-items:flex-start;gap:.75rem;padding:1rem 1.1rem .8rem;border-bottom:1px solid var(--linea)}
+.art-tit{flex:1;min-width:0}.art-norma{display:block;margin-bottom:.2rem;font:600 .78rem/1.2 var(--sans);color:var(--muted)}
+.art-h{margin:0;font:700 1.15rem/1.3 var(--display);overflow-wrap:anywhere}
+.art-x{flex:none;width:2.2rem;height:2.2rem;border:1px solid var(--linea2);border-radius:9px;background:transparent;color:var(--tinta);font:400 1.5rem/1 var(--sans);cursor:pointer}.art-x:hover{border-color:var(--tinta)}
+.art-cuerpo{flex:1;overflow:auto;padding:1rem 1.1rem;font:400 1.02rem/1.65 var(--serif);overscroll-behavior:contain}
+.art-cuerpo p{margin:0 0 .75rem;white-space:normal;overflow-wrap:anywhere}.art-cuerpo p.art-tab{font:400 .9rem/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:0 0 .1rem}
+.art-pie{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem 1.1rem calc(.7rem + env(safe-area-inset-bottom));border-top:1px solid var(--linea)}
+.art-pie .mini:disabled{opacity:.4;cursor:default}.art-pie .azul{margin-left:auto}
+body.art-abierto{overflow:hidden}
+@media(max-width:600px){.art-ov{align-items:flex-end;padding:0}.art-box{border-radius:16px 16px 0 0;max-height:92vh}}
 .md .md-r{color:var(--ko);font-weight:600}.md .md-a{color:var(--md-a);font-weight:600}.md .md-v{color:var(--ok);font-weight:600}.md .md-n{color:var(--md-n);font-weight:600}
 .md .md-g{font-size:1.35em;line-height:1.3}.md .md-p{font-size:.82em}
 .md .tabla{overflow-x:auto;margin:.2rem 0 .6rem}.md table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.4}

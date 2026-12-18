@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261268"></script>
+<script src="puerta.js?v=20261269"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261268">
+<link rel="stylesheet" href="style.css?v=20261269">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -163,9 +163,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261268"></script>
-<script src="vistas.js?v=20261268"></script>
-<script src="biblioteca.js?v=20261268"></script>
+<script src="app.js?v=20261269"></script>
+<script src="vistas.js?v=20261269"></script>
+<script src="biblioteca.js?v=20261269"></script>
 <script>
 const TABS = ['material', 'tarjetas', 'notas'];
 let vista = { tab: 'material', sub: '' }, resaltar = '', enfocarTab = false;
@@ -513,7 +513,7 @@ function vistaBloque(box, sub) {
 function tarjetaApunte(n, dn, tema) {
   const prim = String(n.x || '').split('\n').map(l => l.replace(/^[\s|*#>-]+/, '').trim()).find(l => l) || '';
   const c = notaDesplegable(n.ti || (prim ? (prim.length > 90 ? prim.slice(0, 90).replace(/\s+\S*$/, '') + '…' : prim) : 'Apunte sin título'), '', false), cuerpo = c.querySelector('.nota-cuerpo');
-  if (n.x) cuerpo.append(notaHtml(n.x));
+  if (n.x) cuerpo.append(notaHtml(n.x, n.ti));
   const ac = el('div', 'nota-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'); bE.type = 'button'; bB.type = 'button';
   bE.addEventListener('click', () => abreApunte(dn, tema, n, null));
   let tB = 0;
@@ -703,7 +703,7 @@ async function renderNotas(forzar) {
     grupos[t].forEach(n => {
       if (n.libre) { cuerpo.append(tarjetaLibre(n.libre)); return; }
       const c = notaDesplegable(n.q ? n.q.q : 'Esta pregunta ya no está en los tests publicados.', 'De un test', true);
-      c.querySelector('.nota-cuerpo').append(notaHtml(n.texto));
+      c.querySelector('.nota-cuerpo').append(notaHtml(n.texto, '', n.q));
       c.dataset.q = normaBusca((n.q ? n.q.q : '') + ' ' + n.texto); c.dataset.et = 'De un test';
       if (n.q) { const a = el('a', 'mini', 'Abrir el test'); a.href = 'test.html?t=' + encodeURIComponent(n.q.testId); c.querySelector('.nota-cuerpo').append(a); }
       cuerpo.append(c);
@@ -738,14 +738,14 @@ function notaDesplegable(titulo, etiqueta, deTest) {                // nota pleg
   if (etiqueta) s.append(el('span', 'nota-et', etiqueta));
   c.append(s, el('div', 'nota-cuerpo')); return c;
 }
-const notaHtml = txt => mdHtml(txt);
+const notaHtml = (txt, titulo, q) => mdHtml(txt, false, normaDeNota(titulo, q));
 /* barra de formato sobre un textarea: envuelve la selección con marcas de texto (el texto guardado sigue siendo texto plano) */
 function montaFormato(id) {
   const ta = $(id), bar = el('div', 'fmt'), prev = el('div', 'fmt-prev');
   bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Formato del texto'); prev.setAttribute('aria-live', 'polite');
   const refresca = () => {                                            // la vista previa está abierta por defecto: se escribe con símbolos y se ve el resultado
     if (prev.classList.contains('hide')) return;
-    prev.replaceChildren(el('p', 'fmt-cap', 'Así se verá. Los símbolos del texto (como ** o *) solo marcan el formato.'), ta.value.trim() ? mdHtml(ta.value, true) : el('p', 'fine', 'Escribe arriba y verás aquí el resultado.'));
+    prev.replaceChildren(el('p', 'fmt-cap', 'Así se verá. Los símbolos del texto (como ** o *) solo marcan el formato.'), ta.value.trim() ? mdHtml(ta.value, true, normaDeTexto(($('n-ti') || {}).value)) : el('p', 'fine', 'Escribe arriba y verás aquí el resultado.'));
   };
   const inserta = (s, e, txt) => {
     ta.focus(); ta.setSelectionRange(s, e); let ok = false;
@@ -832,7 +832,7 @@ function tarjetaLibre(n) {
     clearTimeout(tB); delLibre(n.id); if (libreEdit === n.id) cierraNota(); renderNotas(true);
   });
   ac.append(bE, bB);
-  if (n.x) cuerpo.append(notaHtml(n.x));
+  if (n.x) cuerpo.append(notaHtml(n.x, [n.ti, n.et].join(' ')));
   cuerpo.append(ac); return c;
 }
 $('n-todas').addEventListener('click', () => {                      // abrir o cerrar todos los temas y notas de golpe
@@ -898,7 +898,7 @@ function carta(k, grande) {
   const cara = (cls, lado, txt, pista) => {
     const f = el('div', 'fc-cara ' + cls), cab = el('div', 'fc-cab');
     cab.append(el('span', 'fc-lado', lado)); if (k.et) cab.append(el('span', 'fc-et', k.et));
-    const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true)); f.append(cab, tx); if (pista) f.append(el('span', 'fc-pista', pista)); return f;
+    const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true, normaDeTexto(k.et))); f.append(cab, tx); if (pista) f.append(el('span', 'fc-pista', pista)); return f;
   };
   const a = cara('fc-frente', inv ? 'Respuesta' : 'Pregunta', inv ? k.r : k.p, grande ? 'Toca la tarjeta o pulsa espacio para girarla' : 'Toca para girar');
   const b = cara('fc-dorso', inv ? 'Pregunta' : 'Respuesta', inv ? k.p : k.r, ''), int = el('div', 'fc-int');
@@ -1124,6 +1124,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261268"></script>
+<script src="temporizador.js?v=20261269"></script>
 </body>
 </html>

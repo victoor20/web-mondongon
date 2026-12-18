@@ -1162,7 +1162,7 @@ const celdasFila = l => l.indexOf('\t') > 0 && l.trim().charAt(0) !== '|' ? l.sp
 const BOE_ALIAS = { CE: /[Cc]onstituci[oó]n(?:\s+[Ee]spa[ñn]ola)?|\bCE\b/, LOTC: /\bLOTC\b|Ley\s+Org[áa]nica\s+2\s*\/\s*1979/i, LPAC: /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b/, LRJSP: /\b40\s*\/\s*2015\b|\bLRJSP\b/ };
 let boeNs = null;
 const boeNormas = () => boeNs || (boeNs = NORMAS.map(z => ({ z: z, re: BOE_ALIAS[z.id] || z.re })).filter(x => x.re).map(x => ({
-  z: x.z, ini: new RegExp('^(?:' + x.re.source + ')', x.re.flags.replace('g', '')), fin: new RegExp('(?:' + x.re.source + ')[\\s,(:]*$', x.re.flags.replace('g', '')) })));
+  z: x.z, any: new RegExp(x.re.source, x.re.flags.replace('g', '')), ini: new RegExp('^(?:' + x.re.source + ')', x.re.flags.replace('g', '')), fin: new RegExp('(?:' + x.re.source + ')[\\s,(:]*$', x.re.flags.replace('g', '')) })));
 function normaCita(pre, post) {                                     // norma que sigue a la cita («art. 14 CE», «art. 5 de la Ley 40/2015») o, si no, la que la precede («Ley 39/2015, art. 21»)
   const t = post.replace(/^[\s,(]*(?:(?:de|del)\s+)?(?:(?:la|el|los)\s+)?/i, ''), t2 = t.replace(/^(?:Ley(?:\s+Org[áa]nica)?|Real\s+Decreto(?:\s+Legislativo)?|RD(?:Leg)?|LO)\s+/i, '');
   const ns = boeNormas();
@@ -1170,6 +1170,15 @@ function normaCita(pre, post) {                                     // norma que
   for (const x of ns) if (x.fin.test(pre)) return x.z;
   return null;
 }
+function normaDeTexto(t) {                                         // norma de un título o etiqueta («Ley 39/2015 — Plazos…» -> LPAC); solo si nombra una única
+  const s = String(t || ''), hit = boeNormas().filter(x => x.any.test(s)).map(x => x.z);
+  return hit.length === 1 ? hit[0] : null;
+}
+function normaDeNota(titulo, q) {                                   // norma por defecto de una nota: la de su título o, si es de una pregunta, la única que cita su referencia
+  const z = normaDeTexto(titulo); if (z || !q) return z;
+  const ns = [...new Set(refInfo(q).map(r => r.norma))]; return ns.length === 1 ? (NORMAS.find(x => x.id === ns[0]) || null) : null;
+}
+let normaDefMd = null;                                              // norma por defecto mientras se pinta una nota: «Art. 27.4 →» sin norma enlaza a la del título
 const RE_CITA = /\b(?:art[íi]culos?|arts?\.?)\s+((?:\d{1,3}(?:\.(?:\d{1,2}|[a-z]\b))*(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?(?:\s*[,\-–]\s*|\s+(?:y|e|a|al)\s+)?)+)/gi;
 const RE_NUMART = /\d{1,3}(?:\.(?:\d{1,2}|[a-z]\b))*(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?/g;
 function textoConRefs(p, s) {
@@ -1177,21 +1186,75 @@ function textoConRefs(p, s) {
   let pos = 0, m; RE_CITA.lastIndex = 0;
   while ((m = RE_CITA.exec(s))) {
     const lista = m[1].replace(/(?:\s*[,\-–]\s*|\s+(?:y|e|a|al)\s+)$/i, ''), ini = m.index + m[0].length - m[1].length, fin = ini + lista.length;
-    const z = normaCita(s.slice(Math.max(0, m.index - 50), m.index), s.slice(fin, fin + 70)); if (!z) continue;
+    let z = normaCita(s.slice(Math.max(0, m.index - 50), m.index), s.slice(fin, fin + 70));
+    if (!z && normaDefMd && !RE_OTRA.test(s.slice(fin, fin + 40))) z = normaDefMd;           // sin norma en la cita: la del título, salvo que cite otra («art. 5 de la Ley 19/2013»)
+    if (!z) continue;
     let q = 0, t; RE_NUMART.lastIndex = 0;
     p.append(document.createTextNode(s.slice(pos, ini)));
     while ((t = RE_NUMART.exec(lista))) {
       if (t.index > q) p.append(document.createTextNode(lista.slice(q, t.index)));
       const num = /^\d+/.exec(t[0])[0], bis = (/\s+(bis|ter|qu[aá]ter|quinquies|sexies)$/i.exec(t[0]) || [])[1] || '';
-      const a = el('a', 'md-art', t[0]); a.href = 'https://www.boe.es/buscar/act.php?id=' + z.boe + '#a' + num + bis.toLowerCase().replace('á', 'a');
-      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Abrir el artículo ' + num + (bis ? ' ' + bis : '') + ' (' + z.corto + ') en el BOE';
-      a.addEventListener('click', e => e.stopPropagation()); a.addEventListener('keydown', e => e.stopPropagation());   // en una tarjeta, el enlace no la gira
+      const clave = num + (bis ? ' ' + bis.toLowerCase().replace('á', 'a') : ''), propio = ART_TXT.has(z.n);
+      const a = el('a', 'md-art', t[0]); a.href = urlBoe(z, clave.replace(/\s+/g, ''));
+      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Abrir el artículo ' + clave + ' (' + z.corto + ')' + (propio ? '' : ' en el BOE');
+      a.addEventListener('click', e => { e.stopPropagation(); if (propio) { e.preventDefault(); abreArticulo(z, clave, a); } });   // con texto propio se abre aquí mismo; si no, en el BOE
+      a.addEventListener('keydown', e => e.stopPropagation());   // en una tarjeta, el enlace no la gira
       p.append(a); q = t.index + t[0].length;
     }
     if (q < lista.length) p.append(document.createTextNode(lista.slice(q)));
     pos = fin;
   }
   if (pos < s.length) p.append(document.createTextNode(s.slice(pos)));
+}
+/* ---------- visor de artículos dentro de la web ----------
+   Normas con texto propio: articulos-<n>.json = { norma, arts: { "41": { t: título, p: [párrafos] }, "37 bis": … } } (texto del BOE, extraído de su PDF consolidado).
+   Para añadir otra: su articulos-<n>.json y su `n` en ART_TXT. Las citas de las demás normas siguen yendo al BOE. */
+const ART_TXT = new Set(['rd364', 'incomp', 'rd462', 'muface', 'clasespasivas']);
+const artCache = {};
+const cargaArts = z => artCache[z.n] || (artCache[z.n] = fetch('articulos-' + z.n + '.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.arts).catch(e => { delete artCache[z.n]; throw e; }));
+const urlBoe = (z, ancla) => 'https://www.boe.es/buscar/act.php?id=' + z.boe + (ancla ? '#a' + ancla : '');
+let artVisor = null;
+function cierraArticulo() {
+  if (!artVisor) return; const v = artVisor; artVisor = null;
+  document.removeEventListener('keydown', v.onkey, true); v.ov.remove(); document.body.classList.remove('art-abierto'); if (v.ret && v.ret.focus) v.ret.focus();
+}
+function abreArticulo(z, clave, ret) {
+  cierraArticulo();
+  const ov = el('div', 'art-ov'), box = el('div', 'art-box'), cab = el('div', 'art-cab'), tit = el('div', 'art-tit'), cx = el('button', 'art-x', '×'), cuerpo = el('div', 'art-cuerpo md'), pie = el('div', 'art-pie');
+  const ant = el('button', 'mini', '‹ Anterior'), sig = el('button', 'mini', 'Siguiente ›'), boe = el('a', 'mini azul', 'Ver en el BOE ↗');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', z.corto); box.tabIndex = -1;
+  cx.type = 'button'; cx.setAttribute('aria-label', 'Cerrar'); ant.type = 'button'; sig.type = 'button'; boe.target = '_blank'; boe.rel = 'noopener noreferrer';
+  cab.append(tit, cx); pie.append(ant, sig, boe); box.append(cab, cuerpo, pie); ov.append(box); document.body.append(ov); document.body.classList.add('art-abierto');
+  let datos = null, keys = [], cur = clave, error = false;
+  const pinta = () => {
+    const a = datos && datos[cur];
+    tit.replaceChildren(el('span', 'art-norma', z.corto), el('h2', 'art-h', 'Artículo ' + cur + (a && a.t ? '. ' + a.t : '')));
+    cuerpo.replaceChildren();
+    if (error) cuerpo.append(el('p', '', 'No he podido cargar el texto (¿sin conexión?). Puedes abrir el artículo en el BOE.'));
+    else if (!datos) cuerpo.append(el('p', 'fine', 'Cargando…'));
+    else if (!a) cuerpo.append(el('p', '', 'No encuentro el artículo ' + cur + ' en esta norma. Puedes buscarlo en el BOE.'));
+    else a.p.forEach(t => cuerpo.append(el('p', /\s{3,}/.test(t) ? 'art-tab' : '', t)));
+    const i = keys.indexOf(cur); ant.disabled = i <= 0; sig.disabled = i < 0 || i >= keys.length - 1;
+    boe.href = urlBoe(z, cur.replace(/\s+/g, '')); cuerpo.scrollTop = 0;
+  };
+  const ve = d => { const i = keys.indexOf(cur) + d; if (i >= 0 && i < keys.length) { cur = keys[i]; pinta(); } };
+  ant.addEventListener('click', () => ve(-1)); sig.addEventListener('click', () => ve(1)); cx.addEventListener('click', cierraArticulo);
+  ov.addEventListener('click', e => { if (e.target === ov) cierraArticulo(); });
+  const onkey = e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cierraArticulo(); }
+    else if (e.key === 'ArrowLeft' && !ant.disabled) { e.preventDefault(); ve(-1); }
+    else if (e.key === 'ArrowRight' && !sig.disabled) { e.preventDefault(); ve(1); }
+    else if (e.key === 'Tab') {                                      // el foco no sale del visor
+      const f = [...box.querySelectorAll('button:not(:disabled),a[href]')], p = f[0], u = f[f.length - 1];
+      if (!f.length) { e.preventDefault(); return; }
+      if (!box.contains(document.activeElement)) { e.preventDefault(); p.focus(); }
+      else if (e.shiftKey && document.activeElement === p) { e.preventDefault(); u.focus(); }
+      else if (!e.shiftKey && document.activeElement === u) { e.preventDefault(); p.focus(); }
+    }
+  };
+  document.addEventListener('keydown', onkey, true); artVisor = { ov: ov, onkey: onkey, ret: ret };
+  pinta(); box.focus();
+  cargaArts(z).then(d => { if (artVisor && artVisor.ov !== ov) return; datos = d; keys = Object.keys(d); pinta(); }, () => { if (artVisor && artVisor.ov !== ov) return; error = true; pinta(); });
 }
 const MD_INL = [[/\*\*(.+?)\*\*/, 'strong'], [/==(.+?)==/, 'mark'], [/\+\+(.+?)\+\+/, 'u'], [/~~(.+?)~~/, 'del'], [/\*([^*\s](?:[^*]*[^*\s])?)\*/, 'em'], [/\{([ravngp])\|(.+?)\}/, 'c']];
 function mdInline(p, s) {
@@ -1206,7 +1269,8 @@ function mdInline(p, s) {
   }
   return p;
 }
-function mdHtml(txt, suelto) {                                      // suelto: sin el fondo de las notas (tarjetas y vista previa)
+function mdHtml(txt, suelto, normaDef) {                            // suelto: sin el fondo de las notas (tarjetas y vista previa) · normaDef: norma por defecto de las citas sin norma (la del título de la nota)
+  normaDefMd = normaDef || null;
   const box = el('div', suelto ? 'md' : 'nota-x md'); let par = [], tab = [], lis = null, cit = [];
   const cierraPar = () => { if (par.length) { box.append(mdInline(el('p'), par.join('\n'))); par = []; } };
   const cierraLis = () => { if (lis) { box.append(lis); lis = null; } };
@@ -1236,7 +1300,7 @@ function mdHtml(txt, suelto) {                                      // suelto: s
     else if ((m = /^\s*>\s?(.*)$/.exec(l))) { cierraPar(); cierraLis(); cit.push(m[1]); }
     else { cierraLis(); cierraCit(); par.push(l); }
   });
-  cierraPar(); cierraLis(); cierraCit(); cierraTab(); return box;
+  cierraPar(); cierraLis(); cierraCit(); cierraTab(); normaDefMd = null; return box;
 }
 registrarSW();
 montarShell();
