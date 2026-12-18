@@ -1156,14 +1156,51 @@ function pintaAvisoToken() {
    # título  ## subtítulo  ### apartado  - lista  1. lista  > cita  --- línea  | tabla |   Todo se pinta con nodos de texto: nada se interpreta como HTML. */
 const esFilaTabla = l => /^\s*\|.+\|\s*$/.test(l) || (l.indexOf('\t') > 0 && l.split('\t').filter(c => c.trim()).length >= 2);
 const celdasFila = l => l.indexOf('\t') > 0 && l.trim().charAt(0) !== '|' ? l.split('\t').map(c => c.trim()) : l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+/* ---------- citas de artículos en notas y tarjetas ----------
+   «art. 14 CE», «artículos 5 y 6 de la Ley 40/2015», «Ley 39/2015, art. 21»… se pintan como enlace al artículo en el BOE (pestaña nueva).
+   Solo si la cita nombra una norma del registro NORMAS; un «art. 14» sin norma no se enlaza. Cada número lleva su enlace («14 a 29» enlaza el 14 y el 29). */
+const BOE_ALIAS = { CE: /[Cc]onstituci[oó]n(?:\s+[Ee]spa[ñn]ola)?|\bCE\b/, LOTC: /\bLOTC\b|Ley\s+Org[áa]nica\s+2\s*\/\s*1979/i, LPAC: /\b39\s*\/\s*2015\b|\bLPAC(?:AP)?\b/, LRJSP: /\b40\s*\/\s*2015\b|\bLRJSP\b/ };
+let boeNs = null;
+const boeNormas = () => boeNs || (boeNs = NORMAS.map(z => ({ z: z, re: BOE_ALIAS[z.id] || z.re })).filter(x => x.re).map(x => ({
+  z: x.z, ini: new RegExp('^(?:' + x.re.source + ')', x.re.flags.replace('g', '')), fin: new RegExp('(?:' + x.re.source + ')[\\s,(:]*$', x.re.flags.replace('g', '')) })));
+function normaCita(pre, post) {                                     // norma que sigue a la cita («art. 14 CE», «art. 5 de la Ley 40/2015») o, si no, la que la precede («Ley 39/2015, art. 21»)
+  const t = post.replace(/^[\s,(]*(?:(?:de|del)\s+)?(?:(?:la|el|los)\s+)?/i, ''), t2 = t.replace(/^(?:Ley(?:\s+Org[áa]nica)?|Real\s+Decreto(?:\s+Legislativo)?|RD(?:Leg)?|LO)\s+/i, '');
+  const ns = boeNormas();
+  for (const x of ns) if (x.ini.test(t) || x.ini.test(t2)) return x.z;
+  for (const x of ns) if (x.fin.test(pre)) return x.z;
+  return null;
+}
+const RE_CITA = /\b(?:art[íi]culos?|arts?\.?)\s+((?:\d{1,3}(?:\.(?:\d{1,2}|[a-z]\b))*(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?(?:\s*[,\-–]\s*|\s+(?:y|e|a|al)\s+)?)+)/gi;
+const RE_NUMART = /\d{1,3}(?:\.(?:\d{1,2}|[a-z]\b))*(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?/g;
+function textoConRefs(p, s) {
+  if (!/art/i.test(s)) { p.append(document.createTextNode(s)); return; }
+  let pos = 0, m; RE_CITA.lastIndex = 0;
+  while ((m = RE_CITA.exec(s))) {
+    const lista = m[1].replace(/(?:\s*[,\-–]\s*|\s+(?:y|e|a|al)\s+)$/i, ''), ini = m.index + m[0].length - m[1].length, fin = ini + lista.length;
+    const z = normaCita(s.slice(Math.max(0, m.index - 50), m.index), s.slice(fin, fin + 70)); if (!z) continue;
+    let q = 0, t; RE_NUMART.lastIndex = 0;
+    p.append(document.createTextNode(s.slice(pos, ini)));
+    while ((t = RE_NUMART.exec(lista))) {
+      if (t.index > q) p.append(document.createTextNode(lista.slice(q, t.index)));
+      const num = /^\d+/.exec(t[0])[0], bis = (/\s+(bis|ter|qu[aá]ter|quinquies|sexies)$/i.exec(t[0]) || [])[1] || '';
+      const a = el('a', 'md-art', t[0]); a.href = 'https://www.boe.es/buscar/act.php?id=' + z.boe + '#a' + num + bis.toLowerCase().replace('á', 'a');
+      a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Abrir el artículo ' + num + (bis ? ' ' + bis : '') + ' (' + z.corto + ') en el BOE';
+      a.addEventListener('click', e => e.stopPropagation()); a.addEventListener('keydown', e => e.stopPropagation());   // en una tarjeta, el enlace no la gira
+      p.append(a); q = t.index + t[0].length;
+    }
+    if (q < lista.length) p.append(document.createTextNode(lista.slice(q)));
+    pos = fin;
+  }
+  if (pos < s.length) p.append(document.createTextNode(s.slice(pos)));
+}
 const MD_INL = [[/\*\*(.+?)\*\*/, 'strong'], [/==(.+?)==/, 'mark'], [/\+\+(.+?)\+\+/, 'u'], [/~~(.+?)~~/, 'del'], [/\*([^*\s](?:[^*]*[^*\s])?)\*/, 'em'], [/\{([ravngp])\|(.+?)\}/, 'c']];
 function mdInline(p, s) {
   while (s) {
     let best = null;
     for (const [re, tag] of MD_INL) { const m = re.exec(s); if (m && (!best || m.index < best.m.index)) best = { m: m, tag: tag }; }
-    if (!best) { p.append(document.createTextNode(s)); return p; }
+    if (!best) { textoConRefs(p, s); return p; }
     const m = best.m, tag = best.tag;
-    if (m.index) p.append(document.createTextNode(s.slice(0, m.index)));
+    if (m.index) textoConRefs(p, s.slice(0, m.index));
     const n = tag === 'c' ? el('span', 'md-' + m[1]) : tag === 'mark' ? el('mark', 'md-hl') : el(tag);
     mdInline(n, tag === 'c' ? m[2] : m[1]); p.append(n); s = s.slice(m.index + m[0].length);
   }

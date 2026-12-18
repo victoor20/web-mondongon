@@ -1162,6 +1162,7 @@ button.rs{cursor:pointer}button.rs:hover{filter:brightness(.97);border-color:var
 .md hr{margin:.9rem 0;border:0;border-top:2px solid var(--linea2)}
 .md mark.md-hl{padding:0 .15em;border-radius:3px;background:var(--subraya);color:var(--on-subraya)}
 .md u{text-decoration-thickness:2px;text-underline-offset:2px}
+.md a.md-art{color:var(--azul);font-weight:inherit;text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px}.md a.md-art:hover,.md a.md-art:focus-visible{text-decoration-style:solid}
 .md .md-r{color:var(--ko);font-weight:600}.md .md-a{color:var(--md-a);font-weight:600}.md .md-v{color:var(--ok);font-weight:600}.md .md-n{color:var(--md-n);font-weight:600}
 .md .md-g{font-size:1.35em;line-height:1.3}.md .md-p{font-size:.82em}
 .md .tabla{overflow-x:auto;margin:.2rem 0 .6rem}.md table{border-collapse:collapse;width:100%;font-size:.9rem;line-height:1.4}
