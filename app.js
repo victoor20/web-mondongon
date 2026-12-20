@@ -124,6 +124,7 @@ const NORMAS = [
   { id: 'LOTC', n: 'lotc', pref: 'L', corto: 'LOTC', btn: 'Estructura LOTC', bloque: 'I', boe: 'BOE-A-1979-23709', suf: ' LOTC' },
   { id: 'LPAC', n: 'lpac', pref: 'P', corto: 'Ley 39/2015', btn: 'Estructura Ley 39/2015', bloque: 'III', boe: 'BOE-A-2015-10565', suf: ' — Ley 39/2015' },
   { id: 'LRJSP', n: 'lrjsp', pref: 'S', corto: 'Ley 40/2015', btn: 'Estructura Ley 40/2015', bloque: 'III', boe: 'BOE-A-2015-10566', suf: ' — Ley 40/2015' },
+  { id: 'LJCA', n: 'ljca', pref: 'J', corto: 'LJCA (Ley 29/1998)', btn: 'Estructura LJCA (Ley 29/1998)', bloque: 'III', boe: 'BOE-A-1998-16718', suf: ' — Ley 29/1998', re: /\b29\s*\/\s*1998\b|\bLJCA\b/ },
   { id: 'TREBEP', n: 'trebep', pref: 'T', corto: 'TREBEP', btn: 'Estructura TREBEP', bloque: 'IV', boe: 'BOE-A-2015-11719', suf: ' — TREBEP',
     re: /\bTREBEP\b|\bEBEP\b|Estatuto B[áa]sico del Empleado P[úu]blico|(?:RDLeg|Real Decreto Legislativo|\bRDL)\s*5\s*\/\s*2015/i },
   { id: 'RD364', n: 'rd364', pref: 'R', corto: 'RD 364/1995', btn: 'Estructura RD 364/1995', bloque: 'IV', boe: 'BOE-A-1995-8729', suf: ' — RD 364/1995', re: /\b364\s*\/\s*1995\b/ },
@@ -1211,7 +1212,7 @@ function textoConRefs(p, s) {
 /* ---------- visor de artículos dentro de la web ----------
    Normas con texto propio: articulos-<n>.json = { norma, arts: { "41": { t: título, p: [párrafos] }, "37 bis": … } } (texto del BOE, extraído de su PDF consolidado).
    Para añadir otra: su articulos-<n>.json y su `n` en ART_TXT. Las citas de las demás normas siguen yendo al BOE. */
-const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas', 'rd365', 'rd33']);
+const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas', 'rd365', 'rd33', 'ljca']);
 const artCache = {};
 function detalleArt(txt) {                                        // «7.1.k» -> { ap: '1', letra: 'k' }; «16.2» -> { ap: '2' }; «14» -> null
   const resto = txt.replace(/^\d+(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?/i, ''), partes = resto.split(/[.\s)]+/).filter(Boolean);

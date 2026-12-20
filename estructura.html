@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261275"></script>
+<script src="puerta.js?v=20261276"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261275">
+<link rel="stylesheet" href="style.css?v=20261276">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -30,8 +30,8 @@
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261275"></script>
-<script src="vistas.js?v=20261275"></script>
+<script src="app.js?v=20261276"></script>
+<script src="vistas.js?v=20261276"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
    para añadir otra norma basta otro archivo y una entrada en NORMAS (app.js). */
@@ -72,11 +72,12 @@ function acierto(d, h) {                                           // acierto en
 function datos(d, h) {
   const preg = QA.filter(x => x.arts.some(a => a >= d && a <= h)), cub = new Set(), err = getErr(), porArt = {};
   QA.forEach(x => x.arts.forEach(a => { if (a >= d && a <= h) cub.add(a); }));
-  const sin = []; for (let a = d; a <= h; a++) if (!cub.has(a)) sin.push(a);
+  const SUP = new Set(EST.suprimidos || []), sin = []; let nsup = 0;   // artículos suprimidos por la ley (p. ej. LJCA 95–101): ni cuentan ni se piden
+  for (let a = d; a <= h; a++) { if (SUP.has(a)) { nsup++; cub.delete(a); } else if (!cub.has(a)) sin.push(a); }
   let ne = 0;
   preg.forEach(x => { if (err[x.q.key]) { ne++; x.arts.forEach(a => { if (a >= d && a <= h) porArt[a] = (porArt[a] || 0) + 1; }); } });
   const flojos = Object.keys(porArt).map(Number).sort((a, b) => porArt[b] - porArt[a] || a - b).slice(0, 5);
-  return { n: preg.length, preg: preg, cubiertos: cub.size, total: h - d + 1, sin: sin, ne: ne, flojos: flojos, acc: acierto(d, h) };
+  return { n: preg.length, preg: preg, cubiertos: cub.size, total: h - d + 1 - nsup, sin: sin, ne: ne, flojos: flojos, acc: acierto(d, h) };
 }
 
 /* ---------- pedir más preguntas a ChatGPT ---------- */
@@ -202,7 +203,7 @@ function vistaRaiz() {
   const box = $('e-box'), tot = datos(1, EST.ultimo);
   document.title = 'Estructura - Mi Academia';
   $('e-h1').textContent = EST.nombre;
-  $('e-ent').textContent = tot.n ? plural(tot.n, 'pregunta', 'preguntas') + ' cubren ' + tot.cubiertos + ' de ' + EST.ultimo + ' artículos (una pregunta puede citar más de uno). Abre un título para ver sus capítulos, practicar un tramo o pedir más preguntas.' : 'Todavía no hay preguntas de esta norma.';
+  $('e-ent').textContent = tot.n ? plural(tot.n, 'pregunta', 'preguntas') + ' cubren ' + tot.cubiertos + ' de ' + tot.total + ' artículos (una pregunta puede citar más de uno). Abre un título para ver sus capítulos, practicar un tramo o pedir más preguntas.' : 'Todavía no hay preguntas de esta norma.';
   box.replaceChildren();
   const barra = el('div', 'est-barra');
   const sel = el('div', 'est-norma');                               // cambiar entre las normas del tema
@@ -263,6 +264,6 @@ $('e-volver').addEventListener('click', ev => {                    // vuelve a l
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261275"></script>
+<script src="temporizador.js?v=20261276"></script>
 </body>
 </html>

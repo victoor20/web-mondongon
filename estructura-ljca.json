@@ -1,0 +1,272 @@
+{
+ "norma": "LJCA",
+ "nombre": "Ley 29/1998, de 13 de julio, reguladora de la Jurisdicción Contencioso-administrativa",
+ "corto": "LJCA (Ley 29/1998)",
+ "bloque": "III",
+ "tema": "III-3",
+ "ultimo": 139,
+ "suprimidos": [
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101
+ ],
+ "titulos": [
+  {
+   "id": "T1",
+   "rn": "I",
+   "titulo": "Título I. Del orden jurisdiccional contencioso-administrativo",
+   "desde": 1,
+   "hasta": 17,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Ámbito",
+     "desde": 1,
+     "hasta": 5
+    },
+    {
+     "titulo": "Capítulo II. Órganos y competencias",
+     "desde": 6,
+     "hasta": 13
+    },
+    {
+     "titulo": "Capítulo III. Competencia territorial de los Juzgados y Tribunales",
+     "desde": 14,
+     "hasta": 14
+    },
+    {
+     "titulo": "Capítulo IV. Constitución y actuación de las Salas de lo Contencioso-administrativo",
+     "desde": 15,
+     "hasta": 16
+    },
+    {
+     "titulo": "Capítulo V. Distribución de asuntos",
+     "desde": 17,
+     "hasta": 17
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "rn": "II",
+   "titulo": "Título II. Las partes",
+   "desde": 18,
+   "hasta": 24,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Capacidad procesal",
+     "desde": 18,
+     "hasta": 18
+    },
+    {
+     "titulo": "Capítulo II. Legitimación",
+     "desde": 19,
+     "hasta": 22
+    },
+    {
+     "titulo": "Capítulo III. Representación y defensa de las partes",
+     "desde": 23,
+     "hasta": 24
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "rn": "III",
+   "titulo": "Título III. Objeto del recurso contencioso-administrativo",
+   "desde": 25,
+   "hasta": 42,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Actividad administrativa impugnable",
+     "desde": 25,
+     "hasta": 30
+    },
+    {
+     "titulo": "Capítulo II. Pretensiones de las partes",
+     "desde": 31,
+     "hasta": 33
+    },
+    {
+     "titulo": "Capítulo III. Acumulación",
+     "desde": 34,
+     "hasta": 39
+    },
+    {
+     "titulo": "Capítulo IV. Cuantía del recurso",
+     "desde": 40,
+     "hasta": 42
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "rn": "IV",
+   "titulo": "Título IV. Procedimiento contencioso-administrativo",
+   "desde": 43,
+   "hasta": 113,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Procedimiento en primera o única instancia",
+     "desde": 43,
+     "hasta": 77,
+     "tramos": [
+      {
+       "titulo": "Sección 1.ª. Diligencias preliminares",
+       "desde": 43,
+       "hasta": 44
+      },
+      {
+       "titulo": "Sección 2.ª. Interposición del recurso y reclamación del expediente",
+       "desde": 45,
+       "hasta": 48
+      },
+      {
+       "titulo": "Sección 3.ª. Emplazamiento de los demandados y admisión del recurso",
+       "desde": 49,
+       "hasta": 51
+      },
+      {
+       "titulo": "Sección 4.ª. Demanda y contestación",
+       "desde": 52,
+       "hasta": 57
+      },
+      {
+       "titulo": "Sección 5.ª. Alegaciones previas",
+       "desde": 58,
+       "hasta": 59
+      },
+      {
+       "titulo": "Sección 6.ª. Prueba",
+       "desde": 60,
+       "hasta": 61
+      },
+      {
+       "titulo": "Sección 7.ª. Vista y conclusiones",
+       "desde": 62,
+       "hasta": 66
+      },
+      {
+       "titulo": "Sección 8.ª. Sentencia",
+       "desde": 67,
+       "hasta": 73
+      },
+      {
+       "titulo": "Sección 9.ª. Otros modos de terminación del procedimiento",
+       "desde": 74,
+       "hasta": 77
+      }
+     ]
+    },
+    {
+     "titulo": "Capítulo II. Procedimiento abreviado",
+     "desde": 78,
+     "hasta": 78
+    },
+    {
+     "titulo": "Capítulo III. Recursos contra resoluciones procesales",
+     "desde": 79,
+     "hasta": 102,
+     "tramos": [
+      {
+       "titulo": "Sección 1.ª. Recursos contra providencias y autos",
+       "desde": 79,
+       "hasta": 80
+      },
+      {
+       "titulo": "Sección 2.ª. Recurso ordinario de apelación",
+       "desde": 81,
+       "hasta": 85
+      },
+      {
+       "titulo": "Sección 3.ª. Recurso de casación",
+       "desde": 86,
+       "hasta": 94
+      },
+      {
+       "titulo": "Sección 6.ª. De la revisión de sentencias",
+       "desde": 102,
+       "hasta": 102
+      },
+      {
+       "titulo": "Sección 7.ª. Recursos contra las resoluciones del Secretario judicial (art. 102 bis)",
+       "desde": 102,
+       "hasta": 102
+      }
+     ]
+    },
+    {
+     "titulo": "Capítulo IV. Ejecución de sentencias y demás títulos ejecutivos",
+     "desde": 103,
+     "hasta": 113
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "rn": "V",
+   "titulo": "Título V. Procedimientos especiales",
+   "desde": 114,
+   "hasta": 127,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Procedimiento para la protección de los derechos fundamentales de la persona",
+     "desde": 114,
+     "hasta": 122
+    },
+    {
+     "titulo": "Capítulo II. Cuestión de ilegalidad",
+     "desde": 123,
+     "hasta": 126
+    },
+    {
+     "titulo": "Capítulo III. Procedimiento en los casos de suspensión administrativa previa de acuerdos",
+     "desde": 127,
+     "hasta": 127
+    },
+    {
+     "titulo": "Capítulo IV. Procedimiento para la garantía de la unidad de mercado (arts. 127 bis a 127 quater)",
+     "desde": 127,
+     "hasta": 127
+    },
+    {
+     "titulo": "Capítulo V. Procedimiento para la declaración judicial de extinción de partidos políticos (art. 127 quinquies)",
+     "desde": 127,
+     "hasta": 127
+    }
+   ]
+  },
+  {
+   "id": "T6",
+   "rn": "VI",
+   "titulo": "Título VI. Disposiciones comunes a los Títulos IV y V",
+   "desde": 128,
+   "hasta": 139,
+   "grupos": [
+    {
+     "titulo": "Capítulo I. Plazos",
+     "desde": 128,
+     "hasta": 128
+    },
+    {
+     "titulo": "Capítulo II. Medidas cautelares",
+     "desde": 129,
+     "hasta": 136
+    },
+    {
+     "titulo": "Capítulo III. Incidentes e invalidez de actos procesales",
+     "desde": 137,
+     "hasta": 138
+    },
+    {
+     "titulo": "Capítulo IV. Costas procesales",
+     "desde": 139,
+     "hasta": 139
+    }
+   ]
+  }
+ ]
+}
