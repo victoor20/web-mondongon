@@ -1,0 +1,24 @@
+{
+  "norma": "RD33",
+  "nombre": "Real Decreto 33/1986, de 10 de enero, por el que se aprueba el Reglamento de Régimen Disciplinario de los Funcionarios de la Administración del Estado",
+  "corto": "RD 33/1986",
+  "bloque": "IV",
+  "tema": "IV-6",
+  "ultimo": 51,
+  "titulos": [
+    {"id": "T1", "rn": "I", "titulo": "Título I. Régimen disciplinario", "desde": 1, "hasta": 22, "tema": "IV-6", "grupos": [
+      {"titulo": "Capítulo I. Disposiciones generales", "desde": 1, "hasta": 4},
+      {"titulo": "Capítulo II. Faltas disciplinarias", "desde": 5, "hasta": 8},
+      {"titulo": "Capítulo III. Personas responsables", "desde": 9, "hasta": 13},
+      {"titulo": "Capítulo IV. Sanciones disciplinarias", "desde": 14, "hasta": 18},
+      {"titulo": "Capítulo V. Extinción de la responsabilidad disciplinaria", "desde": 19, "hasta": 22}
+    ] },
+    {"id": "T2", "rn": "II", "titulo": "Título II. Tramitación", "desde": 23, "hasta": 51, "tema": "IV-6", "grupos": [
+      {"titulo": "Capítulo I. Disposiciones generales", "desde": 23, "hasta": 24},
+      {"titulo": "Capítulo II. Ordenación", "desde": 25, "hasta": 26},
+      {"titulo": "Capítulo III. Iniciación", "desde": 27, "hasta": 33},
+      {"titulo": "Capítulo IV. Desarrollo", "desde": 34, "hasta": 44},
+      {"titulo": "Capítulo V. Terminación", "desde": 45, "hasta": 51}
+    ] }
+  ]
+}

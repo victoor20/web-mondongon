@@ -1,0 +1,20 @@
+{
+  "norma": "RD365",
+  "nombre": "Real Decreto 365/1995, de 10 de marzo, por el que se aprueba el Reglamento de Situaciones Administrativas de los Funcionarios Civiles de la Administración General del Estado",
+  "corto": "RD 365/1995",
+  "bloque": "IV",
+  "tema": "IV-4",
+  "ultimo": 23,
+  "titulos": [
+    {"id": "C1", "rn": "I", "titulo": "Capítulo I. Disposiciones generales", "desde": 1, "hasta": 2, "tema": "IV-4"},
+    {"id": "C2", "rn": "II", "titulo": "Capítulo II. Servicio activo", "desde": 3, "hasta": 3, "tema": "IV-4"},
+    {"id": "C3", "rn": "III", "titulo": "Capítulo III. Servicios especiales", "desde": 4, "hasta": 9, "tema": "IV-4"},
+    {"id": "C4", "rn": "IV", "titulo": "Capítulo IV. Servicio en Comunidades Autónomas", "desde": 10, "hasta": 11, "tema": "IV-4"},
+    {"id": "C5", "rn": "V", "titulo": "Capítulo V. Expectativa de destino", "desde": 12, "hasta": 12, "tema": "IV-4"},
+    {"id": "C6", "rn": "VI", "titulo": "Capítulo VI. Excedencia forzosa", "desde": 13, "hasta": 13, "tema": "IV-4"},
+    {"id": "C7", "rn": "VII", "titulo": "Capítulo VII. Excedencia para el cuidado de hijos", "desde": 14, "hasta": 14, "tema": "IV-4"},
+    {"id": "C8", "rn": "VIII", "titulo": "Capítulo VIII. Excedencia voluntaria", "desde": 15, "hasta": 19, "tema": "IV-4"},
+    {"id": "C9", "rn": "IX", "titulo": "Capítulo IX. Suspensión de funciones", "desde": 20, "hasta": 22, "tema": "IV-4"},
+    {"id": "C10", "rn": "X", "titulo": "Capítulo X. Cambio de situaciones administrativas", "desde": 23, "hasta": 23, "tema": "IV-4"}
+  ]
+}

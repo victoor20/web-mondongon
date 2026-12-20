@@ -127,7 +127,9 @@ const NORMAS = [
   { id: 'TREBEP', n: 'trebep', pref: 'T', corto: 'TREBEP', btn: 'Estructura TREBEP', bloque: 'IV', boe: 'BOE-A-2015-11719', suf: ' — TREBEP',
     re: /\bTREBEP\b|\bEBEP\b|Estatuto B[áa]sico del Empleado P[úu]blico|(?:RDLeg|Real Decreto Legislativo|\bRDL)\s*5\s*\/\s*2015/i },
   { id: 'RD364', n: 'rd364', pref: 'R', corto: 'RD 364/1995', btn: 'Estructura RD 364/1995', bloque: 'IV', boe: 'BOE-A-1995-8729', suf: ' — RD 364/1995', re: /\b364\s*\/\s*1995\b/ },
+  { id: 'RD365', n: 'rd365', pref: 'A', corto: 'RD 365/1995', btn: 'Estructura RD 365/1995', bloque: 'IV', boe: 'BOE-A-1995-8730', suf: ' — RD 365/1995', re: /\b365\s*\/\s*1995\b/ },
   { id: 'L53', n: 'incomp', pref: 'I', corto: 'Ley 53/1984', btn: 'Estructura Ley 53/1984', bloque: 'IV', boe: 'BOE-A-1985-151', suf: ' — Ley 53/1984', re: /\b53\s*\/\s*1984\b|Ley de Incompatibilidades/i },
+  { id: 'RD33', n: 'rd33', pref: 'D', corto: 'RD 33/1986', btn: 'Estructura RD 33/1986', bloque: 'IV', boe: 'BOE-A-1986-1216', suf: ' — RD 33/1986', re: /\b33\s*\/\s*1986\b/ },
   { id: 'RD462', n: 'rd462', pref: 'N', corto: 'RD 462/2002', btn: 'Estructura RD 462/2002', bloque: 'IV', boe: 'BOE-A-2002-10337', suf: ' — RD 462/2002', re: /\b462\s*\/\s*2002\b/ },
   { id: 'MUFACE', n: 'muface', pref: 'M', corto: 'MUFACE (RDLeg 4/2000)', btn: 'Estructura MUFACE (RDLeg 4/2000)', bloque: 'IV', boe: 'BOE-A-2000-12140', suf: ' — RDLeg 4/2000', re: /\b4\s*\/\s*2000\b/ },
   { id: 'CLPAS', n: 'clasespasivas', pref: 'C', corto: 'Clases Pasivas (RDLeg 670/1987)', btn: 'Estructura Clases Pasivas (RDLeg 670/1987)', bloque: 'IV', boe: 'BOE-A-1987-12636', suf: ' — RDLeg 670/1987', re: /\b670\s*\/\s*1987\b|Clases Pasivas/i }
@@ -158,7 +160,7 @@ function refInfo(q) {                                              // [{ n: art�
     if (RE_LRJSP.test(p)) ls.push('LRJSP');
     if (RE_LOTC.test(p)) ls.push('LOTC'); else if (RE_CE.test(p)) ls.push('CE');
     if (ls.length) ultima = ls;
-    else if (RE_OTRA.test(p)) return;                              // otra norma (Ley 53/1984, RD 33/1986…): no cuenta en ninguna estructura (y no hereda la anterior: «art. 95.2.n TREBEP y art. 7.1.k RD 33/1986»)
+    else if (RE_OTRA.test(p)) return;                              // otra norma sin estructura (RD 1777/1994…): no cuenta en ninguna estructura (y no hereda la anterior: «art. 95.2.n TREBEP y art. 3 RD 1777/1994»)
     else if (ultima) ls = ultima;                                  // «Artículo 5 y 6 de la Ley 40/2015»: el trozo sin norma hereda la anterior
     else ls = defecto;
     numsArt(p).forEach(n => ls.forEach(norma => out.push({ n: n, norma: (norma === 'LOTC' && n > 102 && n <= 169) ? 'CE' : norma })));   // la LOTC tiene 102 artículos: «Artículo 163 y art. 35 LOTC» es el 163 de la CE
@@ -1209,7 +1211,7 @@ function textoConRefs(p, s) {
 /* ---------- visor de artículos dentro de la web ----------
    Normas con texto propio: articulos-<n>.json = { norma, arts: { "41": { t: título, p: [párrafos] }, "37 bis": … } } (texto del BOE, extraído de su PDF consolidado).
    Para añadir otra: su articulos-<n>.json y su `n` en ART_TXT. Las citas de las demás normas siguen yendo al BOE. */
-const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas']);
+const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas', 'rd365', 'rd33']);
 const artCache = {};
 const cargaArts = z => artCache[z.n] || (artCache[z.n] = fetch('articulos-' + z.n + '.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.arts).catch(e => { delete artCache[z.n]; throw e; }));
 const urlBoe = (z, ancla) => 'https://www.boe.es/buscar/act.php?id=' + z.boe + (ancla ? '#a' + ancla : '');
