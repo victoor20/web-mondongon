@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261273"></script>
+<script src="puerta.js?v=20261274"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estructura - Mi Academia</title>
@@ -17,27 +17,28 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261273">
+<link rel="stylesheet" href="style.css?v=20261274">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
   <a class="est-volver" id="e-volver" href="temario.html"><span aria-hidden="true">←</span> Atrás</a>
   <div class="pagehead">
-    <h1 class="titular" id="e-h1">Constitución Española</h1>
+    <h1 class="titular" id="e-h1">Estructura</h1>
     <p class="entradilla" id="e-ent">Cargando…</p>
   </div>
   <div class="chips origen bib-or" id="e-origen"></div>
   <p class="bib-msg est-msg" id="e-msg" role="status" aria-live="polite"></p>
   <div id="e-box"></div>
 </div>
-<script src="app.js?v=20261273"></script>
-<script src="vistas.js?v=20261273"></script>
+<script src="app.js?v=20261274"></script>
+<script src="vistas.js?v=20261274"></script>
 <script>
 /* Estructura de una norma (Título, Capítulo, Sección) con sus preguntas. Los datos de la norma están en estructura-XX.json:
    para añadir otra norma basta otro archivo y una entrada en NORMAS (app.js). */
 const NORMA_URL = Object.fromEntries(NORMAS.map(z => [z.n, 'estructura-' + z.n + '.json']));
 const NORMAS_BLOQUE = {}; NORMAS.forEach(z => (NORMAS_BLOQUE[z.bloque] = NORMAS_BLOQUE[z.bloque] || []).push([z.n, z.corto]));   // normas de cada bloque (selector de esta página); la tabla NORMAS está en app.js
 const N = (new URLSearchParams(location.search).get('n') || 'ce').toLowerCase();
+{ const z0 = NORMAS.find(z => z.n === N); if (z0) $('e-h1').textContent = z0.corto; }   // el nombre de la norma desde el primer momento (antes salía «Constitución Española» hasta cargar)
 const COLORES = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 usaFuente = true;
 let EST = null, QA = [];                                           // QA: cada pregunta con los artículos de esta norma que cita
@@ -262,6 +263,6 @@ $('e-volver').addEventListener('click', ev => {                    // vuelve a l
 window.addEventListener('hashchange', ruta);
 init();
 </script>
-<script src="temporizador.js?v=20261273"></script>
+<script src="temporizador.js?v=20261274"></script>
 </body>
 </html>

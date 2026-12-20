@@ -1197,9 +1197,9 @@ function textoConRefs(p, s) {
       if (t.index > q) p.append(document.createTextNode(lista.slice(q, t.index)));
       const num = /^\d+/.exec(t[0])[0], bis = (/\s+(bis|ter|qu[aá]ter|quinquies|sexies)$/i.exec(t[0]) || [])[1] || '';
       const clave = num + (bis ? ' ' + bis.toLowerCase().replace('á', 'a') : ''), propio = ART_TXT.has(z.n);
-      const a = el('a', 'md-art', t[0]); a.href = urlBoe(z, clave.replace(/\s+/g, ''));
+      const det = detalleArt(t[0]), a = el('a', 'md-art', t[0]); a.href = urlBoe(z, clave.replace(/\s+/g, ''));
       a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Abrir el artículo ' + clave + ' (' + z.corto + ')' + (propio ? '' : ' en el BOE');
-      a.addEventListener('click', e => { e.stopPropagation(); if (propio) { e.preventDefault(); abreArticulo(z, clave, a); } });   // con texto propio se abre aquí mismo; si no, en el BOE
+      a.addEventListener('click', e => { e.stopPropagation(); if (propio) { e.preventDefault(); abreArticulo(z, clave, a, det); } });   // con texto propio se abre aquí mismo; si no, en el BOE
       a.addEventListener('keydown', e => e.stopPropagation());   // en una tarjeta, el enlace no la gira
       p.append(a); q = t.index + t[0].length;
     }
@@ -1213,6 +1213,19 @@ function textoConRefs(p, s) {
    Para añadir otra: su articulos-<n>.json y su `n` en ART_TXT. Las citas de las demás normas siguen yendo al BOE. */
 const ART_TXT = new Set(['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas', 'rd365', 'rd33']);
 const artCache = {};
+function detalleArt(txt) {                                        // «7.1.k» -> { ap: '1', letra: 'k' }; «16.2» -> { ap: '2' }; «14» -> null
+  const resto = txt.replace(/^\d+(?:\s+(?:bis|ter|qu[aá]ter|quinquies|sexies))?/i, ''), partes = resto.split(/[.\s)]+/).filter(Boolean);
+  const ap = partes.find(x => /^\d{1,2}$/.test(x)), letra = partes.find(x => /^[a-z]$/i.test(x));
+  return ap || letra ? { ap: ap || '', letra: (letra || '').toLowerCase() } : null;
+}
+function marcaDetalle(cuerpo, ps, det) {                           // resalta en el visor el apartado o la letra citados y lo trae a la vista
+  const num = /^\d{1,2}\.\s/; let ini = 0, fin = ps.length, i0 = -1, sel = [];
+  if (det.ap) { i0 = ps.findIndex(t => t.startsWith(det.ap + '. ')); if (i0 >= 0) { ini = i0; const j = ps.findIndex((t, k) => k > i0 && num.test(t)); fin = j < 0 ? ps.length : j; } }
+  if (det.letra) { const k = ps.findIndex((t, n) => n >= ini && n < fin && t.toLowerCase().startsWith(det.letra + ') ')); if (k >= 0) sel = [k]; }
+  if (!sel.length && i0 >= 0) for (let k = i0; k < fin; k++) sel.push(k);
+  const hijos = [...cuerpo.children]; sel.forEach(k => { if (hijos[k]) hijos[k].classList.add('art-sel'); });
+  if (sel.length && hijos[sel[0]]) hijos[sel[0]].scrollIntoView({ block: 'center' });
+}
 const cargaArts = z => artCache[z.n] || (artCache[z.n] = fetch('articulos-' + z.n + '.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => d.arts).catch(e => { delete artCache[z.n]; throw e; }));
 const urlBoe = (z, ancla) => 'https://www.boe.es/buscar/act.php?id=' + z.boe + (ancla ? '#a' + ancla : '');
 let artVisor = null;
@@ -1220,7 +1233,7 @@ function cierraArticulo() {
   if (!artVisor) return; const v = artVisor; artVisor = null;
   document.removeEventListener('keydown', v.onkey, true); v.ov.remove(); document.body.classList.remove('art-abierto'); if (v.ret && v.ret.focus) v.ret.focus();
 }
-function abreArticulo(z, clave, ret) {
+function abreArticulo(z, clave, ret, det) {
   cierraArticulo();
   const ov = el('div', 'art-ov'), box = el('div', 'art-box'), cab = el('div', 'art-cab'), tit = el('div', 'art-tit'), cx = el('button', 'art-x', '×'), cuerpo = el('div', 'art-cuerpo md'), pie = el('div', 'art-pie');
   const ant = el('button', 'mini', '‹ Anterior'), sig = el('button', 'mini', 'Siguiente ›'), boe = el('a', 'mini azul', 'Ver en el BOE ↗');
@@ -1238,6 +1251,7 @@ function abreArticulo(z, clave, ret) {
     else a.p.forEach(t => { const nota = t.charAt(0) === '§'; cuerpo.append(el('p', nota ? 'art-nota' : /\s{3,}/.test(t) ? 'art-tab' : '', nota ? t.slice(1) : t)); });   // «§…»: nota editorial del BOE (sentencias, remisiones)
     const i = keys.indexOf(cur); ant.disabled = i <= 0; sig.disabled = i < 0 || i >= keys.length - 1;
     boe.href = urlBoe(z, cur.replace(/\s+/g, '')); cuerpo.scrollTop = 0;
+    if (det && a && cur === clave) marcaDetalle(cuerpo, a.p, det);        // solo en el artículo citado, no al pasar al anterior o al siguiente
   };
   const ve = d => { const i = keys.indexOf(cur) + d; if (i >= 0 && i < keys.length) { cur = keys[i]; pinta(); } };
   ant.addEventListener('click', () => ve(-1)); sig.addEventListener('click', () => ve(1)); cx.addEventListener('click', cierraArticulo);
