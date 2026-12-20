@@ -7,7 +7,7 @@
    a la primera; si la red tarda más o no hay, se usa la copia.
    Los tests y lo que no esté en la lista siguen pidiéndose primero a la red.
    Sube VERSION cuando cambie la lista PRECACHE: así se borran las copias antiguas. */
-const VERSION = 'v19';
+const VERSION = 'v20';
 const NUCLEO = 'ma-nucleo-' + VERSION;
 const DINAMICO = 'ma-dinamico';
 const ESPERA_PAGINA = 1200;
@@ -16,7 +16,9 @@ const PRECACHE = ['./', 'index.html', 'temario.html', 'tests.html', 'repasos.htm
   'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'fonts/literata.woff2', 'fonts/literata-italic.woff2', 'fonts/bricolage.woff2',
   'vendor/pdfjs3/pdf.min.js', 'vendor/pdfjs3/pdf.worker.min.js',
-  'vendor/docs/xlsx.full.min.js', 'vendor/docs/mammoth.browser.min.js', 'vendor/docs/jszip.min.js'];
+  'vendor/docs/xlsx.full.min.js', 'vendor/docs/mammoth.browser.min.js', 'vendor/docs/jszip.min.js',
+  // texto de los artículos y estructura de cada norma: así se abren también sin conexión
+  ...['ce', 'lotc', 'lpac', 'lrjsp', 'trebep', 'rd364', 'incomp', 'rd462', 'muface', 'clasespasivas'].flatMap(n => ['articulos-' + n + '.json', 'estructura-' + n + '.json'])];
 
 // la copia se guarda por ruta, sin parámetros (?t=…, ?v=…), para que test.html?t=x use la misma copia
 const clave = u => new Request(u.origin + u.pathname);
