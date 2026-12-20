@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261270"></script>
+<script src="puerta.js?v=20261271"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261270">
+<link rel="stylesheet" href="style.css?v=20261271">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -49,6 +49,7 @@
         <label class="modo"><input type="radio" name="modo" value="examen" checked><b>Examen</b><span>Simulacro sin pistas: la corrección llega al terminar. Úsalo para medir tu nivel real, cuando ya has estudiado el tema.</span></label>
         <label class="modo"><input type="radio" name="modo" value="estudio"><b>Estudio</b><span>Ves si has acertado, y por qué, nada más responder. Úsalo para aprender un tema nuevo o repasar errores.</span></label>
       </div>
+      <div class="opcion-n hide" id="o-ambito-box"><label for="o-ambito">Qué repasar</label><select id="o-ambito"></select><small id="o-ambito-h"></small></div>
       <div class="opcion-n hide" id="o-n-box"><label for="o-n">Número de preguntas</label><select id="o-n"></select><small>Se eligen al azar entre todos tus tests (o del tema elegido).</small></div>
       <label class="opcion"><input type="checkbox" id="o-cuenta" checked><span>Contar este intento en mis estadísticas<small id="o-cuenta-h"></small></span></label>
       <label class="opcion"><input type="checkbox" id="o-fb"><span>Mostrar la respuesta correcta y la explicación al responder<small id="o-fb-h"></small></span></label>
@@ -160,8 +161,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261270"></script>
-<script src="descarga.js?v=20261270"></script>
+<script src="app.js?v=20261271"></script>
+<script src="descarga.js?v=20261271"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -183,7 +184,7 @@ const FROM = (() => {
 const DEST_CANCEL = FROM || 'tests.html', DEST_FIN = FROM && !/^index\.html/.test(FROM) ? FROM : 'tests.html';
 const VOLVER = { 'tests.html': 'Volver a Tests', 'temario.html': 'Volver al temario', 'estructura.html': 'Volver a Estructura', 'biblioteca.html': 'Volver a Biblioteca', 'index.html': 'Volver al inicio' };
 
-let meta = { titulo: '', desc: '' }, pool = [], exam = [];
+let meta = { titulo: '', desc: '' }, pool = [], poolAll = [], exam = [];
 let mode = 'examen', countIt = true, showTimer = true, feedback = false, fbTouched = false;
 let startAt = 0, elapsed = 0, ticker = null, hiddenAt = 0, completed = false, filtro = 'all', enExamen = false, countTouched = false;
 
@@ -252,13 +253,46 @@ async function prepBanco(tipo) {
   if (!keys.size) throw new Error(tipo === 'errores' ? 'No tienes errores pendientes de repasar.' : PTIPO === 'blanco' ? 'No tienes preguntas en blanco.' : 'No tienes dudas marcadas con la estrella.');
   const all = (await allJsonTests()).flat().filter(q => keys.has(q.key) && scopeFilter(q));
   if (!all.length) throw new Error(scopeName() ? `No tienes ${tipo} pendientes en ${scopeName()}.` : `Las preguntas guardadas ya no están en los tests publicados.`);
-  pool = all;
+  pool = poolAll = all;
   const base = tipo === 'errores' ? 'Repaso de errores' : PTIPO === 'blanco' ? 'Repaso de preguntas en blanco' : 'Repaso de dudas';
   meta = { titulo: scopeName() ? `${base}. ${scopeName()}` : base,
     desc: tipo === 'errores' ? 'Si aciertas una pregunta aquí, sale de tu lista de errores. Si la fallas, se queda.'
       : PTIPO === 'blanco' ? 'Son las preguntas que dejaste sin responder. Si esta vez la respondes, sale de la lista.'
       : 'Son las preguntas que marcaste con la estrella. Si esta vez no la marcas, se da por resuelta y sale de la lista.' };
 }
+
+/* ---------- repaso por ámbito (errores, dudas y blancos): todo, un bloque entero o un tema ---------- */
+let ambitoBase = '';
+const ambitoDe = v => v === 'todas' ? null : v.slice(0, 2) === 'b:' ? (q => bloqueOf(q.tema) === v.slice(2)) : (q => q.tema === v.slice(2));
+function pintaAmbito() {
+  const box = $('o-ambito-box'), sel = $('o-ambito');
+  if (!ES_BANCO || !poolAll.length) { box.classList.add('hide'); return; }
+  if (!ambitoBase) ambitoBase = meta.titulo;
+  const porTema = {}; poolAll.forEach(q => { porTema[q.tema] = (porTema[q.tema] || 0) + 1; });
+  const temas = Object.keys(porTema);
+  if (temas.length < 2) { box.classList.add('hide'); return; }                 // con un solo tema no hay nada que elegir
+  const antes = sel.value || 'todas'; sel.replaceChildren(new Option(`Todas las pendientes (${poolAll.length})`, 'todas'));
+  const natural = (a, b) => a.localeCompare(b, 'es', { numeric: true });
+  const grupo = (etiqueta, bloque, ids) => {
+    const g = document.createElement('optgroup'); g.label = etiqueta;
+    if (bloque) g.append(new Option(`Todo el bloque ${bloque} (${ids.reduce((s, t) => s + porTema[t], 0)})`, 'b:' + bloque));
+    ids.sort(natural).forEach(t => g.append(new Option(`\u2003${temaLabel(t)} (${porTema[t]})`, 't:' + t)));
+    sel.append(g);
+  };
+  _temario.bloques.forEach(b => { const ids = temas.filter(t => bloqueOf(t) === b.id); if (ids.length) grupo(`Bloque ${b.id}: ${b.titulo}`, b.id, ids); });
+  const otros = temas.filter(t => !bloqueOf(t)); if (otros.length) grupo('Otros', null, otros);
+  sel.value = [...sel.options].some(o => o.value === antes) ? antes : 'todas';
+  box.classList.remove('hide'); aplicaAmbito();
+}
+function aplicaAmbito() {
+  const sel = $('o-ambito'), v = sel.value, f = ambitoDe(v);
+  pool = f ? poolAll.filter(f) : poolAll.slice();
+  _qmap = null;
+  const nom = v === 'todas' ? '' : sel.options[sel.selectedIndex].text.replace(/\s*\(\d+\)$/, '').replace(/^Todo el bloque (\S+)$/, 'Bloque $1').trim();
+  meta.titulo = nom ? `${ambitoBase}. ${nom}` : ambitoBase; $('w-title').textContent = meta.titulo; $('w-n').textContent = pool.length;
+  $('o-ambito-h').textContent = v === 'todas' ? 'Repasas todo lo pendiente a la vez, de cualquier bloque y tema.' : `${plural(pool.length, 'pregunta', 'preguntas')} pendientes de este ámbito. Lo demás sigue en tu lista.`;
+}
+$('o-ambito').addEventListener('change', aplicaAmbito);
 
 /* ---------- inicio ---------- */
 function refreshCuentaHint() {
@@ -285,6 +319,7 @@ function showWelcome() {
   $('w-title').textContent = meta.titulo;
   $('w-desc').textContent = meta.desc;
   $('w-n').textContent = pool.length;
+  pintaAmbito();
   const s = statsFor(T), h = getHist().filter(x => x.id === T);
   if (s) { $('w-best').textContent = Math.round(s.mejor * 100) + ' %'; $('w-best-l').textContent = `mejor nota neta en ${plural(s.intentos, 'intento', 'intentos')}`; }
   else if (h.length) { $('w-best').textContent = String(h.length); $('w-best-l').textContent = 'intentos'; }
