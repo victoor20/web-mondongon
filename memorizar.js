@@ -56,12 +56,13 @@ function generaEj(n, art, a) {                                      // ejercicio
     });
     cierra();
   });
+  if (ps.length) out.push({ k: 'B', tipo: 'hoja', n: n, art: art, ap: '', ps: ps, ln: ps.reduce((s, x) => s + x.t.length, 0), auto: false });
   out.forEach(e => { e.key = n + ':' + art + ':' + e.k; });
   return out;
 }
 function huecosDe(e, st) {                                          // huecos de cada párrafo: los que marcaste tú o los automáticos
   if (st && st.h && st.ln === e.ln) return e.ps.map(x => (st.h[x.i] || []).slice());
-  const l = e.ps.map(x => huecosAuto(x.t)), tot = l.reduce((s, x) => s + x.length, 0);
+  const solo = getPrefs().meSolo, l = e.ps.map(x => huecosAuto(x.t).filter(h => h[2] || !solo)), tot = l.reduce((s, x) => s + x.length, 0);
   return l.map(x => (tot > 8 ? x.filter(h => h[2]) : x).map(h => [h[0], h[1]]));
 }
 
@@ -73,7 +74,8 @@ const ejsArt = (n, art) => { const id = n + ':' + art; return EJS[id] || (EJS[id
 const stEj = (raw, key) => { const v = raw['e:' + key]; return v && !v.del ? v : {}; };
 const ejActivo = (e, st) => (st.x === 1 ? false : st.x === 0 ? true : e.auto || !!st.s);
 const ejsObj = o => [].concat.apply([], o.arts.map(a => ejsArt(o.n, a)));
-const temaDeArt = (n, art) => { const e = ESTR[n], a = parseInt(art, 10); if (!e) return ''; const t = e.titulos.find(x => a >= x.desde && a <= x.hasta); return (t && t.tema) || e.tema || ''; };
+const TEMA_CE = [[56, 65, 'I-2'], [66, 96, 'I-3'], [97, 116, 'I-5'], [117, 127, 'I-4'], [137, 158, 'I-9']];   // la Constitución se reparte entre los temas del bloque I
+const temaDeArt = (n, art) => { const e = ESTR[n], a = parseInt(art, 10); if (!e) return ''; if (n === 'ce') { const x = TEMA_CE.find(y => a >= y[0] && a <= y[1]); if (x) return x[2]; } const t = e.titulos.find(x => a >= x.desde && a <= x.hasta); return (t && t.tema) || e.tema || ''; };
 const normaTj = k => normaDeTexto(k.et) || normaDeTexto(k.r) || normaDeTexto((k.p || '') + ' ' + (k.r || ''));
 const _citas = new Map();
 function citasTj(k) {                                               // artículos que cita una tarjeta: ['lpac:121', …]
@@ -414,7 +416,9 @@ const TABS = ['hoy', 'tarjetas'];
 let tab = 'hoy';
 function irA(t) { location.hash = '#' + t; }
 function ruta() {
-  const h = location.hash.slice(1); tab = TABS.includes(h) ? h : 'hoy';
+  const h = decodeURIComponent(location.hash.slice(1)), m = /^(b|t)\/(.+)$/.exec(h), antes = amb; tab = h === 'tarjetas' ? h : 'hoy';
+  if (tab === 'hoy') amb = m && (m[2] === 'x' || (m[1] === 'b' ? _temario.bloques.some(b => b.id === m[2]) : !!_temario.byId[m[2]])) ? m[2] : '';
+  if (antes !== amb) { cierraObj(); cierraTabla(); window.scrollTo(0, 0); }
   TABS.forEach(x => { const on = x === tab, b = $('tab-' + x); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('panel-' + x).classList.toggle('hide', !on); });
   if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy();
 }
@@ -425,82 +429,199 @@ TABS.forEach((t, i) => {
 window.addEventListener('hashchange', ruta);
 const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
 
-/* ---------- Hoy: qué toca, sesión según el tiempo y objetivos ---------- */
-let ses = null, objEdit = null, sinNorma = new Set();               // ses = { cola, i, res, nom, volver }
+/* ---------- Mi plan: todo ordenado por bloque y tema ----------
+   Rutas: #hoy (todos los bloques) · #b/III (un bloque) · #t/III-3 (un tema) · «x» = sin tema. */
+let ses = null, objEdit = null, sinNorma = new Set(), amb = '';     // amb: '' todo, 'III' bloque, 'III-3' tema, 'x' sin tema
+const TIPOS_ME = [['lista', 'Listas', 'Reconstruye las letras de un artículo'], ['huecos', 'Plazos y huecos', 'Completa los datos que faltan'], ['tabla', 'Tablas', 'Rellena comparativas de memoria'], ['hoja', 'Hoja en blanco', 'Escribe un artículo entero y compáralo'], ['tj', 'Tarjetas', 'Pregunta y respuesta']];
+const cfgMe = () => { const p = getPrefs(); return { nuevos: p.meNue === undefined ? 15 : p.meNue, orden: p.meOrd || 'urg', no: p.meNo || [], esc: !!p.meEsc, solo: !!p.meSolo }; };
 const minutos = () => [15, 30, 60].includes(getPrefs().meMin) ? getPrefs().meMin : 30;
-const segs = x => (x.st.s ? 1 : 1.6) * (x.tipo === 'tj' ? 30 : x.tipo === 'lista' ? 20 + 13 * x.e.items.length : 25 + 6 * huecosDe(x.e, x.st).reduce((s, h) => s + h.length, 0));   // segundos aproximados; lo nuevo cuesta más
+const segs = x => (x.st.s ? 1 : 1.6) * (x.tipo === 'tj' ? 30 : x.tipo === 'lista' ? 20 + 13 * x.e.items.length : x.tipo === 'hoja' ? 60 + x.e.ln / 8 : x.tipo === 'tabla' ? 20 + 8 * x.e.n : 25 + 6 * huecosDe(x.e, x.st).reduce((s, h) => s + h.length, 0));   // segundos aproximados; lo nuevo cuesta más
+
+/* tablas: dos de serie (contrastadas con la Ley 39/2015) y las que añadas tú. «—» = casilla que no se pregunta */
+const TABLAS = [
+  { id: 'recursos', ti: 'Los tres recursos administrativos', tema: 'III-3', n: 'lpac', arts: ['121', '122', '123', '124', '125', '126'], x: `| Recurso | Contra qué actos | Quién resuelve | Plazo, acto expreso | Plazo, acto no expreso | Resolver y notificar | Silencio |
+|---|---|---|---|---|---|---|
+| Alzada | Los que no ponen fin a la vía administrativa | El superior jerárquico | 1 mes | En cualquier momento | 3 meses | Desestimado, salvo doble silencio (art. 24.1) |
+| Reposición (potestativo) | Los que ponen fin a la vía administrativa | El mismo órgano que lo dictó | 1 mes | En cualquier momento | 1 mes | Desestimado |
+| Extraordinario de revisión | Los firmes en vía administrativa | El órgano que lo dictó | 4 años en la causa a); 3 meses en las demás | — | 3 meses | Desestimado |` },
+  { id: 'revision', ti: 'Revisión de oficio, lesividad, revocación y errores', tema: 'III-3', n: 'lpac', arts: ['106', '107', '109'], x: `| Vía | Qué actos | Plazo para actuar | Requisito | Si no se resuelve |
+|---|---|---|---|---|
+| Revisión de oficio (art. 106) | Nulos del art. 47.1 que pusieron fin a la vía o no se recurrieron en plazo | En cualquier momento | Dictamen favorable del Consejo de Estado u órgano consultivo autonómico | 6 meses: caduca si se inició de oficio; desestimada si fue a solicitud |
+| Declaración de lesividad (art. 107) | Favorables y anulables | 4 años desde que se dictó el acto | Audiencia previa a los interesados | 6 meses: caduca |
+| Revocación (art. 109.1) | De gravamen o desfavorables | Mientras no pase el plazo de prescripción | No ser dispensa ilegal ni contraria a la igualdad, al interés público o al ordenamiento | — |
+| Rectificación (art. 109.2) | Los que tienen errores materiales, de hecho o aritméticos | En cualquier momento | — | — |` }];
+function leeTabla(x) {                                              // -> { cab, filas } o null
+  const l = String(x || '').split(/\r?\n/).filter(y => y.trim()).map(celdasFila).filter(f => !f.every(c => /^:?-{2,}:?$/.test(c)));
+  return l.length > 1 && l[0].length > 1 ? { cab: l[0], filas: l.slice(1) } : null;
+}
+function getTablas() {
+  const raw = memoRaw(), l = TABLAS.concat(Object.entries(vivos(raw)).filter(([k]) => k.startsWith('b:')).map(([k, v]) => ({ ...v, id: k.slice(2), mia: true })));
+  return l.map(t => { const d = leeTabla(t.x); return d && { ...t, tipo: 'tabla', d: d, n0: t.n, n: d.filas.reduce((s, f) => s + f.slice(1).filter(c => c && c !== '—').length, 0), key: 'tabla:' + t.id + ':T' }; }).filter(Boolean);
+}
+
+/* todos los elementos con su tema */
 function reune(objs) {                                              // ejercicios activos y tarjetas de unos objetivos, en orden y sin repetir
   const raw = memoRaw(), tjs = getTarjetas(), vis = new Set(), out = [];
   objs.forEach(o => {
-    const tj = tjsObj(o, tjs);
-    ejsObj(o).forEach(e => { const st = stEj(raw, e.key); if (vis.has(e.key) || !ejActivo(e, st)) return; vis.add(e.key); out.push({ tipo: e.tipo, key: e.key, e: e, st: st }); });
-    tj.forEach(k => { if (!vis.has(k.id)) { vis.add(k.id); out.push({ tipo: 'tj', key: k.id, st: k }); } });
+    ejsObj(o).forEach(e => { const st = stEj(raw, e.key); if (vis.has(e.key) || !ejActivo(e, st)) return; vis.add(e.key); out.push({ tipo: e.tipo, key: e.key, e: e, st: st, tema: o.tema || '' }); });
+    tjsObj(o, tjs).forEach(k => { if (!vis.has(k.id)) { vis.add(k.id); out.push({ tipo: 'tj', key: k.id, st: k, tema: k.tema || o.tema || '' }); } });
   });
   return out;
 }
-function todoLoMio() {                                              // lo de los objetivos y, detrás, el resto de tarjetas
-  const l = reune(getObjetivos().slice().reverse()), ya = new Set(l.map(x => x.key));
-  getTarjetas().forEach(k => { if (!ya.has(k.id)) l.push({ tipo: 'tj', key: k.id, st: k, suelta: true }); }); return l;
+function todoLoMio() {                                              // lo de tus artículos, las tablas y, detrás, el resto de tarjetas
+  const objs = getObjetivos(), l = reune(objs.slice().reverse()), ya = new Set(l.map(x => x.key)), raw = memoRaw(), arts = new Set();
+  objs.forEach(o => o.arts.forEach(a => arts.add(o.n + ':' + a)));
+  getTablas().forEach(t => { const st = stEj(raw, t.key); if (st.x !== 1 && (t.mia || st.s || (t.arts || []).some(a => arts.has(t.n0 + ':' + a)))) l.push({ tipo: 'tabla', key: t.key, e: t, st: st, tema: t.tema || '' }); });
+  getTarjetas().forEach(k => { if (!ya.has(k.id)) l.push({ tipo: 'tj', key: k.id, st: k, suelta: true, tema: k.tema || '' }); });
+  l.forEach(x => { if (!_temario.byId[x.tema]) x.tema = 'x'; }); return l;
 }
+const enAmb = (t, a) => !a || t === a || (/^[IVX]+$/.test(a) && bloqueOf(t) === a);
 const URG = { n: 0, d: 1 };
-function armaSesion(lista, min) {                                   // primero lo fallado y lo dudoso; un tercio del tiempo queda para lo nuevo
-  const rep = lista.filter(x => tocaYa(x.st)).sort((a, b) => (URG[a.st.u] === undefined ? 2 : URG[a.st.u]) - (URG[b.st.u] === undefined ? 2 : URG[b.st.u]) || (a.st.s < b.st.s ? -1 : a.st.s > b.st.s ? 1 : 0));
-  const nue = lista.filter(x => !x.st.s && !x.suelta).concat(lista.filter(x => !x.st.s && x.suelta)), tope = min * 60, out = []; let t = 0;
-  const coge = (l, lim) => { while (l.length && (t + segs(l[0]) <= lim || !out.length)) { t += segs(l[0]); out.push(l.shift()); } };
-  coge(rep, nue.length ? tope * 2 / 3 : tope); coge(nue, tope); coge(rep, tope); return out;
+const nuevosHoy = l => l.filter(x => x.st.i === hoyISO()).length;
+function armaSesion(lista, min, tope) {                             // primero lo fallado y lo dudoso; un tercio del tiempo queda para lo nuevo · tope: máximo de nuevos
+  const c = cfgMe(), l0 = lista.filter(x => !c.no.includes(x.tipo));
+  const rep = l0.filter(x => tocaYa(x.st)).sort((a, b) => (URG[a.st.u] === undefined ? 2 : URG[a.st.u]) - (URG[b.st.u] === undefined ? 2 : URG[b.st.u]) || (a.st.s < b.st.s ? -1 : a.st.s > b.st.s ? 1 : 0));
+  let nue = l0.filter(x => !x.st.s && !x.suelta).concat(l0.filter(x => !x.st.s && x.suelta)); if (tope !== undefined) nue = nue.slice(0, Math.max(0, tope));
+  const lim = min * 60, out = []; let t = 0;
+  const coge = (l, h) => { while (l.length && (t + segs(l[0]) <= h || !out.length)) { t += segs(l[0]); out.push(l.shift()); } };
+  coge(rep, nue.length ? lim * 2 / 3 : lim); coge(nue, lim); coge(rep, lim);
+  if (c.orden === 'mez') return mezcla(out);
+  if (c.orden === 'tem') { const o = Object.keys(_temario.byId), p = new Map(lista.map((x, i) => [x.key, i])); out.sort((a, b) => o.indexOf(a.tema) - o.indexOf(b.tema) || p.get(a.key) - p.get(b.key)); }
+  return out;
 }
-function resumenObj(o) {
-  const l = reune([o]), c = { nueva: 0, practicada: 0, recordada: 0 }; l.forEach(x => { c[nivel(x.st)]++; });
-  return { l: l, c: c, hoy: l.filter(x => tocaYa(x.st)).length, flo: l.filter(x => flojo(x.st)).length, ej: l.filter(x => x.tipo !== 'tj').length, tj: l.filter(x => x.tipo === 'tj').length };
+const cuenta = l => { const c = { nueva: 0, practicada: 0, recordada: 0, hoy: 0, flo: 0, n: l.length }; l.forEach(x => { c[nivel(x.st)]++; if (tocaYa(x.st)) c.hoy++; if (flojo(x.st)) c.flo++; }); return c; };
+function barra(c) {
+  const b = el('div', 'me-bar'), pc = v => (c.n ? v / c.n * 100 : 0) + '%'; b.setAttribute('role', 'img'); b.setAttribute('aria-label', c.recordada + ' recordados, ' + c.practicada + ' practicados y ' + c.nueva + ' sin empezar');
+  [['r', c.recordada], ['p', c.practicada]].forEach(([k, v]) => { const i = el('i', 'me-b-' + k); i.style.width = pc(v); b.append(i); }); return b;
 }
+function leyenda(c) { const p = el('p', 'me-ley'); [['r', c.recordada, 'recordados'], ['p', c.practicada, 'practicados'], ['n', c.nueva, 'sin empezar']].forEach(([k, v, x]) => { const s = el('span', 'me-l-' + k); s.append(el('b', '', String(v)), document.createTextNode(' ' + x)); p.append(s); }); return p; }
+const nomAmb = a => (!a ? 'todo' : a === 'x' ? 'Sin tema' : /^[IVX]+$/.test(a) ? 'Bloque ' + a : temaLabel(a));
+const testsPend = (raw, a) => Object.values(raw).filter(e => e && !e.del && enAmb(e.tema || 'x', a)).length;
+const veA = a => { location.hash = !a ? '#hoy' : (/^[IVX]+$/.test(a) ? '#b/' : '#t/') + a; };
+
 function renderHoy() {
-  const box = $('me-hoy'), objs = getObjetivos(); box.replaceChildren();
-  const todo = todoLoMio(), rep = todo.filter(x => tocaYa(x.st)), nue = todo.filter(x => !x.st.s), flo = todo.filter(x => flojo(x.st));
-  if (todo.length) {
-    const p = el('section', 'tj-panel tj-estudiar'), cab = el('div', 'tj-cab'), min = el('div', 'chips me-min'), ses1 = armaSesion(todo, minutos());
-    cab.append(el('h2', 'tj-t', 'Sesión de hoy'));
-    [15, 30, 60].forEach(m => { const b = boton('chip' + (m === minutos() ? ' on' : ''), m + ' min', () => { setPref('meMin', m); renderHoy(); }); b.setAttribute('aria-pressed', String(m === minutos())); min.append(b); });
-    cab.append(min);
-    const d = rep.length ? plural(rep.length, 'repaso pendiente', 'repasos pendientes') + (nue.length ? ' y ' + nue.length + ' sin empezar.' : '.') : nue.length ? 'Sin repasos pendientes. Te quedan ' + nue.length + ' sin empezar.' : 'Hoy no toca nada más. Lo que ya sabes volverá cuando le corresponda.';
-    p.append(cab, el('p', 'tj-d me-d', d));
-    const ac = el('div', 'tj-fila');
-    if (ses1.length) ac.append(boton('btn', 'Empezar (' + ses1.length + ')', () => empiezaSes(ses1, 'Sesión de hoy')));
-    if (flo.length) ac.append(boton('btn ghost', 'Reforzar lo que falla (' + flo.length + ')', () => empiezaSes(mezcla(flo), 'Refuerzo')));
-    if (ac.childNodes.length) p.append(ac); box.append(p);
+  const box = $('me-hoy'), todo = todoLoMio(), l = todo.filter(x => enAmb(x.tema, amb)); box.replaceChildren();
+  const esBl = /^[IVX]+$/.test(amb), bl = esBl ? _temario.bloques.find(b => b.id === amb) : null;
+  box.append(ruedaFiltro(todo));
+  if (amb) {
+    const h = el('div', 'me-tit'); h.dataset.b = amb === 'x' ? 'x' : esBl ? amb : bloqueOf(amb);
+    h.append(el('span', 'me-tit-c', amb === 'x' ? '' : esBl ? 'Bloque ' + amb : codigoTema(amb)), el('h2', '', amb === 'x' ? 'Sin tema' : esBl ? bl.titulo : _temario.byId[amb].corto)); box.append(h);
   }
-  const c2 = el('div', 'tj-listacab'); c2.append(el('h2', 'tj-t', 'Lo que estás memorizando')); if (objs.length) c2.append(boton('btn small', 'Añadir artículos', () => abreObj(null)));
-  box.append(c2);
-  if (!objs.length) {
-    const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Elige los artículos que tienes que saberte'), el('p', '', 'Por ejemplo, los artículos 112 a 126 de la Ley 39/2015. La web saca de su texto las listas para reconstruir y los plazos para completar, y añade las tarjetas tuyas que los citen.'));
-    const a = el('div', 'tj-fila me-va'); a.append(boton('btn', 'Añadir artículos', () => abreObj(null)), boton('btn ghost', 'Importar tarjetas', () => { irA('tarjetas'); setTimeout(abreImp, 60); })); v.append(a); box.append(v); return;
-  }
-  objs.slice().reverse().forEach(o => box.append(tarjetaObj(o)));
+  box.append(panelSes(todo, l)); 
+  if (amb) box.append(modos(l));
+  if (!amb) vistaTodo(box, todo); else if (esBl) vistaBl(box, bl, l); else vistaTema(box, l);
+}
+function ruedaFiltro(todo) {                                        // bloque y tema: todo lo de debajo se ciñe a lo elegido
+  const w = el('div', 'me-fil'), ch = el('div', 'chips'), bq = !amb || amb === 'x' ? amb : amb.split('-')[0], hoy = {}; todo.forEach(x => { if (tocaYa(x.st)) { const b = bloqueOf(x.tema) || 'x'; hoy[b] = (hoy[b] || 0) + 1; } });
+  const c = (v, t, n) => { const b = boton('chip' + (bq === v ? ' on' : ''), t, () => veA(v)); if (v && v !== 'x') b.dataset.b = v; b.setAttribute('aria-pressed', String(bq === v)); if (n) { b.append(el('span', 'n', String(n))); b.title = plural(n, 'repaso hoy', 'repasos hoy'); } ch.append(b); };
+  c('', 'Todo', 0); _temario.bloques.forEach(b => c(b.id, 'Bloque ' + b.id, hoy[b.id])); if (todo.some(x => x.tema === 'x')) c('x', 'Sin tema', hoy.x); w.append(ch);
+  const b = _temario.bloques.find(y => y.id === bq);
+  if (b) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + b.id); s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option(codigoTema(t.id) + ': ' + t.corto, t.id))); s.value = amb; s.addEventListener('change', () => veA(s.value)); w.append(s); }
+  return w;
+}
+function panelSes(todo, l) {
+  const cf = cfgMe(), c = cuenta(l), quedan = cf.nuevos < 0 ? undefined : Math.max(0, cf.nuevos - nuevosHoy(todo)), s1 = armaSesion(l, minutos(), quedan), nNue = s1.filter(x => !x.st.s).length;
+  const p = el('section', 'me-ses0'), a = el('div', 'me-ses-a'), cab = el('div', 'tj-cab'), min = el('div', 'chips me-min');
+  cab.append(el('h2', 'tj-t', amb ? 'Sesión de ' + (amb === 'x' ? 'lo que no tiene tema' : /-/.test(amb) ? 'este tema' : 'este bloque') : 'Sesión de hoy'));
+  [15, 30, 60].forEach(m => { const b = boton('chip' + (m === minutos() ? ' on' : ''), m + ' min', () => { setPref('meMin', m); renderHoy(); }); b.setAttribute('aria-pressed', String(m === minutos())); min.append(b); });
+  const cfg = boton('mini me-cfg', '', () => { $('c-form').classList.contains('hide') ? abreCfg() : cierraCfg(); }); cfg.insertAdjacentHTML('beforeend', svg('ajustes')); cfg.append(el('span', '', 'Configurar')); cfg.setAttribute('aria-expanded', String(!$('c-form').classList.contains('hide'))); min.append(cfg); cab.append(min); a.append(cab);
+  const g = el('div', 'me-num'), num = (n, t, cls) => { const d = el('div', cls); d.append(el('b', '', String(n)), el('span', '', t)); g.append(d); };
+  num(c.hoy, 'para repasar hoy', c.hoy ? 'on' : ''); num(c.flo, 'por reforzar', c.flo ? 'ko' : ''); num(c.recordada, 'recordados', ''); num(c.nueva, 'sin empezar', ''); a.append(g);
+  const ac = el('div', 'tj-fila');
+  if (s1.length) ac.append(boton('btn', 'Empezar (' + s1.length + ')', () => empiezaSes(s1, amb ? nomAmb(amb) : 'Sesión de hoy')));
+  const flo = l.filter(x => flojo(x.st)); if (flo.length) ac.append(boton('btn ghost', 'Reforzar (' + flo.length + ')', () => empiezaSes(mezcla(flo), 'Refuerzo')));
+  if (/-/.test(amb)) ac.append(boton('btn ghost', 'Añadir artículos', () => abreObj(null, { tema: amb }))); else if (!amb) ac.append(boton('btn ghost', 'Añadir artículos', () => abreObj(null)));
+  a.append(ac, el('p', 'fine me-nota1', s1.length ? (s1.length - nNue ? plural(s1.length - nNue, 'repaso', 'repasos') : 'Sin repasos') + ' y ' + plural(nNue, 'nuevo', 'nuevos') + '.' + (cf.nuevos >= 0 ? ' Hoy llevas ' + nuevosHoy(todo) + ' de ' + cf.nuevos + ' nuevos.' : '') : !l.length ? 'Aquí todavía no hay nada. Añade artículos o tarjetas.' : quedan === 0 && c.nueva ? 'Hoy ya has empezado ' + cf.nuevos + ' nuevos. Puedes subir el límite en «Configurar».' : 'Hoy no toca nada más aquí.'));
+  p.append(a);
+  const d = el('div', 'me-dias'), hoy = new Date(), cu = []; for (let i = 0; i < 7; i++) { const f = new Date(hoy); f.setDate(f.getDate() + i); const k = hoyISO(f); cu.push([i ? f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') : 'hoy', l.filter(x => x.st.s && (i ? x.st.s === k : x.st.s <= k)).length]); }
+  const mx = Math.max(1, ...cu.map(x => x[1])), gd = el('div', 'me-dg7'); cu.forEach(([t, n]) => { const x = el('div'), b = el('i'); b.style.height = Math.round(n / mx * 100) + '%'; const m = el('span', 'me-col'); m.append(b); x.append(el('b', '', n ? String(n) : ''), m, el('span', '', t)); gd.append(x); });
+  d.append(el('h3', '', 'Repasos de los próximos días'), gd); p.append(d); return p;
+}
+function modos(l) {                                                 // practicar solo un tipo de ejercicio de este bloque o tema, sin límite de nuevos
+  const w = el('div', 'me-modos'), objs = getObjetivos().filter(o => enAmb(o.tema || 'x', amb)), raw = memoRaw(), hojas = [], ya = new Set();
+  objs.forEach(o => ejsObj(o).forEach(e => { if (e.tipo === 'hoja' && !ya.has(e.key)) { ya.add(e.key); hojas.push({ tipo: 'hoja', key: e.key, e: e, st: stEj(raw, e.key), tema: o.tema }); } }));
+  const tab = getTablas().filter(t => enAmb(t.tema || 'x', amb)).map(t => ({ tipo: 'tabla', key: t.key, e: t, st: stEj(raw, t.key), tema: t.tema }));
+  TIPOS_ME.forEach(([k, t, d]) => {
+    const x = k === 'hoja' ? hojas : k === 'tabla' ? tab : l.filter(y => y.tipo === k), b = boton('me-modo', '', () => { const s = armaLibre(x); empiezaSes(s, t); }); b.disabled = !x.length;
+    b.append(el('b', '', t), el('span', 'me-modo-n', String(x.length)), el('span', 'fine', x.length ? d : k === 'tj' ? 'Aún no tienes' : k === 'tabla' ? 'Añade una más abajo' : 'Añade artículos para tenerlo')); w.append(b);
+  });
+  const ne = testsPend(getErr(), amb), a = el('a', 'me-modo' + (ne ? '' : ' off')); a.append(el('b', '', 'Fallos de tests'), el('span', 'me-modo-n', String(ne)), el('span', 'fine', ne ? 'Repite las preguntas falladas' : 'Nada pendiente'));
+  if (ne && amb !== 'x') a.href = 'test.html?t=errores&' + (/-/.test(amb) ? 'tema=' : 'bloque=') + encodeURIComponent(amb); w.append(a); return w;
+}
+function armaLibre(l) { const p = l.filter(x => tocaYa(x.st) || !x.st.s), b = p.length ? p : mezcla(l), lim = minutos() * 60, out = []; let t = 0; for (const x of b) { t += segs(x); if (t > lim && out.length) break; out.push(x); } return out; }
+function filaTema(t, l) {                                           // un tema dentro de la lista de un bloque
+  const c = cuenta(l), f = el('a', 'me-tema'), tx = el('div', 'me-tema-t'), objs = getObjetivos().filter(o => (o.tema || 'x') === t); f.href = '#t/' + t; f.dataset.b = bloqueOf(t) || 'x';
+  tx.append(el('span', 'me-cod', t === 'x' ? '—' : codigoTema(t)), el('h3', '', t === 'x' ? 'Sin tema' : _temario.byId[t].corto));
+  const q = objs.map(o => o.ti || zDe(o.n).corto + ', ' + resumeArts(o).replace('A', 'a')), nt = l.filter(x => x.tipo === 'tj').length;
+  tx.append(el('p', 'fine', q.concat(nt ? [plural(nt, 'tarjeta', 'tarjetas')] : []).join('. ') || 'Todavía sin nada que memorizar')); f.append(tx);
+  if (l.length) { const d = el('div', 'me-tema-d'); d.append(el('span', c.hoy ? 'me-hoyn' : 'fine', c.hoy ? c.hoy + ' hoy' : 'Al día'), barra(c)); f.append(d); } else f.append(el('span', 'fine', 'Empezar')); return f;
+}
+const titSec = (t, ...b) => { const c = el('div', 'tj-listacab'); c.append(el('h2', 'tj-t', t)); if (b.length) { const d = el('div', 'tj-fila'); d.append(...b); c.append(d); } return c; };
+function vistaTodo(box, todo) {
+  const objs = getObjetivos(), act = {}; todo.forEach(x => { (act[x.tema] = act[x.tema] || []).push(x); });
+  const orden = Object.keys(_temario.byId), m = Object.keys(act).filter(t => objs.some(o => (o.tema || 'x') === t) || act[t].some(x => x.st.s)).sort((a, b) => cuenta(act[b]).hoy - cuenta(act[a]).hoy || orden.indexOf(a) - orden.indexOf(b));
+  if (m.length) { box.append(titSec('En marcha')); const w = el('div', 'me-temas'); m.slice(0, 6).forEach(t => w.append(filaTema(t, act[t]))); box.append(w); }
+  box.append(titSec('Por bloques')); const g = el('div', 'bib-grid');
+  _temario.bloques.forEach(b => {
+    const l = todo.filter(x => bloqueOf(x.tema) === b.id), c = cuenta(l), a = el('a', 'bib-bloque me-bl'); a.href = '#b/' + b.id; a.dataset.b = b.id;
+    a.append(el('span', 'rn', b.id), el('h3', '', b.titulo), barra(c), el('p', 'fine', l.length ? c.recordada + ' de ' + l.length + ' recordados' + (c.hoy ? '. Hoy tocan ' + c.hoy + '.' : '.') : 'Sin nada que memorizar todavía.'), el('span', 'bib-flecha')); g.append(a);
+  });
+  box.append(g);
+}
+function vistaBl(box, b, l) { box.append(titSec('Temas del bloque')); const w = el('div', 'me-temas'); temasConGeneral(b).forEach(t => { const x = l.filter(y => y.tema === t.id); if (/-0$/.test(t.id) && !x.length) return; w.append(filaTema(t.id, x)); }); box.append(w); }
+function vistaTema(box, l) {
+  const objs = getObjetivos().filter(o => (_temario.byId[o.tema] ? o.tema : 'x') === amb), tj = l.filter(x => x.tipo === 'tj');
+  if (objs.length) { box.append(titSec('Artículos que tienes que saberte', boton('btn small', 'Añadir artículos', () => abreObj(null, { tema: amb })))); objs.slice().reverse().forEach(o => box.append(tarjetaObj(o))); }
+  const tb = getTablas().filter(t => (_temario.byId[t.tema] ? t.tema : 'x') === amb); box.append(titSec('Tablas comparativas', boton('btn small ghost', 'Nueva tabla', () => abreTabla(null))));
+  if (!tb.length) box.append(el('p', 'fine', 'Para plazos, órganos o conceptos que confundes. Pega una tabla de Excel, Word o ChatGPT y la web tapa las casillas.'));
+  tb.forEach(t => { const st = stEj(memoRaw(), t.key), f = el('div', 'me-fila'), nv = NIV[nivel(st)]; f.append(el('b', '', t.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('btn small', 'Practicar', () => empiezaSes([{ tipo: 'tabla', key: t.key, e: t }], t.ti))); if (t.mia) f.append(boton('mini', 'Editar', () => abreTabla(t))); box.append(f); });
+  const verT = boton('btn small ghost', 'Ver y editar', () => { irA('tarjetas'); setTimeout(() => { $('t-filtro').value = amb === 'x' ? 'General' : amb; renderTarjetas(); }, 60); });
+  box.append(titSec('Tarjetas', ...(tj.length ? [verT] : []), boton('btn small ghost', 'Importar', () => { irA('tarjetas'); setTimeout(() => { abreImp(); if (amb !== 'x') $('i-tema').value = amb; }, 60); })));
+  if (!tj.length) box.append(el('p', 'fine', 'No hay tarjetas de este tema. Importa las de NotebookLM o crea las tuyas.'));
+  const g = {}; tj.forEach(x => { const e = x.st.et || 'Sin etiqueta'; (g[e] = g[e] || []).push(x); });
+  Object.keys(g).sort((a, b) => a.localeCompare(b, 'es')).forEach(e => { const c = cuenta(g[e]), f = el('div', 'me-fila'); f.append(el('b', '', e), el('span', 'fine', plural(c.n, 'tarjeta', 'tarjetas') + (c.hoy ? ', ' + c.hoy + ' hoy' : '')), barra(c), boton('btn small', 'Practicar', () => empiezaSes(armaLibre(g[e]), e))); box.append(f); });
+  const sg = el('div'); box.append(sg); if (amb !== 'x') sugiere(sg, amb, !objs.length);
+}
+/* partes de las leyes de este tema que aún no has añadido, sacadas de su estructura */
+const NORMAS_TEMA = {}; NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => { (NORMAS_TEMA[z.bloque] = NORMAS_TEMA[z.bloque] || []).push(z.n); });
+const sugAb = new Set();
+async function sugiere(box, tema, vacio) {
+  const ns = NORMAS_TEMA[bloqueOf(tema)] || [], extra = tema === 'I-8' ? ['lrjsp'] : [], out = [];
+  for (const n of ns.concat(extra)) { try { const e = await cargaEstr(n); await cargaNorma(n); const ts = e.titulos.filter(t => temaDeArt(n, t.desde) === tema); if (ts.length) out.push([n, ts]); } catch (e) { /* sin conexión */ } }
+  if (!box.isConnected || amb !== tema || !out.length) return;
+  const mis = {}; getObjetivos().forEach(o => o.arts.forEach(a => { mis[o.n + ':' + a] = 1; }));
+  box.append(titSec('Leyes de este tema')); box.append(el('p', 'fine me-sg', 'Añade solo lo que tengas que saberte. La web saca de cada parte las listas y los plazos.'));
+  out.forEach(([n, ts]) => {
+    const d = el('details', 'me-ley1'), s = el('summary', '', zDe(n).corto); d.open = sugAb.has(n) || (vacio && out[0][0] === n); d.addEventListener('toggle', () => { if (d.open) sugAb.add(n); else sugAb.delete(n); }); d.append(s);
+    ts.forEach(t => {
+      if (t.grupos && t.grupos.length) d.append(el('p', 'me-ley-t', t.titulo));
+      (t.grupos && t.grupos.length ? t.grupos : [t]).forEach(g => {
+        const arts = leeArts(g.desde === g.hasta ? String(g.desde) : g.desde + ' a ' + g.hasta, Object.keys(ARTS[n])).arts, es = ejsObj({ n: n, arts: arts }).filter(e => e.auto), li = es.filter(e => e.tipo === 'lista').length, ya = arts.length && arts.every(a => mis[n + ':' + a]), f = el('div', 'me-fila');
+        f.append(el('b', '', g.titulo), el('span', 'fine', (arts.length === 1 ? 'Art. ' + arts[0] : 'Arts. ' + g.desde + ' a ' + g.hasta) + '. ' + (es.length ? [li ? plural(li, 'lista', 'listas') : '', es.length - li ? plural(es.length - li, 'texto con plazos', 'textos con plazos') : ''].filter(Boolean).join(' y ') : 'Sin listas ni plazos')));
+        if (ya) f.append(el('span', 'fc-st fc-st-dominada', 'Añadido')); else f.append(boton('mini', 'Elegir artículos', () => abreObj(null, { n: n, arts: arts, tema: tema })), boton('mini azul', 'Añadir', () => { setObjetivo(null, { n: n, arts: arts, ti: g.titulo.replace(/^(?:T[íi]tulo|Cap[íi]tulo)\s+\S+?\.\s+/, ''), pac: '', tema: tema }); renderHoy(); }));
+        d.append(f);
+      });
+    });
+    box.append(d);
+  });
 }
 const abiertos = new Set();
 function tarjetaObj(o) {
-  const c = el('article', 'me-obj'), r = resumenObj(o), n = r.l.length, z = zDe(o.n), cab = el('div', 'me-ocab'), t = el('div', 'me-ot');
-  c.dataset.b = bloqueOf(o.tema) || z.bloque;
-  t.append(el('h3', '', o.ti || resumeArts(o)), el('p', 'fine', [z.corto, o.ti ? resumeArts(o).replace('A', 'a') : '', o.pac || ''].filter(Boolean).join(', ')));
-  cab.append(t); c.append(cab);
+  const c = el('article', 'me-obj'), l = reune([o]), cu = cuenta(l), z = zDe(o.n), t = el('div', 'me-ot'), nEj = l.filter(x => x.tipo !== 'tj').length, nTj = l.length - nEj;
+  c.dataset.b = bloqueOf(o.tema) || z.bloque; t.append(el('h3', '', o.ti || resumeArts(o)), el('p', 'fine', [z.corto, o.ti ? resumeArts(o).replace('A', 'a') : '', o.pac || ''].filter(Boolean).join(', '))); c.append(t);
   if (sinNorma.has(o.n)) { c.append(el('p', 'fine', 'No he podido cargar el texto de esta norma. Conéctate y recarga la página.')); return c; }
-  const bar = el('div', 'me-bar'), pc = x => (n ? x / n * 100 : 0) + '%'; bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', r.c.recordada + ' recordados, ' + r.c.practicada + ' practicados y ' + r.c.nueva + ' sin empezar');
-  [['r', r.c.recordada], ['p', r.c.practicada]].forEach(([k, v]) => { const i = el('i', 'me-b-' + k); i.style.width = pc(v); bar.append(i); });
-  const ley = el('p', 'me-ley'); [['r', r.c.recordada, 'recordados'], ['p', r.c.practicada, 'practicados'], ['n', r.c.nueva, 'sin empezar']].forEach(([k, v, x]) => { const s = el('span', 'me-l-' + k); s.append(el('b', '', String(v)), document.createTextNode(' ' + x)); ley.append(s); });
-  c.append(bar, ley);
-  const ac = el('div', 'tj-fila'), hoy = r.l.filter(x => tocaYa(x.st) || !x.st.s);
-  if (n) ac.append(boton('btn small', hoy.length ? 'Practicar' : 'Practicar otra vez', () => empiezaSes(hoy.length ? armaSesion(r.l, minutos()) : mezcla(r.l), o.ti || resumeArts(o))));
+  c.append(barra(cu), leyenda(cu)); const ac = el('div', 'tj-fila');
+  if (l.length) ac.append(boton('btn small', 'Practicar', () => empiezaSes(armaLibre(l), o.ti || resumeArts(o))));
   const det = el('div', 'me-det hide'), bd = boton('btn small ghost', '', () => { if (abiertos.has(o.id)) abiertos.delete(o.id); else abiertos.add(o.id); ver(); });
-  const ver = () => { const on = abiertos.has(o.id); bd.textContent = on ? 'Ocultar ejercicios' : 'Ver ejercicios (' + r.ej + ')'; bd.setAttribute('aria-expanded', String(on)); det.classList.toggle('hide', !on); if (on) pintaDet(det, o); };
+  const ver = () => { const on = abiertos.has(o.id); bd.textContent = on ? 'Ocultar ejercicios' : 'Ver ejercicios (' + nEj + ')'; bd.setAttribute('aria-expanded', String(on)); det.classList.toggle('hide', !on); if (on) pintaDet(det, o); };
   ac.append(bd, boton('mini', 'Editar', () => abreObj(o)));
   let tB = 0; const bB = boton('mini err', 'Quitar', () => { if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Quitar'; }, 3500); return; } clearTimeout(tB); delObjetivo(o.id); renderHoy(); });
-  ac.append(bB); c.append(ac);
-  if (r.tj) c.append(el('p', 'fine me-tj', 'Incluye ' + plural(r.tj, 'tarjeta tuya que cita', 'tarjetas tuyas que citan') + ' estos artículos.'));
-  c.append(det); ver(); return c;
+  ac.append(bB); c.append(ac); if (nTj) c.append(el('p', 'fine me-tj', 'Incluye ' + plural(nTj, 'tarjeta tuya que cita', 'tarjetas tuyas que citan') + ' estos artículos.')); c.append(det); ver(); return c;
 }
-const nombreEj = e => (e.tipo === 'lista' ? 'Lista de ' + e.items.length : 'Texto con huecos') + (e.ap ? ', apartado ' + e.ap : '');
+const nombreEj = e => (e.tipo === 'hoja' ? 'Hoja en blanco: el artículo entero' : e.tipo === 'lista' ? 'Lista de ' + e.items.length : 'Texto con huecos') + (e.ap ? ', apartado ' + e.ap : '');
 const NIV = { nueva: ['Sin empezar', 'nueva'], practicada: ['Practicado', 'aprendiendo'], recordada: ['Recordado', 'dominada'] };
 function pintaDet(det, o) {
-  det.replaceChildren(el('p', 'fine', 'Desmarca lo que no quieras practicar. Los textos sin plazos ni cifras vienen desmarcados: márcalos y elige tú las palabras.'));
+  det.replaceChildren(el('p', 'fine', 'Lo marcado entra en tus sesiones. Lo demás está disponible: márcalo si te interesa.'));
   const raw = memoRaw();
   o.arts.forEach(a => {
     const es = ejsArt(o.n, a); if (!es.length) return; const g = el('div', 'me-dg'), h = el('h4', '');
@@ -511,6 +632,7 @@ function pintaDet(det, o) {
       l.append(x, el('span', '', nombreEj(e))); f.append(l);
       if (x.checked) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0]));
       if (st.fl) f.append(el('span', 'fine', 'Te faltó: ' + st.fl.split('').join(', ')));
+      if (e.tipo !== 'huecos' || huecosDe(e, st).some(q => q.length)) f.append(boton('mini', 'Practicar', () => empiezaSes([{ tipo: e.tipo, key: e.key, e: e }], 'Artículo ' + a)));
       if (e.tipo === 'huecos') f.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => renderHoy())));
       g.append(f);
     });
@@ -518,12 +640,43 @@ function pintaDet(det, o) {
   });
 }
 
+/* ---------- configurar ---------- */
+function abreCfg() {
+  const c = cfgMe(), p = getPrefs(); cierraObj(); cierraTabla(); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-solo').checked = !c.solo;
+  const w = $('c-tip'); w.replaceChildren(); TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.checked = !c.no.includes(k); x.addEventListener('change', () => { const no = new Set(cfgMe().no); if (x.checked) no.delete(k); else no.add(k); setPref('meNo', Array.from(no)); renderHoy(); }); l.append(x, document.createTextNode(t)); w.append(l); });
+  const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); s.value = amb && amb !== 'x' ? amb : ''; $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = '';
+  $('c-form').classList.remove('hide'); $('c-form').scrollIntoView({ block: 'start' }); renderHoy(); $('c-nue').focus();
+}
+function cierraCfg() { $('c-form').classList.add('hide'); if (!ses) renderHoy(); }
+[['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => { setPref(k, f($(i).value)); renderHoy(); }));
+$('c-solo').addEventListener('change', () => { setPref('meSolo', !$('c-solo').checked); renderHoy(); });
+$('c-cerrar').addEventListener('click', cierraCfg); $('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
+let tRei = 0; $('c-que').addEventListener('change', () => { clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; });
+$('c-rei').addEventListener('click', () => {                        // borra solo el progreso; artículos, tarjetas y huecos propios se quedan
+  const a = $('c-que').value, l = a ? todoLoMio().filter(x => enAmb(x.tema, a) && x.st.s) : []; if (!l.length) { $('c-msg').textContent = a ? 'Ahí no hay progreso que reiniciar.' : 'Elige un bloque o un tema.'; return; }
+  if (!tRei) { $('c-rei').textContent = '¿Seguro? Se pierde el progreso de ' + l.length; tRei = setTimeout(() => { tRei = 0; $('c-rei').textContent = 'Reiniciar'; }, 5000); return; }
+  clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; const tj = tarjetasRaw(), me = memoRaw(), t = nowT();
+  l.forEach(x => { const r = x.tipo === 'tj' ? tj : me, k = x.tipo === 'tj' ? x.key : 'e:' + x.key; if (r[k]) r[k] = { ...r[k], c: 0, s: '', u: '', i: '', d: 0, fl: '', t: t }; }); jset(localStorage, LS.tarjetas, tj); jset(localStorage, LS.memo, me); scheduleSync(); $('c-msg').textContent = 'Reiniciado: ' + plural(l.length, 'elemento', 'elementos') + '.'; renderHoy();
+});
+
+/* ---------- tablas propias ---------- */
+let tabEdit = null;
+function abreTabla(t) { cierraObj(); tabEdit = t ? t.id : null; $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-tema').value = t ? t.tema || '' : amb && amb !== 'x' && /-/.test(amb) ? amb : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); $('b-form').classList.remove('hide'); $('b-form').scrollIntoView({ block: 'start' }); $('b-ti').focus(); prevTabla(); }
+function cierraTabla() { tabEdit = null; $('b-form').classList.add('hide'); }
+function prevTabla() { const d = leeTabla($('b-x').value); $('b-prev').replaceChildren(); if (d) $('b-prev').append(mdHtml('| ' + [d.cab, d.cab.map(() => '---')].concat(d.filas).map(f => f.map(c => c.replace(/\|/g, '/')).join(' | ')).join(' |\n| ') + ' |', true)); }
+$('b-x').addEventListener('input', prevTabla); $('b-cancel').addEventListener('click', cierraTabla);
+$('b-del').addEventListener('click', () => { const raw = memoRaw(); raw['b:' + tabEdit] = { del: true, t: nowT() }; raw['e:tabla:' + tabEdit + ':T'] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); cierraTabla(); renderHoy(); });
+$('b-form').addEventListener('submit', e => {
+  e.preventDefault(); const ti = $('b-ti').value.trim(); if (!ti || !leeTabla($('b-x').value)) { $('b-msg').textContent = ti ? 'Necesito una fila de títulos y al menos otra fila, con dos columnas o más.' : 'Ponle un nombre a la tabla.'; return; }
+  guardaMemo('b:' + (tabEdit || nowT().toString(36)), { ti: ti, x: $('b-x').value.trim(), tema: $('b-tema').value }); cierraTabla(); renderHoy();
+});
+
 /* ---------- añadir o editar un objetivo ---------- */
 let objTemaTocado = false;
 async function abreObj(o, pre) {
-  objEdit = o ? o.id : null; const d = o || pre || {}; objTemaTocado = !!d.tema;
+  $('c-form').classList.add('hide'); cierraTabla(); objEdit = o ? o.id : null; const d = o || pre || {}; objTemaTocado = !!d.tema;
   $('o-form-t').textContent = o ? 'Editar artículos' : 'Añadir artículos';
-  $('o-n').value = d.n || getPrefs().meN || 'lpac'; $('o-arts').value = d.arts ? resumeArts(d).replace(/^Arts?\. /, '') : ''; $('o-ti').value = d.ti || ''; $('o-pac').value = d.pac || ''; $('o-tema').value = d.tema && _temario.byId[d.tema] ? d.tema : ''; $('o-msg').textContent = '';
+  $('o-n').value = d.n || (d.tema && (NORMAS_TEMA[bloqueOf(d.tema)] || [])[0]) || getPrefs().meN || 'lpac'; $('o-arts').value = d.arts ? resumeArts(d).replace(/^Arts?\. /, '') : ''; $('o-ti').value = d.ti || ''; $('o-pac').value = d.pac || ''; $('o-tema').value = d.tema && _temario.byId[d.tema] ? d.tema : ''; $('o-msg').textContent = '';
   $('o-form').classList.remove('hide'); $('o-form').scrollIntoView({ block: 'start' }); await normaObj(); $('o-arts').focus();
 }
 function cierraObj() { objEdit = null; $('o-form').classList.add('hide'); }
@@ -553,11 +706,33 @@ $('o-cancel').addEventListener('click', cierraObj);
 $('o-form').addEventListener('submit', e => {
   e.preventDefault(); const l = previoObj(); if (!l) return;
   if (l.mal.length || !l.arts.length) { $('o-msg').textContent = l.mal.length ? 'No encuentro en esta norma: ' + l.mal.join(', ') + '.' : 'Escribe al menos un artículo, por ejemplo: 114, 121 a 126.'; $('o-arts').focus(); return; }
-  setPref('meN', $('o-n').value); setObjetivo(objEdit, { n: $('o-n').value, arts: l.arts, ti: $('o-ti').value.trim(), pac: $('o-pac').value.trim(), tema: $('o-tema').value }); cierraObj(); renderHoy(); window.scrollTo(0, 0);
+  setPref('meN', $('o-n').value); setObjetivo(objEdit, { n: $('o-n').value, arts: l.arts, ti: $('o-ti').value.trim(), pac: $('o-pac').value.trim(), tema: $('o-tema').value }); const te = $('o-tema').value; cierraObj(); if (te && te !== amb) veA(te); else { renderHoy(); window.scrollTo(0, 0); }
 });
 
+/* tabla: se ven los títulos y la primera columna; el resto se descubre de una en una */
+function sesTabla(c, pie, x) {
+  const t = x.e, cab = el('div', 'me-cab'), w = el('div', 'me-tabw'), tb = el('table', 'me-tab'), bs = []; c.dataset.b = bloqueOf(t.tema) || 'x'; cab.append(el('span', '', t.n0 ? zDe(t.n0).corto : 'Tabla tuya'), el('span', 'me-tipo', 'Tabla')); c.append(cab, el('div', 'me-q', t.ti));
+  const tr = el('tr'); t.d.cab.forEach(h => tr.append(el('th', '', h))); const th = el('thead'); th.append(tr); tb.append(th); const bo = el('tbody'); let hecho = false;
+  const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
+  t.d.filas.forEach(f => { const r = el('tr'); t.d.cab.forEach((h, i) => { const v = f[i] || '', d = el(i ? 'td' : 'th'); d.dataset.h = h; if (!i || !v || v === '—') d.append(document.createTextNode(v)); else { const b = boton('me-h', '?', () => { b.textContent = v; b.classList.add('on'); b.removeAttribute('aria-label'); fin(); }); b.setAttribute('aria-label', f[0] + ', ' + h + ': descubrir'); bs.push(b); d.append(b); } r.append(d); }); bo.append(r); });
+  tb.append(bo); w.append(tb); c.append(w); pie.append(boton('btn me-ver', 'Descubrir todo', () => bs.forEach(b => { if (!b.classList.contains('on')) b.click(); })));
+}
+/* hoja en blanco: escribes el artículo entero y se compara con el BOE, señalando los datos clave que has puesto y los que no */
+function sesHoja(c, pie, x) {
+  const e = x.e, z = zDe(e.n), ta = el('textarea', 'me-ta'), t = ARTS[e.n][e.art].t; c.dataset.b = z.bloque; c.append(cabEj(x, 'Hoja en blanco'), el('div', 'me-q', 'Artículo ' + e.art + (t ? '. ' + t : ''))); ta.rows = 10; ta.placeholder = 'Escribe todo lo que recuerdes, con tus palabras. No hace falta que sea literal.'; ta.setAttribute('aria-label', 'Escribe el artículo de memoria'); c.append(ta);
+  const er = el('p', 'bib-msg'); er.setAttribute('role', 'alert'); c.append(er); ta.addEventListener('input', () => { er.textContent = ''; });
+  const ver = nada => {
+    const suyo = ta.value.trim(); if (!suyo && !nada) { er.textContent = 'Escribe algo o pulsa «No me acuerdo».'; ta.focus(); return; } ta.remove(); er.remove(); pie.replaceChildren();
+    const pl = plazosDe(suyo), nb = normaBusca(suyo), v = el('div', 'me-comp'), a = el('div', 'me-mia'), b = el('div', 'me-ofi'); let n = 0, ok = 0; a.append(el('b', '', 'Lo que has escrito'), el('p', '', suyo || 'Nada')); b.append(el('b', '', 'Texto del BOE'));
+    e.ps.forEach(p => { const q = el('p', 'me-txt'); let pos = 0; huecosAuto(p.t).forEach(h => { const s = p.t.slice(h[0], h[1]), pz = Object.keys(plazosDe(s))[0], si = pz ? !!pl[pz] : nb.includes(normaBusca(s).slice(0, Math.max(5, s.length - 2))); n++; if (si) ok++; q.append(document.createTextNode(p.t.slice(pos, h[0])), el('mark', si ? 'me-m-si' : 'me-m-no', s)); pos = h[1]; }); q.append(document.createTextNode(p.t.slice(pos))); b.append(q); });
+    c.append(el('p', 'me-cu', n ? 'Datos clave: ' + ok + ' de ' + n + '.' : 'Compara los dos textos.'), v); v.append(a, b); if (n) v.before(el('p', 'fine', 'En verde, los que has puesto. En rojo, los que faltan o has escrito de otra forma.')); pie.append(notas(x, n ? (ok === n ? 's' : ok >= n * .6 ? 'd' : 'n') : ''));
+  };
+  pie.append(boton('btn me-ver', 'Comparar con el BOE', () => ver(false)), boton('btn ghost', 'No me acuerdo', () => ver(true)));
+}
+/* huecos escribiendo: vale la cifra o la palabra («3 meses» o «tres meses») */
+function igualHueco(a, b) { const p = Object.keys(plazosDe(a))[0], q = Object.keys(plazosDe(b))[0]; return q ? p === q && /natural/i.test(a) === /natural/i.test(b) : plano(a) === plano(b); }
 /* ---------- la sesión ---------- */
-function empiezaSes(lista, nom) { if (!lista.length) return; cierraObj(); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
+function empiezaSes(lista, nom) { if (!lista.length) return; cierraObj(); cierraTabla(); $('c-form').classList.add('hide'); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
 function cierraSes() { ses = null; $('me-ses').classList.add('hide'); $('me-ses').replaceChildren(); $('me-hoy').classList.remove('hide'); document.body.classList.remove('me-en'); renderHoy(); window.scrollTo(0, 0); }
 const estadoDe = x => (x.tipo === 'tj' ? getTarjetas().find(k => k.id === x.key) : stEj(memoRaw(), x.key));
 const cuando = s => { const d = Math.round((new Date(s + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / 864e5); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días'; };
@@ -575,11 +750,11 @@ function puntua(v) {
 }
 function pintaSes() {
   const m = $('me-ses'); m.replaceChildren(); if (!ses) return; if (ses.i >= ses.cola.length) return finSes(m);
-  const x = ses.cola[ses.i], st = estadoDe(x); if (!st) { ses.cola.splice(ses.i, 1); return pintaSes(); }
+  const x = ses.cola[ses.i], st = estadoDe(x); if (x) document.body.classList.toggle('me-ancho', x.tipo === 'tabla' || x.tipo === 'hoja'); if (!st) { ses.cola.splice(ses.i, 1); return pintaSes(); }
   const top = el('div', 'fc-top'), barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round(ses.i / ses.cola.length * 100) + '%'; barra.append(bi);
   top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), boton('mini', 'Saltar', () => { ses.i++; pintaSes(); }));
   const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra, c, pie);
-  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos })[x.tipo](c, pie, x, st); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 function cabEj(x, txt) {                                            // norma y artículo, con acceso al texto completo
   const h = el('div', 'me-cab'), z = zDe(x.e.n); h.append(el('span', '', z.corto + ', art. ' + x.e.art + (x.e.ap ? '.' + x.e.ap : ''))); h.append(el('span', 'me-tipo', txt)); return h;
@@ -634,14 +809,17 @@ function sesLista(c, pie, x, st) {
 }
 function sesHuecos(c, pie, x, st) {
   const e = x.e, hs = huecosDe(e, st), z = zDe(e.n), bs = []; c.dataset.b = z.bloque; c.append(cabEj(x, 'Texto con huecos')); const t = ARTS[e.n][e.art].t; if (t) c.append(el('p', 'me-art', t));
-  let hecho = false; const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
+  const esc = cfgMe().esc; let hecho = false; const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
   e.ps.forEach((p, i) => {
     const q = el('p', 'me-txt'); let pos = 0;
-    hs[i].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b), h = boton('me-h', '?', () => { h.textContent = s; h.classList.add('on'); h.removeAttribute('aria-label'); fin(); }); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1) + ': descubrir'); bs.push(h); q.append(h); pos = b; });
+    hs[i].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b); if (esc) { const h = el('input', 'me-hi'); h.type = 'text'; h.autocomplete = 'off'; h.size = Math.max(6, Math.min(26, s.length)); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1)); h._s = s; h.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const i = bs.indexOf(h); if (bs[i + 1]) bs[i + 1].focus(); else pie.querySelector('.me-ver').click(); } }); bs.push(h); q.append(h); pos = b; return; } const h = boton('me-h', '?', () => { h.textContent = s; h.classList.add('on'); h.removeAttribute('aria-label'); fin(); }); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1) + ': descubrir'); bs.push(h); q.append(h); pos = b; });
     q.append(document.createTextNode(p.t.slice(pos))); c.append(q);
   });
   const ex = el('div', 'tj-fila me-extra'); ex.append(verArt(x), boton('mini', 'Elegir huecos', () => abreAjuste(e, () => pintaSes()))); c.append(ex);
   if (!bs.length) { pie.append(el('p', 'fine', 'Este texto no tiene huecos. Pulsa «Elegir huecos» para marcarlos.')); return; }
+  if (esc) {
+    pie.append(boton('btn me-ver', 'Comprobar', () => { let ok = 0; bs.forEach(h => { const v = h.value.trim(), si = !!v && igualHueco(v, h._s), r = el('span', 'me-h on' + (si ? '' : ' mal'), h._s); if (si) ok++; else if (v) r.title = 'Has escrito: ' + v; h.replaceWith(r); if (!si && v) r.before(el('del', 'me-mal', v), document.createTextNode(' ')); }); pie.replaceChildren(notas(x, ok === bs.length ? 's' : ok >= bs.length * .6 ? 'd' : 'n')); })); setTimeout(() => { if (bs[0].isConnected) bs[0].focus({ preventScroll: true }); }, 0); return;
+  }
   pie.append(boton('btn me-ver', 'Descubrir ' + (bs.length === 1 ? 'el hueco' : 'los ' + bs.length + ' huecos'), () => bs.forEach(b => { if (!b.classList.contains('on')) b.click(); })));
 }
 function finSes(m) {
@@ -738,7 +916,7 @@ $('t-exp').addEventListener('click', () => {                        // las que s
 });
 
 async function init() {
-  await loadTemario(); ['t-tema', 't-tema2', 'i-tema', 'o-tema'].forEach(i => opcionesTema($(i))); ['t-p', 't-r'].forEach(montaFormato);
+  await loadTemario(); ['t-tema', 't-tema2', 'i-tema', 'o-tema', 'b-tema'].forEach(i => opcionesTema($(i))); ['t-p', 't-r'].forEach(montaFormato);
   NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => $('o-n').append(new Option(z.corto, z.n)));
   const carga = async () => { for (const n of new Set(getObjetivos().map(o => o.n))) { try { await cargaNorma(n); sinNorma.delete(n); } catch (e) { sinNorma.add(n); } } };
   await carga(); ruta();

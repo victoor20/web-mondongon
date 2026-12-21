@@ -618,7 +618,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), ...(ant.i ? { i: ant.i } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
@@ -627,8 +627,12 @@ function delTarjeta(id) {
 }
 /* una respuesta mueve el repaso: 's' lo sé (sube de caja, solo si ya tocaba: acertarla varias veces el mismo día no la da por aprendida),
    'd' con dudas (se queda en su caja), 'n' no lo sé (vuelve al principio y hoy mismo) */
+const RITMOS = { intensivo: [0, 1, 2, 4, 7, 15], normal: CAJAS, relajado: [0, 1, 4, 10, 21, 45] };   // Memorizar > Configurar > Ritmo de repaso
 function pasaCaja(k, v) {
-  const c0 = Math.min(k.c || 0, CAJAS.length - 1), toca = !k.s || k.s <= hoyISO(), en = d => { const f = new Date(); f.setDate(f.getDate() + d); return hoyISO(f); };
+  const r = pasaCaja0(k, v); return k.s ? r : { ...r, i: hoyISO() };          // i: día en que se empezó (límite de nuevos al día)
+}
+function pasaCaja0(k, v) {
+  const CAJAS = RITMOS[getPrefs().meRit] || RITMOS.normal, c0 = Math.min(k.c || 0, CAJAS.length - 1), toca = !k.s || k.s <= hoyISO(), en = d => { const f = new Date(); f.setDate(f.getDate() + d); return hoyISO(f); };
   if (v === 'n') return { c: 0, s: hoyISO(), u: 'n', f: (k.f || 0) + 1, ff: hoyISO() };
   if (v === 'd') { const s = en(Math.max(1, CAJAS[c0])); return { c: c0, s: toca || s < k.s ? s : k.s, u: 'd' }; }
   const c = toca ? Math.min(c0 + 1, CAJAS.length - 1) : c0; return { c: c, s: toca ? en(CAJAS[c]) : k.s, u: 's', ac: (k.ac || 0) + 1, fa: hoyISO() };
@@ -645,7 +649,7 @@ function setObjetivo(id, d) { id = id || nowT().toString(36) + Math.random().toS
 function delObjetivo(id) { const raw = memoRaw(); raw['o:' + id] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }   // el progreso de los ejercicios se conserva por si vuelves a añadirlos
 function memoPend() {                                               // ejercicios que tocan hoy de los artículos que sigues memorizando
   const arts = new Set(); getObjetivos().forEach(o => o.arts.forEach(a => arts.add(o.n + ':' + a))); const h = hoyISO();
-  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && arts.has(k.slice(2, k.lastIndexOf(':')))).length;
+  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && (k.startsWith('e:tabla:') || arts.has(k.slice(2, k.lastIndexOf(':'))))).length;
 }
 
 const esDificil = k => !!k.d;

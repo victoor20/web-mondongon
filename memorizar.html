@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261277"></script>
+<script src="puerta.js?v=20261278"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,16 +17,16 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261277">
+<link rel="stylesheet" href="style.css?v=20261278">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
   <div class="pagehead">
     <h1 class="titular">Memorizar</h1>
-    <p class="entradilla">Recuerda sin mirar los artículos y tarjetas que tienes que saberte.</p>
+    <p class="entradilla">Lo que tienes que saberte, ordenado por bloque y tema.</p>
   </div>
   <div class="tabs" role="tablist" aria-label="Memorizar">
-    <button type="button" role="tab" id="tab-hoy" aria-controls="panel-hoy" aria-selected="true">Hoy</button>
+    <button type="button" role="tab" id="tab-hoy" aria-controls="panel-hoy" aria-selected="true">Mi plan</button>
     <button type="button" role="tab" id="tab-tarjetas" aria-controls="panel-tarjetas" aria-selected="false" tabindex="-1">Tarjetas</button>
   </div>
   <div role="tabpanel" id="panel-hoy" aria-labelledby="tab-hoy">
@@ -45,6 +45,35 @@
       </div>
       <p class="bib-msg" id="o-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar</button><button type="button" class="btn cancelar" id="o-cancel">Cancelar</button></div>
+    </form>
+    <form id="b-form" class="bib-form hide" autocomplete="off">
+      <h2 id="b-form-t">Nueva tabla</h2>
+      <div class="bf-fila">
+        <label class="bf-f">Nombre <input type="text" id="b-ti" maxlength="80" placeholder="Nulidad y anulabilidad"></label>
+        <label class="bf-f">Tema <select id="b-tema"></select></label>
+      </div>
+      <label class="bf-f">Tabla: pégala desde Excel o Word, o escribe las columnas separadas por | <textarea id="b-x" rows="6" placeholder="| Concepto | Plazo | Órgano |"></textarea></label>
+      <p class="fine">La primera fila son los títulos y la primera columna queda siempre a la vista. Una casilla con «—» no se pregunta.</p>
+      <div id="b-prev"></div>
+      <p class="bib-msg" id="b-msg" role="alert"></p>
+      <div class="bf-ac"><button type="submit" class="btn">Guardar tabla</button><button type="button" class="btn cancelar" id="b-cancel">Cancelar</button><button type="button" class="mini err hide" id="b-del">Borrar tabla</button></div>
+    </form>
+    <form id="c-form" class="bib-form hide" autocomplete="off">
+      <h2>Configurar</h2>
+      <p class="fine">Los cambios se guardan solos en este dispositivo.</p>
+      <div class="bf-fila">
+        <label class="bf-f">Elementos nuevos al día <select id="c-nue"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="0">Ninguno, solo repasar</option><option value="-1">Sin límite</option></select></label>
+        <label class="bf-f">Ritmo de repaso <select id="c-rit"><option value="intensivo">Intensivo: 1, 2, 4, 7 y 15 días</option><option value="normal">Normal: 1, 3, 7, 14 y 30 días</option><option value="relajado">Espaciado: 1, 4, 10, 21 y 45 días</option></select></label>
+        <label class="bf-f">Orden de la sesión <select id="c-ord"><option value="urg">Lo fallado primero</option><option value="tem">Por orden del temario</option><option value="mez">Mezclado</option></select></label>
+        <label class="bf-f">En los huecos <select id="c-esc"><option value="0">Pensar y descubrir</option><option value="1">Escribir la respuesta</option></select></label>
+      </div>
+      <p class="me-ct">Qué entra en las sesiones</p>
+      <div class="fc-ops" id="c-tip"></div>
+      <label class="fc-op me-c1"><input type="checkbox" id="c-solo"> Ocultar también «podrá», «deberá», «firme» y otras palabras que cambian el sentido</label>
+      <p class="me-ct">Empezar de cero</p>
+      <div class="tj-fila"><select id="c-que" aria-label="Qué progreso reiniciar"></select><button type="button" class="btn small cancelar" id="c-rei">Reiniciar</button><button type="button" class="btn small ghost" id="c-copia">Guardar una copia antes</button></div>
+      <p class="bib-msg" id="c-msg" role="status"></p>
+      <div class="bf-ac"><button type="button" class="btn small" id="c-cerrar">Cerrar</button></div>
     </form>
     <div id="me-hoy"></div>
     <div id="me-ses" class="hide"></div>
@@ -131,9 +160,9 @@
     <div id="tarjetas"></div>
   </div>
 </div>
-<script src="app.js?v=20261277"></script>
-<script src="vistas.js?v=20261277"></script>
-<script src="memorizar.js?v=20261277"></script>
-<script src="temporizador.js?v=20261277"></script>
+<script src="app.js?v=20261278"></script>
+<script src="vistas.js?v=20261278"></script>
+<script src="memorizar.js?v=20261278"></script>
+<script src="temporizador.js?v=20261278"></script>
 </body>
 </html>
