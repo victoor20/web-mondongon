@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261276"></script>
+<script src="puerta.js?v=20261277"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261276">
+<link rel="stylesheet" href="style.css?v=20261277">
 </head>
 <body data-pagina="inicio">
 <div class="wrap">
@@ -64,8 +64,8 @@
     <div id="ultimos"></div>
   </section>
 </div>
-<script src="app.js?v=20261276"></script>
-<script src="vistas.js?v=20261276"></script>
+<script src="app.js?v=20261277"></script>
+<script src="vistas.js?v=20261277"></script>
 <script>
 let selTema = null, primera = true;
 
@@ -87,10 +87,11 @@ function temaFlojoAhora() {
 let catListo = false;                                              // el catálogo de tests llega después de la primera pintada
 function renderSesion() {                                        // un orden sencillo para hoy, sin objetivos ni contadores de cumplimiento
   const box = $('sesion'); box.replaceChildren();
-  const nTj = getTarjetas().filter(tarjetaToca).length, nErr = Object.keys(getErr()).length, total = totalPreguntas(), flojo = temaFlojoAhora();
+  const nTj = getTarjetas().filter(tarjetaToca).length, nTn = getTarjetas().filter(k => !k.s).length, nMe = nTj - nTn + memoPend(), nErr = Object.keys(getErr()).length, total = totalPreguntas(), flojo = temaFlojoAhora();
   box.append(el('h2', 'sesion-t', 'Sesión de hoy'), el('p', 'sesion-s', 'Un orden sencillo para empezar. Haz lo que te dé tiempo.'));
   const pasos = [];
-  if (nTj) pasos.push(['Repasa tus tarjetas', plural(nTj, 'tarjeta toca', 'tarjetas tocan') + ' hoy.', 'biblioteca.html#tarjetas', 'Repasar', 'p-tj']);
+  if (nMe) pasos.push(['Memoriza', plural(nMe, 'repaso pendiente', 'repasos pendientes') + ' de artículos y tarjetas.', 'memorizar.html', 'Empezar', 'p-tj']);
+  else if (nTn || getObjetivos().length) pasos.push(['Memoriza', 'Sin repasos pendientes. Puedes empezar algo nuevo.', 'memorizar.html', 'Empezar', 'p-tj']);
   if (nErr) pasos.push(['Repasa tus errores', plural(nErr, 'pregunta fallada', 'preguntas falladas') + ' pendientes.', 'test.html?t=errores', 'Repasar', 'p-err']);
   let p3 = null;                                                    // el tercer paso depende del catálogo: hasta que llega se muestra el último que hubo (o un hueco) para que nada salte
   if (flojo) p3 = ['Test corto de ' + temaLabel(flojo), 'Es tu tema más flojo ahora: ' + pctTxt(TS[flojo].reciente) + ' en tus últimos intentos.', urlMixto(flojo), 'Empezar'];
@@ -166,7 +167,7 @@ function pintaObjetivo(ob) {                                       // progreso d
 }
 function renderRepasar() {
   const box = $('repasar'); box.replaceChildren();
-  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDudasSolo()).length, nBl = Object.keys(getBlancos()).length, nTj = getTarjetas().filter(tarjetaToca).length;
+  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDudasSolo()).length, nBl = Object.keys(getBlancos()).length, nTj = getTarjetas().filter(k => k.s && tarjetaToca(k)).length + memoPend();
   const tarjeta = (cls, n, titulo, vacio, lleno, href) => {
     const a = el('a', 'accion ' + cls + (n ? '' : ' off')); a.href = href;
     a.append(el('span', 'accion-n', String(n)), el('h3', '', titulo), el('p', '', n ? lleno : vacio)); return a;
@@ -175,7 +176,7 @@ function renderRepasar() {
     tarjeta('a-err', nErr, 'Errores', 'Nada pendiente de repasar.', plural(nErr, 'pregunta fallada', 'preguntas falladas') + ' por repasar.', 'test.html?t=errores'),
     tarjeta('a-dud', nDud, 'Dudas', 'Ninguna pregunta marcada con la estrella.', plural(nDud, 'pregunta marcada', 'preguntas marcadas') + ' con la estrella.', 'test.html?t=dudosas&tipo=duda'),
     tarjeta('a-bl', nBl, 'En blanco', 'Ninguna pregunta dejada en blanco.', plural(nBl, 'pregunta', 'preguntas') + ' sin responder.', 'test.html?t=dudosas&tipo=blanco'),
-    tarjeta('a-tj', nTj, 'Tarjetas', 'Ninguna tarjeta toca hoy.', plural(nTj, 'tarjeta', 'tarjetas') + ' para repasar hoy.', 'biblioteca.html#tarjetas'));
+    tarjeta('a-tj', nTj, 'Memorizar', 'Nada que repasar hoy.', plural(nTj, 'artículo o tarjeta', 'artículos y tarjetas') + ' para repasar hoy.', 'memorizar.html'));
 }
 let refFiltro = 'todos';
 function renderSugerencias() {                                     // todos los temas que piden atención, con filtro y límite
@@ -319,6 +320,6 @@ window.addEventListener('online', () => { if (getToken()) sincronizar(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && getToken() && items.length) sincronizar(); });
 init();
 </script>
-<script src="temporizador.js?v=20261276"></script>
+<script src="temporizador.js?v=20261277"></script>
 </body>
 </html>

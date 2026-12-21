@@ -10,6 +10,68 @@ const pctTxt = a => pct(a) + ' %' + (a.neto ? '' : ' bruto');
 const flojoLim = a => (a.neto ? 80 : 85);                          // por debajo, el tema es «flojo» (el neto es más duro que el bruto)
 const agrega = l => l.reduce((x, a) => ({ r: x.r + a.r, t: x.t + a.t, w: x.w + (a.w || 0), neto: x.neto && !!a.neto }), { r: 0, t: 0, w: 0, neto: true });
 const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+const normaBusca = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/* piezas de los formularios de Notas y Tarjetas */
+function opcionesTema(sel) {
+  sel.replaceChildren();
+  sel.append(new Option('General (sin tema)', ''));
+  llenaTemasPlanos(sel);
+}
+function montaFormato(id) {
+  const ta = $(id), bar = el('div', 'fmt'), prev = el('div', 'fmt-prev');
+  bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Formato del texto'); prev.setAttribute('aria-live', 'polite');
+  const refresca = () => {                                            // la vista previa está abierta por defecto: se escribe con símbolos y se ve el resultado
+    if (prev.classList.contains('hide')) return;
+    prev.replaceChildren(el('p', 'fmt-cap', 'Así se verá. Los símbolos del texto (como ** o *) solo marcan el formato.'), ta.value.trim() ? mdHtml(ta.value, true, normaDeTexto(($('n-ti') || {}).value)) : el('p', 'fine', 'Escribe arriba y verás aquí el resultado.'));
+  };
+  const inserta = (s, e, txt) => {
+    ta.focus(); ta.setSelectionRange(s, e); let ok = false;
+    try { ok = document.execCommand('insertText', false, txt); } catch (x) { ok = false; }      // así Ctrl+Z deshace el cambio
+    if (!ok) { ta.setRangeText(txt, s, e, 'end'); ta.dispatchEvent(new Event('input')); }
+  };
+  const inline = (a, b) => {
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd, t = v.slice(s, e);
+    if (t && v.slice(s - a.length, s) === a && v.slice(e, e + b.length) === b) { inserta(s - a.length, e + b.length, t); ta.setSelectionRange(s - a.length, s - a.length + t.length); }
+    else if (t.length >= a.length + b.length && t.startsWith(a) && t.endsWith(b)) { const u = t.slice(a.length, t.length - b.length); inserta(s, e, u); ta.setSelectionRange(s, s + u.length); }
+    else { const x = t || 'texto'; inserta(s, e, a + x + b); ta.setSelectionRange(s + a.length, s + a.length + x.length); }
+    refresca();
+  };
+  const lineas = fn => {
+    const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd, i = v.lastIndexOf('\n', s - 1) + 1; let j = v.indexOf('\n', e); if (j < 0) j = v.length;
+    const out = fn(v.slice(i, j).split('\n')).join('\n'); inserta(i, j, out); ta.setSelectionRange(i, i + out.length); refresca();
+  };
+  const prefija = (pre, re) => lineas(ls => { const todas = ls.filter(l => l.trim()).every(l => l.startsWith(pre)); return ls.map(l => !l.trim() ? l : todas ? l.slice(pre.length) : pre + l.replace(re, '')); });
+  const numera = () => lineas(ls => { const num = /^\d+[.)]\s+/, todas = ls.filter(l => l.trim()).every(l => num.test(l)); let k = 0; return ls.map(l => !l.trim() ? l : todas ? l.replace(num, '') : (++k) + '. ' + l.replace(/^\s*([-*•]|\d+[.)])\s+/, '')); });
+  const bloque = txt => { const v = ta.value; let j = v.indexOf('\n', ta.selectionEnd); if (j < 0) j = v.length; inserta(j, j, '\n' + txt + '\n'); refresca(); };
+  const limpia = () => {
+    if (ta.selectionStart === ta.selectionEnd) { lineas(ls => ls.map(quita)); return; }
+    const s = ta.selectionStart, e = ta.selectionEnd, u = quita(ta.value.slice(s, e)); inserta(s, e, u); ta.setSelectionRange(s, s + u.length); refresca();
+  };
+  const quita = t => t.replace(/\{[ravngp]\|(.+?)\}/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/==(.+?)==/g, '$1').replace(/\+\+(.+?)\+\+/g, '$1').replace(/~~(.+?)~~/g, '$1')
+    .replace(/\*([^*\s](?:[^*]*[^*\s])?)\*/g, '$1').replace(/^\s{0,3}#{1,3}\s+/gm, '').replace(/^\s*>\s?/gm, '');
+  const btn = (txt, ayuda, fn, cls) => {
+    const b = el('button', cls || '', txt); b.type = 'button'; b.title = ayuda; b.setAttribute('aria-label', ayuda);
+    b.addEventListener('mousedown', ev => ev.preventDefault()); b.addEventListener('click', fn); bar.append(b); return b;
+  };
+  const sep = () => bar.append(el('span', 'sep'));
+  btn('B', 'Negrita (Ctrl+B)', () => inline('**', '**'), 'f-b'); btn('I', 'Cursiva (Ctrl+I)', () => inline('*', '*'), 'f-i');
+  btn('U', 'Subrayado (Ctrl+U)', () => inline('++', '++'), 'f-u'); btn('S', 'Tachado', () => inline('~~', '~~'), 'f-s');
+  btn('ab', 'Resaltar', () => inline('==', '=='), 'f-hl'); sep();
+  [['r', 'rojo'], ['a', 'azul'], ['v', 'verde'], ['n', 'naranja']].forEach(([k, n]) => btn('', 'Texto ' + n, () => inline('{' + k + '|', '}'), 'col col-' + k)); sep();
+  btn('A+', 'Texto más grande', () => inline('{g|', '}'), 'f-g'); btn('A−', 'Texto más pequeño', () => inline('{p|', '}'), 'f-p'); sep();
+  btn('T1', 'Título grande', () => prefija('# ', /^\s{0,3}#{1,3}\s+/)); btn('T2', 'Subtítulo', () => prefija('## ', /^\s{0,3}#{1,3}\s+/)); btn('T3', 'Apartado', () => prefija('### ', /^\s{0,3}#{1,3}\s+/)); sep();
+  btn('•', 'Lista con viñetas', () => prefija('- ', /^\s*([-*•]|\d+[.)])\s+/)); btn('1.', 'Lista numerada', numera); btn('❝', 'Cita o destacado', () => prefija('> ', /^\s*>\s?/));
+  btn('—', 'Línea separadora', () => bloque('---')); btn('▦', 'Tabla', () => bloque('| Concepto | Detalle |\n|---|---|\n| | |')); sep();
+  btn('Limpiar', 'Quitar el formato de lo seleccionado', limpia, 'f-txt');
+  const vp = btn('Vista previa', 'Ver cómo queda el texto', () => { const on = prev.classList.toggle('hide') === false; vp.setAttribute('aria-pressed', String(on)); refresca(); }, 'f-txt f-vp'); vp.setAttribute('aria-pressed', 'true');
+  ta.before(bar); ta.after(prev); refresca();
+  ta.addEventListener('input', refresca); ta._fmt = refresca;
+  ta.addEventListener('keydown', ev => {
+    if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
+    const k = ev.key.toLowerCase(), a = k === 'b' ? '**' : k === 'i' ? '*' : k === 'u' ? '++' : '';
+    if (a) { ev.preventDefault(); inline(a, a); }
+  });
+}
 const reciente = id => (TS[id] && TS[id].reciente.t ? TS[id].reciente : null);
 
 /* Origen de las preguntas en Temario y Estructura (ChatGPT, Academia…): se recuerda en este dispositivo.

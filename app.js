@@ -13,7 +13,7 @@ const CFG = {
 const FUENTES = ['ChatGPT', 'Claude', 'Gemini', 'Propio', 'Academia', 'INAP'];
 // ----------------------------------------------------------------------
 
-const LS = { hist: 'ma2_historial', err: 'ma2_errores', list: 'ma2_lista', dud: 'ma2_dudosas', notas: 'ma2_notas', prefs: 'ma2_prefs', bloc: 'ma2_bloc', curso: 'ma2_curso:', cursoT: 'ma2_cursos_t', bloc2: 'ma2_bloc2', sync: 'ma2_sync', estudio: 'ma2_estudio', libres: 'ma2_libres', tarjetas: 'ma2_tarjetas', itin: 'ma2_itin', apuntes: 'ma2_apuntes', pers: 'ma2_pers' };
+const LS = { hist: 'ma2_historial', err: 'ma2_errores', list: 'ma2_lista', dud: 'ma2_dudosas', notas: 'ma2_notas', prefs: 'ma2_prefs', bloc: 'ma2_bloc', curso: 'ma2_curso:', cursoT: 'ma2_cursos_t', bloc2: 'ma2_bloc2', sync: 'ma2_sync', estudio: 'ma2_estudio', libres: 'ma2_libres', tarjetas: 'ma2_tarjetas', itin: 'ma2_itin', apuntes: 'ma2_apuntes', pers: 'ma2_pers', memo: 'ma2_memo' };
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 const $ = id => document.getElementById(id);
@@ -618,17 +618,34 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
   const raw = tarjetasRaw();
   if (raw[id] && !raw[id].del) { raw[id] = { del: true, t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync(); }
 }
-function repasaTarjeta(id, sabia) {
+/* una respuesta mueve el repaso: 's' lo sé (sube de caja, solo si ya tocaba: acertarla varias veces el mismo día no la da por aprendida),
+   'd' con dudas (se queda en su caja), 'n' no lo sé (vuelve al principio y hoy mismo) */
+function pasaCaja(k, v) {
+  const c0 = Math.min(k.c || 0, CAJAS.length - 1), toca = !k.s || k.s <= hoyISO(), en = d => { const f = new Date(); f.setDate(f.getDate() + d); return hoyISO(f); };
+  if (v === 'n') return { c: 0, s: hoyISO(), u: 'n', f: (k.f || 0) + 1, ff: hoyISO() };
+  if (v === 'd') { const s = en(Math.max(1, CAJAS[c0])); return { c: c0, s: toca || s < k.s ? s : k.s, u: 'd' }; }
+  const c = toca ? Math.min(c0 + 1, CAJAS.length - 1) : c0; return { c: c, s: toca ? en(CAJAS[c]) : k.s, u: 's', ac: (k.ac || 0) + 1, fa: hoyISO() };
+}
+function repasaTarjeta(id, v) {
   const raw = tarjetasRaw(), k = raw[id]; if (!k || k.del) return;
-  const c = sabia ? Math.min((k.c || 0) + 1, CAJAS.length - 1) : 0, f = new Date(); f.setDate(f.getDate() + CAJAS[c]);
-  raw[id] = { ...k, c: c, s: hoyISO(f), ...(sabia ? { ac: (k.ac || 0) + 1, fa: hoyISO() } : { f: (k.f || 0) + 1, d: 1, ff: hoyISO() }), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
+  raw[id] = { ...k, ...pasaCaja(k, v), ...(v === 'n' ? { d: 1 } : {}), t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync();   // cada «no la sabía» suma un fallo y la deja en Difíciles hasta que tú la quites
+}
+/* Memorizar: objetivos «o:<id>» y progreso de los ejercicios «e:<norma>:<artículo>:<clave>» (ver memorizar.js); se sincroniza como el resto */
+const memoRaw = () => jget(localStorage, LS.memo, {});
+function guardaMemo(k, parche) { const raw = memoRaw(), a = raw[k] && !raw[k].del ? raw[k] : {}; raw[k] = { ...a, ...parche, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }
+const getObjetivos = () => Object.entries(vivos(memoRaw())).filter(([k]) => k.startsWith('o:')).map(([k, v]) => ({ ...v, id: k.slice(2) })).filter(o => Array.isArray(o.arts) && NORMAS.some(z => z.n === o.n)).sort((a, b) => (a.cr || 0) - (b.cr || 0));
+function setObjetivo(id, d) { id = id || nowT().toString(36) + Math.random().toString(36).slice(2, 5); const a = memoRaw()['o:' + id]; guardaMemo('o:' + id, { ...d, cr: (a && a.cr) || nowT() }); return id; }
+function delObjetivo(id) { const raw = memoRaw(); raw['o:' + id] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }   // el progreso de los ejercicios se conserva por si vuelves a añadirlos
+function memoPend() {                                               // ejercicios que tocan hoy de los artículos que sigues memorizando
+  const arts = new Set(); getObjetivos().forEach(o => o.arts.forEach(a => arts.add(o.n + ':' + a))); const h = hoyISO();
+  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && arts.has(k.slice(2, k.lastIndexOf(':')))).length;
 }
 
 const esDificil = k => !!k.d;
@@ -705,7 +722,7 @@ function cursoDel(key) {
 }
 let _thr = null;
 function scheduleSyncSoon(ms) { if (!getToken() || _thr) return; _thr = setTimeout(() => { _thr = null; syncNow(); }, ms || 30000); }
-function snapshot() { return { v: SYNC_VER, hist: getHist(), err: jget(localStorage, LS.err, {}), dud: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), cursos: cursosRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw() }; }
+function snapshot() { return { v: SYNC_VER, hist: getHist(), err: jget(localStorage, LS.err, {}), dud: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), cursos: cursosRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw(), memo: memoRaw() }; }
 function mergeMap(a, b) {
   const out = {}, limite = Date.now() - 90 * 864e5;
   new Set([...Object.keys(a || {}), ...Object.keys(b || {})]).forEach(k => {
@@ -722,12 +739,12 @@ function mergeSnap(a, b) {
   [...(a.hist || []), ...(b.hist || [])].forEach(e => { const k = e.date + '|' + e.id; if (!vistos.has(k)) { vistos.add(k); hist.push(e); } });
   hist.sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   const ba = a.bloc || { x: '', t: 0 }, bb = b.bloc || { x: '', t: 0 };
-  return { v: SYNC_VER, hist: hist.slice(0, 1000), err: mergeMap(a.err, b.err), dud: mergeMap(a.dud, b.dud), notas: mergeMap(a.notas, b.notas), cursos: mergeMap(a.cursos, b.cursos), estudio: mergeMap(a.estudio, b.estudio), libres: mergeMap(a.libres, b.libres), tarjetas: mergeMap(a.tarjetas, b.tarjetas), itin: mergeMap(a.itin, b.itin), apuntes: mergeMap(a.apuntes, b.apuntes), pers: mergeMap(a.pers, b.pers), bloc: (bb.t || 0) > (ba.t || 0) ? bb : ba };
+  return { v: SYNC_VER, hist: hist.slice(0, 1000), err: mergeMap(a.err, b.err), dud: mergeMap(a.dud, b.dud), notas: mergeMap(a.notas, b.notas), cursos: mergeMap(a.cursos, b.cursos), estudio: mergeMap(a.estudio, b.estudio), libres: mergeMap(a.libres, b.libres), tarjetas: mergeMap(a.tarjetas, b.tarjetas), itin: mergeMap(a.itin, b.itin), apuntes: mergeMap(a.apuntes, b.apuntes), pers: mergeMap(a.pers, b.pers), memo: mergeMap(a.memo, b.memo), bloc: (bb.t || 0) > (ba.t || 0) ? bb : ba };
 }
 function applySnap(s) {
   jset(localStorage, LS.hist, s.hist); jset(localStorage, LS.err, s.err); jset(localStorage, LS.dud, s.dud);
   jset(localStorage, LS.notas, s.notas); jset(localStorage, LS.bloc2, s.bloc);
-  jset(localStorage, LS.estudio, s.estudio || {}); jset(localStorage, LS.libres, s.libres || {}); jset(localStorage, LS.tarjetas, s.tarjetas || {}); jset(localStorage, LS.itin, s.itin || {}); jset(localStorage, LS.apuntes, s.apuntes || {}); jset(localStorage, LS.pers, s.pers || {}); if (_temarioLoaded) aplicaNombres();
+  jset(localStorage, LS.estudio, s.estudio || {}); jset(localStorage, LS.libres, s.libres || {}); jset(localStorage, LS.tarjetas, s.tarjetas || {}); jset(localStorage, LS.itin, s.itin || {}); jset(localStorage, LS.apuntes, s.apuntes || {}); jset(localStorage, LS.pers, s.pers || {}); jset(localStorage, LS.memo, s.memo || {}); if (_temarioLoaded) aplicaNombres();
   const tumbas = {};
   Object.entries(s.cursos || {}).forEach(([q, v]) => {
     const k = LS.curso + q;
@@ -816,7 +833,7 @@ function migrarTrasEditar(oldQs, newQs) {
 }
 
 function exportProgress() {
-  const data = { version: 4, historial: getHist(), errores: jget(localStorage, LS.err, {}), dudosas: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw() };
+  const data = { version: 4, historial: getHist(), errores: jget(localStorage, LS.err, {}), dudosas: jget(localStorage, LS.dud, {}), notas: notasRaw(), bloc: blocRaw(), estudio: estudioRaw(), libres: libresRaw(), tarjetas: tarjetasRaw(), itin: itinRaw(), apuntes: apuntesRaw(), pers: persRaw(), memo: memoRaw() };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const a = el('a'); a.href = URL.createObjectURL(blob);
   a.download = `mi-academia-progreso-${new Date().toISOString().slice(0, 10)}.json`;
@@ -839,6 +856,7 @@ function importProgress(file, done) {
       if (d.itin && typeof d.itin === 'object') jset(localStorage, LS.itin, mergeMap(itinRaw(), d.itin));
       if (d.apuntes && typeof d.apuntes === 'object') jset(localStorage, LS.apuntes, mergeMap(apuntesRaw(), d.apuntes));
       if (d.pers && typeof d.pers === 'object') jset(localStorage, LS.pers, mergeMap(persRaw(), d.pers));
+      if (d.memo && typeof d.memo === 'object') jset(localStorage, LS.memo, mergeMap(memoRaw(), d.memo));
       if (typeof d.bloc === 'string') jset(localStorage, LS.bloc2, { x: d.bloc, t: nowT() });
       else if (d.bloc && typeof d.bloc === 'object') jset(localStorage, LS.bloc2, d.bloc);
       done(true);
@@ -1099,10 +1117,11 @@ const ICO = {
   temario: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.6 6.5h.01M4.6 12h.01M4.6 17.5h.01"/>',
   tests: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="m8.4 12.2 2.5 2.5 4.7-5.2"/>',
   biblioteca: '<path d="M4 5.8A1.8 1.8 0 0 1 5.8 4H11v16H5.8A1.8 1.8 0 0 1 4 18.2z"/><path d="M20 5.8A1.8 1.8 0 0 0 18.2 4H13v16h5.2a1.8 1.8 0 0 0 1.8-1.8z"/>',
+  memorizar: '<rect x="4" y="8" width="12.5" height="12" rx="2.2"/><path d="M8 8V6.2A2.2 2.2 0 0 1 10.2 4h7.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2h-1.3"/><path d="m7.6 14.2 1.9 1.9 3.5-3.9"/>',
   ajustes: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
   refrescar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'
 };
-const NAV = [['inicio', 'Inicio', 'index.html'], ['temario', 'Temario', 'temario.html'], ['tests', 'Tests', 'tests.html'], ['biblioteca', 'Biblioteca', 'biblioteca.html']];
+const NAV = [['inicio', 'Inicio', 'index.html'], ['temario', 'Temario', 'temario.html'], ['memorizar', 'Memorizar', 'memorizar.html'], ['tests', 'Tests', 'tests.html'], ['biblioteca', 'Biblioteca', 'biblioteca.html']];
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;   // iconos fijos, no vienen de datos
 function crearRefresco() {
   const b = el('button', 'refresco'); b.type = 'button'; b.title = 'Actualizar'; b.setAttribute('aria-label', 'Actualizar la web, los tests y el progreso');
@@ -1190,7 +1209,7 @@ function textoConRefs(p, s) {
   while ((m = RE_CITA.exec(s))) {
     const lista = m[1].replace(/(?:\s*[,\-–]\s*|\s+(?:y|e|a|al)\s+)$/i, ''), ini = m.index + m[0].length - m[1].length, fin = ini + lista.length;
     let z = normaCita(s.slice(Math.max(0, m.index - 50), m.index), s.slice(fin, fin + 70));
-    if (!z && normaDefMd && !RE_OTRA.test(s.slice(fin, fin + 40))) z = normaDefMd;           // sin norma en la cita: la del título, salvo que cite otra («art. 5 de la Ley 19/2013»)
+    if (!z && normaDefMd && (!RE_OTRA.test(s.slice(fin, fin + 40)) || normaDeTexto(s.slice(fin, fin + 40)) === normaDefMd)) z = normaDefMd;           // sin norma en la cita: la del título, salvo que cite otra («art. 5 de la Ley 19/2013»)
     if (!z) continue;
     let q = 0, t; RE_NUMART.lastIndex = 0;
     p.append(document.createTextNode(s.slice(pos, ini)));
