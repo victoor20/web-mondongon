@@ -1,0 +1,398 @@
+{
+  "titulo": "TEST 01 global – PAC 5: Ejecución, revisión y recursos",
+  "tema": "III-3",
+  "fecha": "2026-12-21",
+  "preguntas": [
+    {
+      "ref": "Ley 39/2015, art. 98.1",
+      "q": "Según el artículo 98.1 de la Ley 39/2015, los actos administrativos serán inmediatamente ejecutivos, salvo, entre otros supuestos:",
+      "opciones": [
+        "Cuando se haya interpuesto cualquier recurso administrativo contra ellos.",
+        "Cuando se trate de una resolución sancionadora contra la que quepa recurso de alzada, pero no recurso potestativo de reposición.",
+        "Cuando se trate de una resolución sancionadora contra la que quepa algún recurso en vía administrativa, incluido el potestativo de reposición.",
+        "Cuando se trate de una resolución sancionadora contra la que únicamente quepa recurso contencioso-administrativo."
+      ],
+      "correcta": 2,
+      "explicacion": "La excepción comprende las resoluciones sancionadoras recurribles en vía administrativa, incluida la reposición.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 121.1",
+      "q": "De conformidad con el artículo 121.1 de la Ley 39/2015, a efectos del recurso de alzada, los tribunales y órganos de selección del personal al servicio de las Administraciones Públicas se considerarán dependientes:",
+      "opciones": [
+        "Del órgano al que estén adscritos o, en su defecto, del que haya nombrado a su presidente.",
+        "Del órgano que haya nombrado a su presidente o, en su defecto, del órgano al que estén adscritos.",
+        "Del órgano que haya aprobado la convocatoria o, en su defecto, del que haya nombrado a su presidente.",
+        "Del órgano al que estén adscritos o, en su defecto, del que haya designado a la mayoría de sus miembros."
+      ],
+      "correcta": 0,
+      "explicacion": "Primero se atiende a la adscripción; subsidiariamente, al nombramiento del presidente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 106",
+      "q": "Según el artículo 106 de la Ley 39/2015, ¿cómo puede iniciarse la revisión de actos y disposiciones nulos de pleno derecho?",
+      "opciones": [
+        "Tanto la revisión de actos como la de disposiciones podrán iniciarse de oficio o a solicitud del interesado.",
+        "Ambas deberán iniciarse exclusivamente de oficio.",
+        "La revisión de actos podrá iniciarse exclusivamente de oficio, mientras que la de disposiciones también podrá iniciarse a solicitud del interesado.",
+        "La revisión de actos podrá iniciarse de oficio o a solicitud del interesado, mientras que la de disposiciones se iniciará de oficio."
+      ],
+      "correcta": 3,
+      "explicacion": "Los actos nulos pueden revisarse por ambas vías de iniciación; las disposiciones, de oficio.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 112.3",
+      "q": "De acuerdo con el artículo 112.3 de la Ley 39/2015, los recursos contra un acto administrativo que se fundamenten únicamente en la nulidad de una disposición administrativa de carácter general:",
+      "opciones": [
+        "Deberán interponerse ante el superior jerárquico del órgano que dictó la disposición.",
+        "Podrán interponerse directamente ante el órgano que dictó dicha disposición.",
+        "Deberán interponerse exclusivamente ante el órgano que dictó el acto administrativo impugnado.",
+        "Únicamente podrán interponerse ante el órgano jurisdiccional contencioso-administrativo."
+      ],
+      "correcta": 1,
+      "explicacion": "Es una regla especial cuando el único fundamento del recurso contra el acto es la nulidad de la disposición general.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 100.2",
+      "q": "Según el artículo 100 de la Ley 39/2015, cuando existan varios medios admisibles de ejecución forzosa, la Administración deberá elegir:",
+      "opciones": [
+        "El que permita ejecutar el acto con mayor rapidez.",
+        "El menos restrictivo de la libertad individual.",
+        "El menos oneroso económicamente para el interesado.",
+        "El que garantice en mayor medida la eficacia del acto administrativo."
+      ],
+      "correcta": 1,
+      "explicacion": "Debe escoger el medio admisible que menos restrinja la libertad individual.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 124",
+      "q": "Según el artículo 124 de la Ley 39/2015, ¿cuáles son los plazos de interposición contra un acto expreso y de resolución y notificación del recurso potestativo de reposición, respectivamente?",
+      "opciones": [
+        "Un mes y tres meses.",
+        "Tres meses y un mes.",
+        "Un mes y dos meses.",
+        "Un mes y un mes."
+      ],
+      "correcta": 3,
+      "explicacion": "Reposición: un mes para recurrir un acto expreso y un mes para dictar y notificar la resolución.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 107.2",
+      "q": "Conforme al artículo 107 de la Ley 39/2015, la declaración de lesividad no podrá adoptarse una vez transcurridos:",
+      "opciones": [
+        "Cuatro años desde que se dictó el acto administrativo.",
+        "Cuatro años desde la notificación del acto administrativo.",
+        "Cuatro años desde que el acto administrativo adquirió firmeza.",
+        "Cuatro años desde que la Administración tuvo conocimiento de su carácter lesivo."
+      ],
+      "correcta": 0,
+      "explicacion": "El cómputo comienza cuando se dicta el acto, no cuando se notifica.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 115.2 y 116",
+      "q": "¿Cuál de las siguientes circunstancias NO constituye una causa de inadmisión de los recursos administrativos prevista en el artículo 116 de la Ley 39/2015?",
+      "opciones": [
+        "Carecer de legitimación el recurrente.",
+        "Carecer el recurso manifiestamente de fundamento.",
+        "Haber calificado incorrectamente el recurso, cuando pueda deducirse su verdadero carácter.",
+        "Ser incompetente el órgano administrativo cuando el competente pertenezca a otra Administración Pública."
+      ],
+      "correcta": 2,
+      "explicacion": "El error en la denominación del recurso no impide tramitarlo si se deduce su verdadera naturaleza.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 103.2",
+      "q": "En relación con la multa coercitiva regulada en el artículo 103 de la Ley 39/2015, señale la respuesta correcta:",
+      "opciones": [
+        "Es una sanción administrativa incompatible con otras sanciones impuestas por los mismos hechos.",
+        "Es independiente de las sanciones de carácter sancionador y compatible con ellas.",
+        "Es independiente de las sanciones administrativas, pero únicamente podrá imponerse cuando estas hayan sido ejecutadas.",
+        "Es compatible con las sanciones administrativas siempre que no exista otro medio de ejecución forzosa admisible."
+      ],
+      "correcta": 1,
+      "explicacion": "La multa coercitiva persigue forzar el cumplimiento y es compatible con sanciones.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 117.3",
+      "q": "De conformidad con el artículo 117.3 de la Ley 39/2015, la ejecución del acto impugnado se entenderá suspendida cuando no se haya dictado y notificado resolución expresa sobre la solicitud de suspensión, una vez transcurrido:",
+      "opciones": [
+        "Un mes desde la interposición del recurso administrativo.",
+        "Un mes desde la entrada de la solicitud en cualquier registro electrónico de una Administración Pública.",
+        "Tres meses desde la entrada de la solicitud en el registro electrónico competente.",
+        "Un mes desde la entrada de la solicitud de suspensión en el registro electrónico de la Administración u organismo competente para decidir sobre ella."
+      ],
+      "correcta": 3,
+      "explicacion": "Se cuenta desde la entrada de la solicitud de suspensión en el registro electrónico competente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 114.2.c",
+      "q": "Según el artículo 114.2 de la Ley 39/2015, en el ámbito estatal ponen fin a la vía administrativa:",
+      "opciones": [
+        "Los actos emanados de órganos directivos con nivel de director general o superior, en relación con las competencias atribuidas en materia de personal.",
+        "Todos los actos emanados de órganos directivos con nivel de director general o superior, con independencia de la materia.",
+        "Los actos emanados de órganos directivos con nivel de subdirector general o superior, en relación con las competencias atribuidas en materia de personal.",
+        "Exclusivamente los actos de los órganos directivos que carezcan de un superior jerárquico."
+      ],
+      "correcta": 0,
+      "explicacion": "El supuesto específico exige nivel de director general o superior y competencias en materia de personal.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 125.1.b",
+      "q": "¿Cuál de las siguientes circunstancias permite interponer un recurso extraordinario de revisión contra un acto firme en vía administrativa, conforme al artículo 125.1 de la Ley 39/2015?",
+      "opciones": [
+        "Que exista un error de interpretación jurídica que pueda apreciarse en los documentos del expediente.",
+        "Que un documento o testimonio haya sido declarado falso mediante una sentencia judicial que todavía no sea firme.",
+        "Que aparezcan documentos de valor esencial para la resolución del asunto que, aunque sean posteriores, evidencien el error de la resolución recurrida.",
+        "Que se haya dictado una resolución administrativa irregular como consecuencia de una conducta presuntamente delictiva, aunque no exista sentencia judicial firme."
+      ],
+      "correcta": 2,
+      "explicacion": "La aparición de documentos esenciales que evidencien el error es una de las cuatro causas tasadas.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 97 y 99",
+      "q": "De acuerdo con los artículos 97 y 99 de la Ley 39/2015, para proceder a la ejecución forzosa de una resolución que limite derechos de los particulares:",
+      "opciones": [
+        "Bastará con la existencia de una resolución administrativa, sin perjuicio de su posterior notificación.",
+        "Deberá obtenerse previamente autorización judicial en todos los casos.",
+        "Será suficiente la notificación de la resolución, sin necesidad de apercibimiento previo.",
+        "Deberá existir una resolución que sirva de fundamento jurídico, notificarse al interesado y efectuarse el previo apercibimiento, salvo que concurra un impedimento legal para la ejecución forzosa."
+      ],
+      "correcta": 3,
+      "explicacion": "Se requiere resolución previa, notificación y apercibimiento para ejecutar forzosamente, siempre que proceda legalmente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 119.3",
+      "q": "Según el artículo 119 de la Ley 39/2015, cuando el órgano competente para resolver un recurso examine cuestiones no alegadas por los interesados:",
+      "opciones": [
+        "Podrá resolverlas sin necesidad de audiencia, siempre que sean cuestiones de forma.",
+        "Deberá oír previamente a los interesados y no podrá agravar la situación inicial del recurrente.",
+        "Únicamente deberá oír a los interesados cuando las cuestiones sean relativas al fondo del asunto.",
+        "Podrá agravar la situación inicial del recurrente si las cuestiones examinadas no fueron alegadas por este."
+      ],
+      "correcta": 1,
+      "explicacion": "Las cuestiones nuevas requieren audiencia previa; la resolución no puede empeorar la situación inicial del recurrente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 107.1",
+      "q": "Una Administración Pública detecta que una resolución favorable para un ciudadano incurre en una causa de anulabilidad del artículo 48 de la Ley 39/2015 y resulta perjudicial para el interés público. ¿Qué mecanismo deberá utilizar si pretende obtener su anulación?",
+      "opciones": [
+        "La revocación directa del acto, siempre que no haya transcurrido el plazo de prescripción.",
+        "La revisión de oficio de actos nulos, previo dictamen favorable del Consejo de Estado.",
+        "La declaración de lesividad, como paso previo a su impugnación ante la jurisdicción contencioso-administrativa.",
+        "La interposición de un recurso extraordinario de revisión por parte de la propia Administración."
+      ],
+      "correcta": 2,
+      "explicacion": "Para anular un acto favorable anulable y lesivo, la Administración debe declararlo lesivo e impugnarlo judicialmente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 114 y 123; Ley 40/2015, art. 9.4",
+      "q": "Un secretario de Estado dicta una resolución desestimatoria por delegación de un ministro. De acuerdo con el artículo 9.4 de la Ley 40/2015 y los artículos 114 y 123 de la Ley 39/2015, ¿qué recurso administrativo ordinario procede y qué órgano es competente para resolverlo?",
+      "opciones": [
+        "Recurso potestativo de reposición, siendo competente el ministro.",
+        "Recurso de alzada, siendo competente el ministro.",
+        "Recurso potestativo de reposición, siendo competente el secretario de Estado.",
+        "Recurso de alzada, siendo competente el Consejo de Ministros."
+      ],
+      "correcta": 0,
+      "explicacion": "El acto se atribuye jurídicamente al ministro delegante; agota la vía administrativa y permite reposición ante él o acceso directo a la vía judicial.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 102.4",
+      "q": "Según el artículo 102 de la Ley 39/2015, respecto de la ejecución subsidiaria, señale la respuesta correcta:",
+      "opciones": [
+        "Únicamente procede cuando el cumplimiento de la obligación tiene carácter personalísimo.",
+        "El importe de los gastos, daños y perjuicios podrá liquidarse provisionalmente y hacerse efectivo antes de la ejecución, a reserva de la liquidación definitiva.",
+        "La Administración deberá realizar el acto exclusivamente a través de un tercero ajeno a ella.",
+        "Los gastos derivados de la ejecución únicamente podrán liquidarse una vez finalizada la actuación administrativa."
+      ],
+      "correcta": 1,
+      "explicacion": "La liquidación y cobro provisionales pueden realizarse antes de ejecutar, con posterior liquidación definitiva.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 24.1 y 122.2",
+      "q": "Un interesado presenta una solicitud en un procedimiento sujeto a silencio desestimatorio. Posteriormente, interpone recurso de alzada contra dicha desestimación presunta. Transcurrido el plazo máximo para resolver el recurso, tampoco se ha dictado y notificado resolución expresa. La materia no pertenece a ninguna de las excepciones previstas para el doble silencio administrativo. Según los artículos 24.1 y 122.2 de la Ley 39/2015:",
+      "opciones": [
+        "El recurso se entenderá desestimado por aplicación de la regla general del silencio en los recursos administrativos.",
+        "Se producirá la caducidad del procedimiento de resolución del recurso.",
+        "El recurso se entenderá estimado únicamente si el interesado obtiene previamente un certificado acreditativo del silencio.",
+        "El recurso se entenderá estimado por silencio administrativo."
+      ],
+      "correcta": 3,
+      "explicacion": "Si se recurre en alzada una desestimación presunta de una solicitud y vuelve a haber silencio, el recurso se estima salvo las materias exceptuadas.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 106.3",
+      "q": "De acuerdo con el artículo 106.3 de la Ley 39/2015, el órgano competente para la revisión de oficio podrá inadmitir motivadamente una solicitud sin recabar dictamen del órgano consultivo correspondiente:",
+      "opciones": [
+        "Cuando no se base en causas de nulidad del artículo 47.1, carezca manifiestamente de fundamento o se hayan desestimado en cuanto al fondo otras solicitudes sustancialmente iguales.",
+        "Cuando no se base en causas de anulabilidad del artículo 48, carezca manifiestamente de fundamento o se hayan desestimado otras solicitudes sustancialmente iguales.",
+        "Cuando no se base en causas de nulidad del artículo 47.1, siempre que haya recabado previamente un dictamen desfavorable.",
+        "Cuando el acto haya adquirido firmeza y no se hubiera interpuesto un recurso administrativo dentro del plazo correspondiente."
+      ],
+      "correcta": 0,
+      "explicacion": "Son los tres motivos específicos de inadmisión sin dictamen consultivo.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 125.2",
+      "q": "Según el artículo 125.2 de la Ley 39/2015, el plazo para interponer un recurso extraordinario de revisión será:",
+      "opciones": [
+        "Cuatro años desde que se dictó la resolución en caso de error de hecho, y tres meses en los restantes casos.",
+        "Cuatro años desde el conocimiento del error de hecho, y tres meses desde la notificación de la resolución recurrida en los restantes casos.",
+        "Cuatro años desde la notificación de la resolución impugnada por error de hecho, y tres meses desde el conocimiento de los documentos o la firmeza de la sentencia judicial en los restantes casos.",
+        "Cuatro años desde la firmeza del acto impugnado por error de hecho, y tres meses desde la aparición de las circunstancias que fundamentan las demás causas."
+      ],
+      "correcta": 2,
+      "explicacion": "Error de hecho: cuatro años desde notificación. Otras causas: tres meses desde conocimiento documental o firmeza judicial, según proceda.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 118.1",
+      "q": "De conformidad con el artículo 118 de la Ley 39/2015, cuando hayan de tenerse en cuenta nuevos hechos o documentos no recogidos en el expediente originario, se concederá a los interesados un plazo para formular alegaciones:",
+      "opciones": [
+        "No inferior a diez días ni superior a quince.",
+        "No inferior a diez días ni superior a veinte.",
+        "De diez días, ampliable hasta un máximo de veinte.",
+        "De quince días, sin posibilidad de reducción."
+      ],
+      "correcta": 0,
+      "explicacion": "El plazo de audiencia es de diez a quince días.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 104.1",
+      "q": "Según el artículo 104 de la Ley 39/2015, la compulsión directa sobre las personas podrá utilizarse para ejecutar actos administrativos que impongan:",
+      "opciones": [
+        "Una obligación personalísima de hacer, cuando exista autorización expresa de la ley.",
+        "Cualquier obligación personalísima, previa autorización judicial.",
+        "Una obligación no personalísima de hacer o soportar, cuando lo autorice una disposición reglamentaria.",
+        "Una obligación personalísima de no hacer o soportar, cuando la ley expresamente lo autorice y se respete la dignidad y los derechos constitucionales de la persona."
+      ],
+      "correcta": 3,
+      "explicacion": "Solo procede en obligaciones personalísimas de no hacer o soportar, conforme a autorización legal expresa y respeto a los derechos.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 123.2",
+      "q": "Según el artículo 123.2 de la Ley 39/2015, una vez interpuesto un recurso potestativo de reposición:",
+      "opciones": [
+        "Podrá interponerse simultáneamente recurso contencioso-administrativo, dado el carácter potestativo del primero.",
+        "No podrá interponerse recurso contencioso-administrativo hasta su resolución expresa o desestimación presunta.",
+        "Únicamente podrá interponerse recurso contencioso-administrativo después de su resolución expresa.",
+        "No podrá interponerse recurso contencioso-administrativo hasta que transcurran tres meses desde la interposición del recurso administrativo."
+      ],
+      "correcta": 1,
+      "explicacion": "Si se elige reposición, hay que esperar su resolución expresa o su desestimación por silencio antes de acudir a tribunales.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 106.5",
+      "q": "Según el artículo 106.5 de la Ley 39/2015, el transcurso del plazo de seis meses sin resolución en un procedimiento de revisión de actos nulos producirá:",
+      "opciones": [
+        "Silencio desestimatorio, tanto en los procedimientos iniciados de oficio como a solicitud del interesado.",
+        "Caducidad si se inició de oficio y silencio estimatorio si se inició a solicitud del interesado.",
+        "Caducidad si se inició de oficio y silencio desestimatorio si se inició a solicitud del interesado.",
+        "Caducidad si se inició a solicitud del interesado y silencio desestimatorio si se inició de oficio."
+      ],
+      "correcta": 2,
+      "explicacion": "Tras seis meses: caducidad de oficio y desestimación presunta a solicitud del interesado.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 112.1",
+      "q": "Según el artículo 112.1 de la Ley 39/2015, ¿cuál de las siguientes circunstancias permite recurrir de manera independiente un acto de trámite?",
+      "opciones": [
+        "Que el acto de trámite tenga carácter preceptivo y no vinculante.",
+        "Que el acto de trámite haya sido dictado por el órgano competente para resolver el procedimiento.",
+        "Que el acto de trámite afecte directamente a un interesado, aunque no produzca indefensión ni perjuicio irreparable.",
+        "Que el acto de trámite decida directa o indirectamente el fondo del asunto."
+      ],
+      "correcta": 3,
+      "explicacion": "Decidir el fondo es una de las circunstancias que convierten el acto de trámite en recurrible.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 121.2",
+      "q": "Un interesado interpone un recurso de alzada ante el órgano que dictó el acto impugnado. Conforme al artículo 121.2 de la Ley 39/2015, este órgano deberá:",
+      "opciones": [
+        "Remitirlo al órgano competente para resolver en diez días, con su informe y copia completa y ordenada del expediente.",
+        "Remitirlo al órgano competente para resolver en quince días, con su informe y copia completa y ordenada del expediente.",
+        "Remitirlo al órgano competente para resolver en diez días, sin necesidad de acompañar informe cuando el expediente esté completo.",
+        "Resolver previamente sobre su admisión y remitirlo al superior jerárquico en un plazo máximo de un mes."
+      ],
+      "correcta": 0,
+      "explicacion": "El órgano que dictó el acto dispone de diez días para remitir el recurso acompañado de informe y expediente.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 109",
+      "q": "De conformidad con el artículo 109 de la Ley 39/2015, ¿cuál de las siguientes afirmaciones es correcta?",
+      "opciones": [
+        "La revocación de actos desfavorables y la rectificación de errores podrán efectuarse en cualquier momento.",
+        "La revocación de actos desfavorables deberá efectuarse antes de la prescripción, mientras que la rectificación de errores únicamente podrá iniciarse de oficio.",
+        "La revocación de actos desfavorables podrá efectuarse mientras no haya transcurrido el plazo de prescripción, y la rectificación de errores en cualquier momento.",
+        "La revocación de actos desfavorables podrá realizarse en cualquier momento, mientras que la rectificación de errores estará limitada a cuatro años."
+      ],
+      "correcta": 2,
+      "explicacion": "Revocación hasta la prescripción, con los límites legales; rectificación en cualquier momento, de oficio o a instancia.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 101.1",
+      "q": "De acuerdo con el artículo 101 de la Ley 39/2015, cuando en virtud de un acto administrativo deba satisfacerse una cantidad líquida:",
+      "opciones": [
+        "Se procederá mediante ejecución subsidiaria, a costa del obligado.",
+        "Se seguirá el procedimiento previsto en las normas reguladoras del procedimiento de apremio.",
+        "Se procederá mediante multa coercitiva reiterada hasta que se satisfaga la deuda.",
+        "Se seguirá necesariamente el procedimiento judicial de ejecución patrimonial."
+      ],
+      "correcta": 1,
+      "explicacion": "El apremio sobre el patrimonio es el medio previsto para exigir una cantidad líquida.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 111.b.2.º",
+      "q": "Según el artículo 111 de la Ley 39/2015, ¿qué órgano será competente para la revisión de oficio de un acto dictado por un órgano directivo de un ministerio que dependa de una Secretaría de Estado?",
+      "opciones": [
+        "El Consejo de Ministros.",
+        "El ministro del departamento correspondiente.",
+        "El propio órgano directivo que dictó el acto.",
+        "El secretario de Estado del que dependa dicho órgano directivo."
+      ],
+      "correcta": 3,
+      "explicacion": "Los secretarios de Estado revisan los actos y disposiciones de los órganos directivos dependientes de ellos.",
+      "tema": "III-3"
+    },
+    {
+      "ref": "Ley 39/2015, art. 126.2",
+      "q": "Según el artículo 126 de la Ley 39/2015, en la resolución del recurso extraordinario de revisión, el órgano competente deberá pronunciarse:",
+      "opciones": [
+        "Sobre la procedencia del recurso y, en su caso, sobre el fondo de la cuestión resuelta por el acto recurrido.",
+        "Exclusivamente sobre la procedencia del recurso, correspondiendo resolver el fondo del asunto al superior jerárquico.",
+        "Exclusivamente sobre el fondo del asunto, al tratarse de un acto firme en vía administrativa.",
+        "Sobre la procedencia del recurso, debiendo remitirse en todo caso la cuestión de fondo a la jurisdicción contencioso-administrativa."
+      ],
+      "correcta": 0,
+      "explicacion": "Se pronuncia sobre si procede el recurso y, cuando corresponda, sobre el fondo.",
+      "tema": "III-3"
+    }
+  ],
+  "fuente": "ChatGPT"
+}
