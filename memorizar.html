@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261279"></script>
+<script src="puerta.js?v=20261280"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261279">
+<link rel="stylesheet" href="style.css?v=20261280">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
@@ -45,6 +45,43 @@
       <p class="bib-msg" id="o-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar apartado</button><button type="button" class="btn ghost" id="o-cancel">Cancelar</button></div>
     </form>
+    <form id="g-form" class="bib-form hide" autocomplete="off">
+      <h2 id="g-t">Preparar con ChatGPT</h2>
+      <p class="fine mp-fd" id="g-sub"></p>
+      <section id="g-uno" class="mp-paso">
+        <h3>1. Copia el prompt y pégalo en ChatGPT</h3>
+        <label class="bf-f">Qué quieres en concreto (opcional) <textarea id="g-ind" rows="2" placeholder="Céntrate en los plazos y en las excepciones"></textarea></label>
+        <div class="bf-fila">
+          <label class="bf-f">Cuántos ejercicios, como máximo <select id="g-n"><option value="8">8</option><option value="12">12</option><option value="15" selected>15</option><option value="20">20</option></select></label>
+          <div class="bf-f">Formas que puede usar <div class="fc-ops mp-gf" id="g-f"></div></div>
+        </div>
+        <details class="mp-sin" id="g-base-c"><summary>Añadir un texto mío</summary><label class="bf-f">Temario, apuntes o lo que quieras que use <textarea id="g-base" rows="5"></textarea></label></details>
+        <p class="fine" id="g-lar" role="status"></p>
+        <div class="tj-fila"><button type="button" class="btn" id="g-cop">Copiar prompt</button></div>
+        <details class="mp-sin" id="g-ver"><summary>Ver el prompt</summary><textarea id="g-pr" rows="12" readonly aria-label="Prompt para ChatGPT"></textarea></details>
+      </section>
+      <section class="mp-paso">
+        <h3 id="g-dos">2. Pega lo que te responda</h3>
+        <textarea id="g-x" rows="7" aria-labelledby="g-dos" placeholder="[TARJETA]&#10;P: …&#10;R: …&#10;PISTA: …"></textarea>
+        <p class="bib-msg" id="g-msg" role="alert"></p>
+        <div id="g-prev"></div>
+      </section>
+      <div class="bf-ac"><button type="submit" class="btn hide" id="g-ok">Guardar</button><button type="button" class="btn ghost" id="g-cancel">Cancelar</button></div>
+    </form>
+    <form id="p-form" class="bib-form hide" autocomplete="off">
+      <h2 id="p-form-t">Nuevo ejercicio</h2>
+      <div class="bf-fila">
+        <label class="bf-f">Forma <select id="p-k"><option value="huecos">Huecos</option><option value="lista">Lista</option><option value="hoja">Hoja en blanco</option></select></label>
+        <label class="bf-f">Título o pregunta <input type="text" id="p-ti" maxlength="160" placeholder="Doble silencio (art. 24.1 Ley 39/2015)"></label>
+      </div>
+      <label class="bf-f">Contenido <textarea id="p-x" rows="7"></textarea></label>
+      <p class="fine" id="p-ay"></p>
+      <p><button type="button" class="btn small ghost" id="p-tapa">Tapar lo seleccionado</button></p>
+      <label class="bf-f" id="p-mn-c">Mnemotecnia (opcional) <input type="text" id="p-mn" maxlength="80" placeholder="GERO"></label>
+      <label class="bf-f">Pistas (opcional): una por línea, hasta tres <textarea id="p-pi" rows="3"></textarea></label>
+      <p class="bib-msg" id="p-msg" role="alert"></p>
+      <div class="bf-ac"><button type="submit" class="btn">Guardar ejercicio</button><button type="button" class="btn ghost" id="p-cancel">Cancelar</button><button type="button" class="mini err hide" id="p-del">Borrar</button></div>
+    </form>
     <form id="b-form" class="bib-form hide" autocomplete="off">
       <h2 id="b-form-t">Nueva tabla</h2>
       <div class="bf-fila">
@@ -54,6 +91,7 @@
       <label class="bf-f">Tabla: pégala desde Excel o Word, o escribe las columnas separadas por | <textarea id="b-x" rows="6" placeholder="| Concepto | Plazo | Órgano |"></textarea></label>
       <p class="fine">La primera fila son los títulos y la primera columna queda siempre a la vista. Una casilla con «—» no se pregunta.</p>
       <div id="b-prev"></div>
+      <label class="bf-f">Pistas (opcional): una por línea, hasta tres <textarea id="b-pi" rows="2"></textarea></label>
       <p class="bib-msg" id="b-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar tabla</button><button type="button" class="btn ghost" id="b-cancel">Cancelar</button><button type="button" class="mini err hide" id="b-del">Borrar tabla</button></div>
     </form>
@@ -84,6 +122,7 @@
         <label class="bf-f">Apartado <select id="t-ap"></select></label>
         <label class="bf-f">Etiqueta <input type="text" id="t-et" maxlength="40" list="t-et-dl" placeholder="Elige de la lista o escribe una nueva"><datalist id="t-et-dl"></datalist></label>
       </div>
+      <label class="bf-f">Pistas (opcional): una por línea, hasta tres <textarea id="t-pi" rows="2"></textarea></label>
       <p class="bib-msg" id="t-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar tarjeta</button><button type="button" class="btn ghost" id="t-cancel">Cancelar</button></div>
     </form>
@@ -137,9 +176,9 @@
     <div id="t-lista"></div>
   </div>
 </div>
-<script src="app.js?v=20261279"></script>
-<script src="vistas.js?v=20261279"></script>
-<script src="memorizar.js?v=20261279"></script>
-<script src="temporizador.js?v=20261279"></script>
+<script src="app.js?v=20261280"></script>
+<script src="vistas.js?v=20261280"></script>
+<script src="memorizar.js?v=20261280"></script>
+<script src="temporizador.js?v=20261280"></script>
 </body>
 </html>

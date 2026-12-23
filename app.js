@@ -618,7 +618,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), ...((d.ap === undefined ? ant.ap : d.ap) ? { ap: d.ap === undefined ? ant.ap : d.ap } : {}), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), ...(ant.i ? { i: ant.i } : {}), t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), ...((d.ap === undefined ? ant.ap : d.ap) ? { ap: d.ap === undefined ? ant.ap : d.ap } : {}), ...((d.pi || ant.pi || []).length ? { pi: d.pi || ant.pi } : {}), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), ...(ant.i ? { i: ant.i } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
@@ -648,8 +648,8 @@ const getObjetivos = () => Object.entries(vivos(memoRaw())).filter(([k]) => k.st
 function setObjetivo(id, d) { id = id || nowT().toString(36) + Math.random().toString(36).slice(2, 5); const a = memoRaw()['o:' + id]; guardaMemo('o:' + id, { ...d, cr: (a && a.cr) || nowT() }); return id; }
 function delObjetivo(id) { const raw = memoRaw(); raw['o:' + id] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }   // el progreso de los ejercicios se conserva por si vuelves a añadirlos
 function memoPend() {                                               // ejercicios que tocan hoy de los artículos que sigues memorizando
-  const arts = new Set(), T = { L: 'lista', H: 'huecos', B: 'hoja' }, h = hoyISO(); getObjetivos().forEach(o => o.arts.forEach(a => Object.keys(T).forEach(t => { if (!(o.no || []).includes(T[t]) && (t !== 'B' || o.hoja)) arts.add(o.n + ':' + a + ':' + t); })));
-  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && (k.startsWith('e:tabla:') || arts.has(k.slice(2, k.lastIndexOf(':') + 2)))).length;
+  const arts = new Set(), raw = memoRaw(), T = { L: 'lista', H: 'huecos', B: 'hoja' }, h = hoyISO(); getObjetivos().forEach(o => o.arts.forEach(a => Object.keys(T).forEach(t => { if (!(o.no || []).includes(T[t]) && (t !== 'B' || o.hoja)) arts.add(o.n + ':' + a + ':' + t); })));
+  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && (k.startsWith('e:tabla:') || (k.startsWith('e:propio:') ? raw['p:' + k.slice(9, -2)] && !raw['p:' + k.slice(9, -2)].del : false) || arts.has(k.slice(2, k.lastIndexOf(':') + 2)))).length;
 }
 
 const esDificil = k => !!k.d;
