@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261278"></script>
+<script src="puerta.js?v=20261279"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,34 +17,33 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261278">
+<link rel="stylesheet" href="style.css?v=20261279">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
-  <div class="pagehead">
-    <h1 class="titular">Memorizar</h1>
-    <p class="entradilla">Lo que tienes que saberte, ordenado por bloque y tema.</p>
+  <div class="pagehead pagehead-fila" id="me-cabeza">
+    <div><h1 class="titular">Memorizar</h1></div>
+    <button type="button" class="btn small ghost" id="me-cfg">Configurar</button>
   </div>
-  <div class="tabs" role="tablist" aria-label="Memorizar">
-    <button type="button" role="tab" id="tab-hoy" aria-controls="panel-hoy" aria-selected="true">Mi plan</button>
-    <button type="button" role="tab" id="tab-tarjetas" aria-controls="panel-tarjetas" aria-selected="false" tabindex="-1">Tarjetas</button>
-  </div>
-  <div role="tabpanel" id="panel-hoy" aria-labelledby="tab-hoy">
+  <p class="mp-aviso hide" id="me-aviso" role="status"></p>
     <form id="o-form" class="bib-form hide" autocomplete="off">
-      <h2 id="o-form-t">Añadir artículos</h2>
+      <h2 id="o-form-t">Nuevo apartado</h2>
+      <p class="fine mp-fd">Un apartado reúne todo lo de una misma cosa que te tienes que saber.</p>
       <div class="bf-fila">
-        <label class="bf-f">Norma <select id="o-n"></select></label>
-        <label class="bf-f">Artículos <input type="text" id="o-arts" placeholder="114, 121 a 126"></label>
-      </div>
-      <label class="bf-f">Título o capítulo <select id="o-cap"></select></label>
-      <p class="fine me-prev" id="o-prev" aria-live="polite"></p>
-      <div class="bf-fila">
-        <label class="bf-f">Nombre (opcional) <input type="text" id="o-ti" maxlength="80" placeholder="Recursos administrativos"></label>
-        <label class="bf-f">PAC (opcional) <input type="text" id="o-pac" maxlength="30" placeholder="PAC 5"></label>
+        <label class="bf-f">Nombre <input type="text" id="o-ti" maxlength="80" placeholder="Silencio administrativo"></label>
         <label class="bf-f">Tema <select id="o-tema"></select></label>
       </div>
+      <label class="bf-f">Norma <select id="o-n"><option value="">Ninguna: solo tarjetas y tablas</option></select></label>
+      <div id="o-ley">
+        <div class="bf-fila">
+          <label class="bf-f">Artículos <input type="text" id="o-arts" placeholder="24, 25, 121 a 126"></label>
+          <label class="bf-f">O un capítulo entero <select id="o-cap"></select></label>
+        </div>
+        <p class="fine me-prev" id="o-prev" aria-live="polite"></p>
+      </div>
+      <label class="bf-f">PAC (opcional) <input type="text" id="o-pac" maxlength="30" placeholder="PAC 3"></label>
       <p class="bib-msg" id="o-msg" role="alert"></p>
-      <div class="bf-ac"><button type="submit" class="btn">Guardar</button><button type="button" class="btn cancelar" id="o-cancel">Cancelar</button></div>
+      <div class="bf-ac"><button type="submit" class="btn">Guardar apartado</button><button type="button" class="btn ghost" id="o-cancel">Cancelar</button></div>
     </form>
     <form id="b-form" class="bib-form hide" autocomplete="off">
       <h2 id="b-form-t">Nueva tabla</h2>
@@ -56,113 +55,91 @@
       <p class="fine">La primera fila son los títulos y la primera columna queda siempre a la vista. Una casilla con «—» no se pregunta.</p>
       <div id="b-prev"></div>
       <p class="bib-msg" id="b-msg" role="alert"></p>
-      <div class="bf-ac"><button type="submit" class="btn">Guardar tabla</button><button type="button" class="btn cancelar" id="b-cancel">Cancelar</button><button type="button" class="mini err hide" id="b-del">Borrar tabla</button></div>
+      <div class="bf-ac"><button type="submit" class="btn">Guardar tabla</button><button type="button" class="btn ghost" id="b-cancel">Cancelar</button><button type="button" class="mini err hide" id="b-del">Borrar tabla</button></div>
     </form>
     <form id="c-form" class="bib-form hide" autocomplete="off">
       <h2>Configurar</h2>
-      <p class="fine">Los cambios se guardan solos en este dispositivo.</p>
-      <div class="bf-fila">
-        <label class="bf-f">Elementos nuevos al día <select id="c-nue"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="0">Ninguno, solo repasar</option><option value="-1">Sin límite</option></select></label>
-        <label class="bf-f">Ritmo de repaso <select id="c-rit"><option value="intensivo">Intensivo: 1, 2, 4, 7 y 15 días</option><option value="normal">Normal: 1, 3, 7, 14 y 30 días</option><option value="relajado">Espaciado: 1, 4, 10, 21 y 45 días</option></select></label>
-        <label class="bf-f">Orden de la sesión <select id="c-ord"><option value="urg">Lo fallado primero</option><option value="tem">Por orden del temario</option><option value="mez">Mezclado</option></select></label>
-        <label class="bf-f">En los huecos <select id="c-esc"><option value="0">Pensar y descubrir</option><option value="1">Escribir la respuesta</option></select></label>
-      </div>
-      <p class="me-ct">Qué entra en las sesiones</p>
-      <div class="fc-ops" id="c-tip"></div>
-      <label class="fc-op me-c1"><input type="checkbox" id="c-solo"> Ocultar también «podrá», «deberá», «firme» y otras palabras que cambian el sentido</label>
-      <p class="me-ct">Empezar de cero</p>
-      <div class="tj-fila"><select id="c-que" aria-label="Qué progreso reiniciar"></select><button type="button" class="btn small cancelar" id="c-rei">Reiniciar</button><button type="button" class="btn small ghost" id="c-copia">Guardar una copia antes</button></div>
-      <p class="bib-msg" id="c-msg" role="status"></p>
-      <div class="bf-ac"><button type="button" class="btn small" id="c-cerrar">Cerrar</button></div>
-    </form>
-    <div id="me-hoy"></div>
-    <div id="me-ses" class="hide"></div>
-  </div>
-  <div role="tabpanel" id="panel-tarjetas" aria-labelledby="tab-tarjetas" class="hide">
-    <header class="tj-cabeza">
-      <h2 class="tj-h">Tarjetas</h2>
-      <p class="tj-sub">Preguntas y respuestas breves para recordar sin mirar: datos, plazos, números, órganos y definiciones.</p>
-      <details class="tj-ayuda"><summary>¿Cómo funcionan?</summary>
-        <p>Cada tarjeta tiene la pregunta delante y la respuesta detrás. Pruébate, gírala y marca si la sabías: las que sabes vuelven más espaciadas, las dudosas mantienen su plazo y las que fallas vuelven hoy mismo. Acertarla otra vez el mismo día no la hace subir.</p>
-        <ul class="tj-leyenda">
-          <li><span class="fc-st fc-st-nueva">Nueva</span> Aún no la has repasado.</li>
-          <li><span class="fc-st fc-st-aprendiendo">Aprendiendo</span> La estás repasando.</li>
-          <li><span class="fc-st fc-st-dominada">Dominada</span> La has acertado cuatro veces, cada una en su día.</li>
-        </ul>
-        <p class="ib-ej">Ejemplo: ¿qué cuórum exige el Pleno? Dos tercios de sus miembros.</p>
+      <p class="fine mp-fd">Vale para todos los apartados. Los cambios se guardan solos en este dispositivo.</p>
+      <label class="mp-op"><span><b>Duración de la sesión</b><span>Cuánto quieres estudiar cuando pulses «Empezar»</span></span><select id="c-min"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option></select></label>
+      <label class="mp-op"><span><b>Nuevos al día</b><span>Cuántos ejercicios que nunca has hecho entran cada día. Con más, los repasos se acumulan antes</span></span><select id="c-nue"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="25">25</option><option value="40">40</option><option value="0">Ninguno, solo repasar</option><option value="-1">Sin límite</option></select></label>
+      <label class="mp-op"><span><b>Cada cuánto repasar</b><span>Días que pasan hasta que vuelve lo que vas acertando</span></span><select id="c-rit"><option value="intensivo">Intensivo: 1, 2, 4, 7 y 15 días</option><option value="normal">Normal: 1, 3, 7, 14 y 30 días</option><option value="relajado">Espaciado: 1, 4, 10, 21 y 45 días</option></select></label>
+      <label class="mp-op"><span><b>En los huecos</b><span>Pensar la respuesta y destaparla, o escribirla y que la web la corrija</span></span><select id="c-esc"><option value="0">Pensar y destapar</option><option value="1">Escribir la respuesta</option></select></label>
+      <details class="mp-sin"><summary>Más opciones</summary>
+        <label class="mp-op"><span><b>Orden de la sesión</b><span>Qué sale antes</span></span><select id="c-ord"><option value="urg">Lo fallado primero</option><option value="tem">Por orden del temario</option><option value="mez">Mezclado</option></select></label>
+        <p class="me-ct">Formas que entran en la sesión de cada día</p>
+        <div class="fc-ops" id="c-tip"></div>
+        <label class="fc-op me-c1"><input type="checkbox" id="c-solo"> Tapar también «podrá», «deberá», «firme» y otras palabras que cambian el sentido</label>
+        <p class="me-ct">Empezar de cero</p>
+        <div class="tj-fila"><select id="c-que" aria-label="Qué progreso reiniciar"></select><button type="button" class="btn small cancelar" id="c-rei">Reiniciar</button><button type="button" class="btn small ghost" id="c-copia">Guardar una copia antes</button></div>
+        <p class="bib-msg" id="c-msg" role="status"></p>
       </details>
-    </header>
-    <div id="t-stats" class="est-hs fc-stats hide"></div>
-    <section class="tj-panel tj-estudiar" aria-labelledby="tj-est-t">
-      <h3 class="tj-t" id="tj-est-t">Estudiar</h3>
-      <p class="tj-d">Elige qué quieres repasar ahora.</p>
-      <div class="tj-fila">
-        <button type="button" class="btn small" id="t-repasar">Estudiar hoy</button>
-        <button type="button" class="btn small ghost" id="t-todas">Estudiar todas</button>
-        <button type="button" class="btn small ghost" id="t-dif">Difíciles</button>
-        <label class="tj-sel">De <select id="t-filtro" aria-label="Filtrar por tema"></select></label>
-      </div>
-      <div class="fc-ops">
-        <label class="fc-op"><input type="checkbox" id="t-azar"> Orden aleatorio</label>
-        <label class="fc-op"><input type="checkbox" id="t-inv"> Mostrar primero la respuesta</label>
-      </div>
-    </section>
-    <section class="tj-panel" aria-labelledby="tj-ges-t">
-      <div class="tj-cab">
-        <h3 class="tj-t" id="tj-ges-t">Tus tarjetas</h3>
-        <div class="tj-fila">
-          <button type="button" class="btn small" id="t-nueva">Nueva tarjeta</button>
-          <button type="button" class="btn small ghost" id="t-imp">Importar archivo</button>
-          <button type="button" class="btn small ghost" id="t-varias">Pegar varias</button>
-          <button type="button" class="btn small ghost" id="t-exp">Exportar CSV</button>
-        </div>
-      </div>
-      <div class="bib-barra">
-        <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
-        <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option><option value="fallada">Falladas alguna vez</option><option value="acertada">Acertadas alguna vez</option></select>
-        <select id="t-etq" class="hide" aria-label="Filtrar por etiqueta"></select>
-      </div>
-    </section>
-    <div id="t-rep" class="fc-estudio hide"></div>
+      <div class="bf-ac"><button type="button" class="btn" id="c-cerrar">Listo</button></div>
+    </form>
     <form id="t-form" class="bib-form hide" autocomplete="off">
       <h2 id="t-form-t">Nueva tarjeta</h2>
       <div class="bf-f"><label for="t-p">Pregunta o concepto</label><textarea id="t-p" rows="3"></textarea></div>
       <div class="bf-f"><label for="t-r">Respuesta</label><textarea id="t-r" rows="5"></textarea></div>
       <div class="bf-fila">
         <label class="bf-f">Tema <select id="t-tema"></select></label>
+        <label class="bf-f">Apartado <select id="t-ap"></select></label>
         <label class="bf-f">Etiqueta <input type="text" id="t-et" maxlength="40" list="t-et-dl" placeholder="Elige de la lista o escribe una nueva"><datalist id="t-et-dl"></datalist></label>
       </div>
       <p class="bib-msg" id="t-msg" role="alert"></p>
-      <div class="bf-ac"><button type="submit" class="btn">Guardar tarjeta</button><button type="button" class="btn cancelar" id="t-cancel">Cancelar</button></div>
+      <div class="bf-ac"><button type="submit" class="btn">Guardar tarjeta</button><button type="button" class="btn ghost" id="t-cancel">Cancelar</button></div>
     </form>
     <form id="t-form2" class="bib-form hide" autocomplete="off">
       <h2>Pegar varias tarjetas</h2>
       <label class="bf-f">Una por línea, con la pregunta y la respuesta separadas por una barra vertical (|). Una línea que empiece por «## » da su etiqueta a las tarjetas que vienen después <textarea id="t-lote" rows="8" placeholder="Plazo para interponer recurso de alzada | Un mes si el acto es expreso"></textarea></label>
       <div class="bf-fila">
         <label class="bf-f">Tema <select id="t-tema2"></select></label>
+        <label class="bf-f">Apartado <select id="t-ap2"></select></label>
         <label class="bf-f">Etiqueta (opcional) <input type="text" id="t-et2" maxlength="40" placeholder="Para todas las tarjetas"></label>
       </div>
       <p class="bib-msg" id="t-msg2" role="alert"></p>
-      <div class="bf-ac"><button type="submit" class="btn">Crear tarjetas</button><button type="button" class="btn cancelar" id="t-cancel2">Cancelar</button></div>
+      <div class="bf-ac"><button type="submit" class="btn">Crear tarjetas</button><button type="button" class="btn ghost" id="t-cancel2">Cancelar</button></div>
     </form>
     <form id="i-form" class="bib-form hide" autocomplete="off">
       <h2>Importar tarjetas</h2>
       <label class="bf-f">Archivo de NotebookLM (.csv), de Anki en texto (.txt), TSV o JSON <input type="file" id="i-file" accept=".csv,.tsv,.txt,.json,text/csv,text/plain,application/json"></label>
-      <div class="bf-fila">
-        <label class="bf-f">Tema <select id="i-tema"></select></label>
-        <label class="bf-f">Etiqueta (opcional) <input type="text" id="i-et" maxlength="40" list="t-et-dl" placeholder="Por ejemplo: PAC 5, recursos"></label>
+      <div id="i-mas" class="hide">
+        <div class="bf-fila">
+          <label class="bf-f">Tema <select id="i-tema"></select></label>
+          <label class="bf-f">Guardar en <select id="i-ap"></select></label>
+        </div>
+        <div class="bf-fila" id="i-nuevo">
+          <label class="bf-f">Nombre del apartado <input type="text" id="i-ti" maxlength="80" placeholder="Silencio administrativo"></label>
+          <label class="bf-f">Artículos (opcional) <input type="text" id="i-arts" placeholder="24, 25"></label>
+        </div>
+        <p class="fine" id="i-nota"></p>
       </div>
       <div id="i-prev"></div>
       <p class="bib-msg" id="i-msg" role="alert"></p>
-      <div class="bf-ac"><button type="submit" class="btn hide" id="i-ok">Guardar</button><button type="button" class="btn cancelar" id="i-cancel">Cancelar</button></div>
+      <div class="bf-ac"><button type="submit" class="btn hide" id="i-ok">Guardar</button><button type="button" class="btn ghost" id="i-cancel">Cancelar</button></div>
     </form>
-    <div class="tj-listacab hide" id="t-listacab"><h3 class="tj-t">Por bloque y tema</h3><button type="button" class="btn small ghost" id="t-abrir">Abrir todo</button></div>
-    <div id="tarjetas"></div>
+  <div id="me-hoy"></div>
+  <div id="me-ses" class="hide"></div>
+  <div id="panel-tarjetas" class="hide">
+    <nav class="mp-migas" aria-label="Estás en"><a href="#hoy">Memorizar</a></nav>
+    <div class="pagehead"><h1 class="titular">Todas tus tarjetas</h1><p class="entradilla">Para buscar, corregir o borrar. Para estudiarlas, entra en su apartado.</p></div>
+    <div class="tj-fila mp-tjb">
+      <button type="button" class="btn small" id="t-nueva">Nueva tarjeta</button>
+      <button type="button" class="btn small ghost" id="t-imp">Importar archivo</button>
+      <button type="button" class="btn small ghost" id="t-varias">Pegar varias</button>
+      <button type="button" class="btn small ghost" id="t-exp">Exportar CSV</button>
+    </div>
+    <div class="bib-barra">
+      <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
+      <select id="t-filtro" aria-label="Filtrar por tema"></select>
+      <select id="t-est" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="nueva">Nuevas</option><option value="aprendiendo">Aprendiendo</option><option value="dominada">Dominadas</option><option value="dificil">Difíciles (falladas)</option><option value="fallada">Falladas alguna vez</option><option value="acertada">Acertadas alguna vez</option></select>
+      <select id="t-etq" class="hide" aria-label="Filtrar por etiqueta"></select>
+    </div>
+    <div class="tj-listacab hide" id="t-listacab"><h2 class="tj-t">Por bloque y tema</h2><button type="button" class="btn small ghost" id="t-abrir">Abrir todo</button></div>
+    <div id="t-lista"></div>
   </div>
 </div>
-<script src="app.js?v=20261278"></script>
-<script src="vistas.js?v=20261278"></script>
-<script src="memorizar.js?v=20261278"></script>
-<script src="temporizador.js?v=20261278"></script>
+<script src="app.js?v=20261279"></script>
+<script src="vistas.js?v=20261279"></script>
+<script src="memorizar.js?v=20261279"></script>
+<script src="temporizador.js?v=20261279"></script>
 </body>
 </html>

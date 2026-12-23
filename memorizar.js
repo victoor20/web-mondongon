@@ -1,7 +1,7 @@
 'use strict';
 /* =====================================================================
    Mi Academia · Memorizar: objetivos por artículos, ejercicios sacados del texto del BOE, tarjetas y repaso espaciado
-   - Objetivo («o:<id>» en LS.memo): { n: norma, arts: ['114', '121'…], ti, tema, pac, t }
+   - Apartado («o:<id>» en LS.memo): { n: norma o '', arts: ['114', '121'…], ti, tema, pac, ets: etiquetas que recoge, no: formas que no entran, hoja: 1 si entra la hoja en blanco, t }
    - Ejercicio («e:<n>:<art>:<clave>»): solo guarda el progreso { c, s, u, f, x: 1 quitado, h: huecos propios, ln, mn: truco, fl: letras que faltaron }.
      El texto NO se guarda: se genera siempre desde articulos-<n>.json, así que una corrección del texto llega sola.
      Claves: L<apartado>[.n] = lista para reconstruir · H<índice de párrafo> = texto con huecos.
@@ -70,7 +70,7 @@ function huecosDe(e, st) {                                          // huecos de
 const ARTS = {}, EJS = {}, ESTR = {};
 async function cargaNorma(n) { if (!ARTS[n]) ARTS[n] = await cargaArts(zDe(n)); return ARTS[n]; }
 async function cargaEstr(n) { if (!ESTR[n]) { const r = await fetch('estructura-' + n + '.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status); ESTR[n] = await r.json(); } return ESTR[n]; }
-const ejsArt = (n, art) => { const id = n + ':' + art; return EJS[id] || (EJS[id] = ARTS[n] && ARTS[n][art] ? generaEj(n, art, ARTS[n][art]) : []); };
+const ejsArt = (n, art) => { const id = n + ':' + art; return EJS[id] || (ARTS[n] && ARTS[n][art] ? (EJS[id] = generaEj(n, art, ARTS[n][art])) : []); };   // sin guardar el vacío: la norma puede estar cargándose
 const stEj = (raw, key) => { const v = raw['e:' + key]; return v && !v.del ? v : {}; };
 const ejActivo = (e, st) => (st.x === 1 ? false : st.x === 0 ? true : e.auto || !!st.s);
 const ejsObj = o => [].concat.apply([], o.arts.map(a => ejsArt(o.n, a)));
@@ -161,8 +161,8 @@ function revisaTj(k) {                                              // avisos co
   return av;
 }
 
-/* ---------- tarjetas: se giran para ver la respuesta; modo estudio con ✕ / ✓ y repaso espaciado ---------- */
-let tjEdit = null, tjEtq = '', est = null;                          // est = sesión de estudio: { ids, i, res: { id: 's' | 'n' } }
+/* ---------- tarjetas: se giran para ver la respuesta; se estudian en las sesiones ---------- */
+let tjEdit = null, tjEtq = '';
 const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 const ETQ_BASE = ['Definición', 'Plazo o número', 'Órgano o competencia', 'Lista'];
 const ESTADO_TX = { nueva: 'Nueva', aprendiendo: 'Aprendiendo', dominada: 'Dominada' };
@@ -176,30 +176,24 @@ const filtraTj = lista => {
   return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : e === 'acertada' ? !!(k.fa || (k.c || 0) > 0) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
 };
 const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
-const SVG = {
-  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  iz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-  de: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
-};
 const tjCifras = (cont, pares) => { cont.replaceChildren(); pares.forEach(([n, v]) => { const c = el('div', 'est-h'); c.append(el('b', '', String(v)), el('span', '', n)); cont.append(c); }); };
 
 /* la tarjeta: delante la pregunta, detrás la respuesta; al tocarla (o con espacio) da la vuelta */
-function carta(k, grande) {
-  const inv = grande && $('t-inv').checked, c = el('div', 'fc' + (grande ? ' fc-g' : ''));
+function carta(k) {
+  const c = el('div', 'fc');
   c.dataset.b = bloqueOf(k.tema) || 'x'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
   const cara = (cls, lado, txt, pista) => {
     const f = el('div', 'fc-cara ' + cls), cab = el('div', 'fc-cab');
     cab.append(el('span', 'fc-lado', lado)); if (k.et) cab.append(el('span', 'fc-et', k.et));
     const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true, normaTj(k))); f.append(cab, tx); if (pista) f.append(el('span', 'fc-pista', pista)); return f;
   };
-  const a = cara('fc-frente', inv ? 'Respuesta' : 'Pregunta', inv ? k.r : k.p, grande ? 'Toca la tarjeta o pulsa espacio para girarla' : 'Toca para girar');
-  const b = cara('fc-dorso', inv ? 'Pregunta' : 'Respuesta', inv ? k.p : k.r, ''), int = el('div', 'fc-int');
+  const a = cara('fc-frente', 'Pregunta', k.p, 'Toca para girar');
+  const b = cara('fc-dorso', 'Respuesta', k.r, ''), int = el('div', 'fc-int');
   b.setAttribute('aria-hidden', 'true'); int.append(a, b); c.append(int);
   const gira = () => { const v = c.classList.toggle('vuelta'); c.setAttribute('aria-pressed', v ? 'true' : 'false'); a.setAttribute('aria-hidden', v ? 'true' : 'false'); b.setAttribute('aria-hidden', v ? 'false' : 'true'); };
   c.addEventListener('click', gira);
   c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); gira(); } });
-  c.gira = gira; return c;
+  return c;
 }
 
 const TJ_UI = 'ma2_tjui';                                          // temas abiertos y bloques cerrados; solo en este dispositivo
@@ -208,11 +202,11 @@ try { const u = JSON.parse(localStorage.getItem(TJ_UI) || '{}'); (u.ab || []).fo
 const tjGuardaUi = () => { try { localStorage.setItem(TJ_UI, JSON.stringify({ ab: Array.from(tjAb), ce: Array.from(tjCe) })); } catch (e) { /* sin espacio */ } };
 const tjActivo = () => !!($('t-q').value.trim() || tjEtq || $('t-filtro').value || $('t-est').value);   // con filtros activos se abre todo lo que coincide
 function etiquetaAbrir() {
-  const ds = document.querySelectorAll('#tarjetas details.fc-tm');
+  const ds = document.querySelectorAll('#t-lista details.fc-tm');
   $('t-abrir').textContent = Array.prototype.some.call(ds, d => !d.open) ? 'Abrir todo' : 'Cerrar todo'; $('t-abrir').disabled = !ds.length;
 }
 function renderTarjetas() {
-  const box = $('tarjetas'), todas = getTarjetas();
+  const box = $('t-lista'), todas = getTarjetas();
   box.replaceChildren();
   const sel = $('t-filtro'), prev = sel.value, temas = [];
   todas.forEach(k => { const t = tjTema(k); if (temas.indexOf(t) < 0) temas.push(t); });
@@ -224,46 +218,32 @@ function renderTarjetas() {
   const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
   ets.forEach(e => fe.append(new Option(e + ' (' + todas.filter(k => (k.et || '') === e).length + ')', e)));
   fe.value = tjEtq;
-  const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dom = vis.filter(k => tjEstado(k) === 'dominada').length, dif = vis.filter(esDificil).length;
-  $('t-repasar').textContent = pend ? 'Estudiar hoy (' + pend + ')' : 'Estudiar hoy';
-  $('t-todas').textContent = vis.length ? 'Estudiar todas (' + vis.length + ')' : 'Estudiar todas';
-  $('t-repasar').disabled = $('t-todas').disabled = !vis.length;
-  $('t-dif').textContent = dif ? 'Difíciles (' + dif + ')' : 'Difíciles'; $('t-dif').disabled = !dif;
-  $('t-listacab').classList.toggle('hide', !todas.length); const st = $('t-stats'); st.classList.toggle('hide', !todas.length); tjCifras(st, [['Tarjetas', vis.length], ['Para hoy', pend], ['Dominadas', dom], ['Difíciles', dif]]);
+  const vis = filtraTj(todas);
+  $('t-listacab').classList.toggle('hide', !todas.length);
   if (!todas.length) {
     const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Todavía no tienes tarjetas'), el('p', '', 'Crea una con «Nueva tarjeta» o importa un archivo CSV. Cada tarjeta tiene la pregunta delante y la respuesta detrás: pruébate, gírala y marca si la sabías. Las que fallas vuelven antes. Se sincronizan entre tus dispositivos.')); box.append(v); return;
   }
   if (!vis.length) { const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Ninguna tarjeta coincide'), el('p', '', 'Cambia la búsqueda, el tema, la etiqueta o el estado para ver más.')); box.append(v); etiquetaAbrir(); return; }
   const activo = tjActivo(), porB = {}, ordenT = Object.keys(_temario.byId);
   vis.forEach(k => { const t = tjTema(k), bq = bloqueOf(t) || 'x'; porB[bq] = porB[bq] || {}; (porB[bq][t] = porB[bq][t] || []).push(k); });
-  const resumen = l => { const h = l.filter(tarjetaToca).length; return l.length + (l.length === 1 ? ' tarjeta' : ' tarjetas') + (h ? ' · ' + h + ' hoy' : ''); };
+  const resumen = l => { const h = l.filter(tocaYa).length; return l.length + (l.length === 1 ? ' tarjeta' : ' tarjetas') + (h ? ' · ' + h + ' hoy' : ''); };
   const prog = l => { const p = el('span', 'fc-prog'), i = el('i'); i.style.width = Math.round(l.filter(k => tjEstado(k) === 'dominada').length / l.length * 100) + '%'; p.title = 'Dominadas'; p.setAttribute('aria-hidden', 'true'); p.append(i); return p; };
-  const botones = (l, txt, sinPrincipal) => {                       // estudiar solo lo de este grupo
-    const ac = el('div', 'fc-grp-ac'), h = l.filter(tarjetaToca), b1 = el('button', 'btn small fc-est', (txt === 'este bloque' ? 'Estudiar todo el bloque' : 'Estudiar tema')); b1.title = 'Estudiar ' + txt + ' (' + l.length + ')'; b1.setAttribute('aria-label', b1.title);
-    b1.type = 'button'; b1.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); cierraTj(); cierraLote(); empieza(l.map(k => k.id)); }); if (!sinPrincipal) ac.append(b1);
-    if (h.length && h.length < l.length) { const b2 = el('button', 'btn small ghost', 'Solo las de hoy (' + h.length + ')'); b2.type = 'button'; b2.addEventListener('click', () => { cierraTj(); cierraLote(); empieza(h.map(k => k.id)); }); ac.append(b2); }
-    return sinPrincipal ? { ac, b1 } : ac;
-  };
   const grupoTema = (t, l, bq) => {
     const g = el('details', 'nt-g fc-tm'), tt = _temario.byId[t], h = el('summary', 'notas-t nt-sum');
     g.dataset.b = bq; g.dataset.t = t; g.open = activo || tjAb.has(t);
     if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'En general'));
-    const bt = botones(l, tt ? 'este tema' : 'las tarjetas generales', true);
-    h.append(bt.b1, prog(l), el('span', 'notas-n', resumen(l)));
+    h.append(prog(l), el('span', 'notas-n', resumen(l)));
     h.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (g.open) tjAb.add(t); else tjAb.delete(t); tjGuardaUi(); } etiquetaAbrir(); }, 0));
     const gr = el('div', 'fc-grid'); l.forEach(k => gr.append(itemTj(k)));
-    g.append(h); if (bt.ac.childNodes.length) g.append(bt.ac); g.append(gr); return g;
+    g.append(h, gr); return g;
   };
   _temario.bloques.filter(bq => porB[bq.id]).forEach(bq => {
     const temas = Object.keys(porB[bq.id]).sort((x, y) => ordenT.indexOf(x) - ordenT.indexOf(y)), todas = [].concat.apply([], temas.map(t => porB[bq.id][t]));
     const B = el('details', 'fc-bq'), s = el('summary', 'fc-bq-sum'), cu = el('div', 'fc-bq-cuerpo');
     B.dataset.b = bq.id; B.dataset.bq = bq.id; B.open = activo || !tjCe.has(bq.id);
-    const bb = botones(todas, 'este bloque', true);
     s.append(el('span', 'fc-bq-cod', 'Bloque ' + bq.id), el('span', 'fc-bq-nom', bq.titulo));
-    if (bb) { s.classList.add('con-est'); bb.b1.classList.add('fc-bq-est'); s.append(bb.b1); }
     s.append(prog(todas), el('span', 'notas-n', resumen(todas)));
     s.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (B.open) tjCe.delete(bq.id); else tjCe.add(bq.id); tjGuardaUi(); } }, 0));
-    if (bb && bb.ac.childNodes.length) cu.append(bb.ac);
     temas.forEach(t => cu.append(grupoTema(t, porB[bq.id][t], bq.id)));
     B.append(s, cu); box.append(B);
   });
@@ -276,163 +256,94 @@ function itemTj(k) {
   if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') + (k.ff ? ' · último ' + fechaCorta(k.ff) : '') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f + (k.ff ? ' · último ' + fechaCorta(k.ff) : '')));
   if (k.fa) m.append(el('span', 'fc-meta-f', 'Aciertos: ' + (k.ac || 1) + ' · último ' + fechaCorta(k.fa)));
   const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'), bD = el('button', 'mini', esDificil(k) ? 'Quitar de difíciles' : 'Marcar difícil');
-  bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); renderTarjetas(); });
+  bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); refresca(); });
   bE.type = 'button'; bB.type = 'button';
   bE.addEventListener('click', () => abreTj(k));
   let tB = 0;
   bB.addEventListener('click', () => {
     if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
-    clearTimeout(tB); delTarjeta(k.id); if (tjEdit === k.id) cierraTj(); renderTarjetas(); quitaEst(k.id);
+    clearTimeout(tB); delTarjeta(k.id); refresca();
   });
-  ac.append(bE, bD, bB); w.append(carta(k, false), m, ac); return w;
+  ac.append(bE, bD, bB); w.append(carta(k), m, ac); return w;
 }
 
-/* formulario: tarjeta nueva o editada */
-function pintaChipsEt() {
-  const dl = $('t-et-dl'); dl.replaceChildren();
-  etqTodas().forEach(e => dl.append(new Option(e)));
+/* ---------- rutas y formularios ----------
+   #hoy (inicio) · #b/III (bloque) · #t/III-3 (tema) · #a/<id> (apartado) · #tarjetas (todas) · «x» = sin tema.
+   Un formulario abierto ocupa la pantalla entera; al cerrarlo se vuelve al mismo punto. */
+let ses = null, objEdit = null, sinNorma = new Set(), amb = '', apSel = '', tab = 'hoy', yForm = 0;   // amb: '' todo, 'III' bloque, 'III-3' tema, 'x' sin tema · apSel: apartado abierto
+const irA = t => { location.hash = '#' + t; };
+const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form'];
+const hayForm = () => FORMS.some(f => !$(f).classList.contains('hide'));
+function abreForm(id, foco) { if (!hayForm()) yForm = window.scrollY; FORMS.forEach(f => $(f).classList.toggle('hide', f !== id)); document.body.classList.add('me-form'); window.scrollTo(0, 0); if (foco) $(foco).focus({ preventScroll: true }); }
+function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); }
+function sal() { cierraForm(); refresca(); window.scrollTo(0, yForm); }
+function refresca() { if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy(); }
+let tAv = 0;
+function avisa(t) { const a = $('me-aviso'); a.textContent = t; a.classList.remove('hide'); clearTimeout(tAv); tAv = setTimeout(() => a.classList.add('hide'), 6000); }
+function ruta() {
+  let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { h = ''; }
+  const m = /^(b|t|a)\/(.+)$/.exec(h), antes = amb + '/' + apSel + '/' + tab; tab = h === 'tarjetas' ? h : 'hoy'; amb = ''; apSel = '';
+  if (m && m[1] === 'a') apSel = m[2]; else if (m && (m[2] === 'x' || (m[1] === 'b' ? _temario.bloques.some(b => b.id === m[2]) : !!_temario.byId[m[2]]))) amb = m[2];
+  if (hayForm()) cierraForm(); if (ses) quitaSes();
+  $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy');
+  refresca(); if (antes !== amb + '/' + apSel + '/' + tab) window.scrollTo(0, 0);
 }
+window.addEventListener('hashchange', ruta);
+['o', 'b', 'c', 't', 't2', 'i'].forEach(p => { const b = $({ o: 'o-cancel', b: 'b-cancel', c: 'c-cerrar', t: 't-cancel', t2: 't-cancel2', i: 'i-cancel' }[p]); b.addEventListener('click', sal); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && hayForm() && !document.body.classList.contains('art-abierto')) { e.preventDefault(); sal(); } });
+
+/* ---------- formularios de tarjetas ---------- */
+function opcionesAp(sel, tema, v) {                                 // apartados del tema elegido, para guardar ahí la tarjeta
+  sel.replaceChildren(new Option('Automático, según lo que cite', '')); getObjetivos().filter(o => (o.tema || '') === (tema || '')).forEach(o => sel.append(new Option(nomObj(o), o.id))); sel.value = v || ''; if (sel.selectedIndex < 0) sel.value = '';
+}
+function pintaChipsEt() { const dl = $('t-et-dl'); dl.replaceChildren(); etqTodas().forEach(e => dl.append(new Option(e))); }
 $('t-et').addEventListener('input', pintaChipsEt);
-function abreTj(k) {
-  cierraImp();
-  tjEdit = k ? k.id : null; cierraLote();
-  $('t-form-t').textContent = k ? 'Editar tarjeta' : 'Nueva tarjeta';
-  $('t-p').value = k ? k.p : ''; $('t-r').value = k ? k.r : ''; $('t-et').value = k ? k.et || '' : ''; pintaChipsEt(); $('t-p')._fmt(); $('t-r')._fmt();
-  $('t-tema').value = k && k.tema && _temario.byId[k.tema] ? k.tema : ''; $('t-msg').textContent = '';
-  $('t-form').classList.remove('hide'); $('t-form').scrollIntoView({ block: 'nearest' }); $('t-p').focus();
+function abreTj(k, a) {                                             // a: apartado desde el que se crea
+  tjEdit = k ? k.id : null; const id = tjEdit; $('t-form-t').textContent = k ? 'Editar tarjeta' : 'Nueva tarjeta';
+  $('t-p').value = k ? k.p : ''; $('t-r').value = k ? k.r : ''; $('t-et').value = k ? k.et || '' : a && a.et ? a.et : ''; pintaChipsEt(); $('t-p')._fmt(); $('t-r')._fmt();
+  const te = k ? k.tema : a ? a.tema : amb; $('t-tema').value = te && _temario.byId[te] ? te : ''; opcionesAp($('t-ap'), $('t-tema').value, k ? k.ap : a && a.o ? a.id : ''); $('t-msg').textContent = '';
+  abreForm('t-form', 't-p'); tjEdit = id;
 }
-function cierraTj() { tjEdit = null; $('t-form').classList.add('hide'); }
-function cierraLote() { $('t-form2').classList.add('hide'); }
-$('t-nueva').addEventListener('click', () => abreTj(null));
-$('t-cancel').addEventListener('click', cierraTj);
-$('t-varias').addEventListener('click', () => { cierraTj(); cierraImp(); $('t-msg2').textContent = ''; $('t-form2').classList.remove('hide'); $('t-lote').focus(); });
-$('t-cancel2').addEventListener('click', cierraLote);
-$('t-filtro').addEventListener('change', renderTarjetas);
-$('t-q').addEventListener('input', renderTarjetas); $('t-est').addEventListener('change', renderTarjetas);
-$('t-etq').addEventListener('change', () => { tjEtq = $('t-etq').value; renderTarjetas(); });
-$('t-abrir').addEventListener('click', () => {                      // abrir o cerrar todos los temas de golpe
-  const ds = Array.prototype.slice.call(document.querySelectorAll('#tarjetas details.fc-tm')), abrir = ds.some(d => !d.open), libre = !tjActivo();
-  ds.forEach(d => { d.open = abrir; if (libre) { if (abrir) tjAb.add(d.dataset.t); else tjAb.delete(d.dataset.t); } });
-  if (abrir) document.querySelectorAll('#tarjetas details.fc-bq').forEach(d => { d.open = true; if (libre) tjCe.delete(d.dataset.bq); });
-  if (libre) tjGuardaUi(); etiquetaAbrir();
-});
+$('t-tema').addEventListener('change', () => opcionesAp($('t-ap'), $('t-tema').value, ''));
 $('t-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!$('t-p').value.trim() || !$('t-r').value.trim()) { $('t-msg').textContent = 'Escribe la pregunta y la respuesta.'; ($('t-p').value.trim() ? $('t-r') : $('t-p')).focus(); return; }
-  setTarjeta(tjEdit, { p: $('t-p').value, r: $('t-r').value, tema: $('t-tema').value, et: normEt($('t-et').value) });
-  cierraTj(); renderTarjetas(); if (est) pintaEst();
+  setTarjeta(tjEdit, { p: $('t-p').value, r: $('t-r').value, tema: $('t-tema').value, et: normEt($('t-et').value), ap: $('t-ap').value }); sal();
 });
+function abreLote(a) { $('t-msg2').textContent = ''; const te = a ? a.tema : amb; $('t-tema2').value = _temario.byId[te] ? te : ''; $('t-et2').value = a && a.et ? a.et : ''; opcionesAp($('t-ap2'), $('t-tema2').value, a && a.o ? a.id : ''); abreForm('t-form2', 't-lote'); }
+$('t-tema2').addEventListener('change', () => opcionesAp($('t-ap2'), $('t-tema2').value, ''));
 $('t-form2').addEventListener('submit', e => {
   e.preventDefault();
   let ok = 0, mal = 0, rep = 0, et = normEt($('t-et2').value).slice(0, 40);
-  const tema = $('t-tema2').value, ya = new Set(getTarjetas().map(k => [k.tema, k.p, k.r].join('\u0001')));   // las que ya existen en ese tema no se duplican
+  const tema = $('t-tema2').value, ap = $('t-ap2').value, ya = new Set(getTarjetas().map(k => [k.tema, k.p, k.r].join('\u0001')));   // las que ya existen en ese tema no se duplican
   $('t-lote').value.split(/\r?\n/).forEach(l => {
     if (!l.trim()) return;
     if (/^##\s/.test(l)) { et = normEt(l.replace(/^##\s*/, '')).slice(0, 40); return; }   // «## nombre»: etiqueta de las siguientes
     const i = l.indexOf('|'), p = i > 0 ? l.slice(0, i).trim() : '', r = i > 0 ? l.slice(i + 1).trim() : '';
-    if (p && r) {
-      const k = [tema, p, r].join('\u0001'); if (ya.has(k)) { rep++; return; }
-      ya.add(k); setTarjeta(null, { p: p, r: r, tema: tema, et: et }); ok++;
-    } else mal++;
+    if (p && r) { const k = [tema, p, r].join('\u0001'); if (ya.has(k)) { rep++; return; } ya.add(k); setTarjeta(null, { p: p, r: r, tema: tema, et: et, ap: ap }); ok++; } else mal++;
   });
   if (!ok) { $('t-msg2').textContent = rep ? 'Esas ' + plural(rep, 'tarjeta ya existe', 'tarjetas ya existen') + ' en ese tema; no he creado ninguna.' : 'No he encontrado ninguna línea con pregunta | respuesta.'; return; }
-  $('t-lote').value = ''; cierraLote(); est = null; renderTarjetas();
-  $('t-msg2').textContent = '';
-  const m = $('t-rep'); m.classList.remove('hide'); m.replaceChildren(el('p', 'fc-msg', 'Se han creado ' + plural(ok, 'tarjeta', 'tarjetas') + (rep ? '. ' + plural(rep, 'repetida', 'repetidas') + ', omitidas' : '') + (mal ? '. ' + plural(mal, 'línea', 'líneas') + ' sin barra vertical, ignoradas.' : '.')));
+  $('t-lote').value = ''; sal(); avisa('Se han creado ' + plural(ok, 'tarjeta', 'tarjetas') + (rep ? '. ' + plural(rep, 'repetida', 'repetidas') + ', omitidas' : '') + (mal ? '. ' + plural(mal, 'línea', 'líneas') + ' sin barra vertical, ignoradas.' : '.'));
+});
+$('t-nueva').addEventListener('click', () => abreTj(null)); $('t-varias').addEventListener('click', () => abreLote(null));
+$('t-filtro').addEventListener('change', renderTarjetas); $('t-q').addEventListener('input', renderTarjetas); $('t-est').addEventListener('change', renderTarjetas);
+$('t-etq').addEventListener('change', () => { tjEtq = $('t-etq').value; renderTarjetas(); });
+$('t-abrir').addEventListener('click', () => {                      // abrir o cerrar todos los temas de golpe
+  const ds = Array.prototype.slice.call(document.querySelectorAll('#t-lista details.fc-tm')), abrir = ds.some(d => !d.open), libre = !tjActivo();
+  ds.forEach(d => { d.open = abrir; if (libre) { if (abrir) tjAb.add(d.dataset.t); else tjAb.delete(d.dataset.t); } });
+  if (abrir) document.querySelectorAll('#t-lista details.fc-bq').forEach(d => { d.open = true; if (libre) tjCe.delete(d.dataset.bq); });
+  if (libre) tjGuardaUi(); etiquetaAbrir();
 });
 
-/* modo estudio: una tarjeta grande; se gira, se marca ✕ (no la sabía) o ✓ (la sabía) y se pasa a la siguiente */
-function estudiar(todas) {
-  const base = filtraTj(getTarjetas()), lista = todas ? base : base.filter(tarjetaToca);
-  cierraTj(); cierraLote();
-  if (!lista.length) {
-    est = null; const m = $('t-rep'); m.classList.remove('hide'); m.replaceChildren(el('p', 'fc-msg', 'No hay tarjetas pendientes hoy. Vuelve mañana o estudia todas a la vez.'));
-    const ac = el('div', 'fc-fin-ac'), b = el('button', 'btn small', 'Estudiar todas'), c = el('button', 'btn small ghost', 'Cerrar'); b.type = 'button'; c.type = 'button';
-    b.addEventListener('click', () => estudiar(true)); c.addEventListener('click', cierraEst); ac.append(b, c); m.append(ac); return;
-  }
-  empieza(lista.map(k => k.id));
-}
-function empieza(ids) { est = { ids: $('t-azar').checked ? mezcla(ids) : ids.slice(), i: 0, res: {} }; pintaEst(); $('t-rep').scrollIntoView({ block: 'nearest' }); }
-function cierraEst() { est = null; const m = $('t-rep'); m.classList.add('hide'); m.classList.remove('fin'); m.replaceChildren(); renderTarjetas(); }
-function quitaEst(id) {
-  if (!est) return; const j = est.ids.indexOf(id); if (j < 0) return;
-  est.ids.splice(j, 1); if (j < est.i) est.i--; delete est.res[id]; pintaEst();
-}
-function marca(v) { const id = est.ids[est.i]; if (est.res[id] !== v) { repasaTarjeta(id, v); est.res[id] = v; } est.i++; pintaEst(); }
-function pintaEst() {
-  const m = $('t-rep'); m.classList.remove('hide', 'fin'); m.replaceChildren();
-  if (!est || !est.ids.length) return cierraEst();
-  if (est.i >= est.ids.length) return pintaFin(m);
-  const id = est.ids[est.i], k = getTarjetas().find(x => x.id === id);
-  if (!k) { est.ids.splice(est.i, 1); delete est.res[id]; return pintaEst(); }
-  const n = est.ids.length, cuenta = v => Object.keys(est.res).filter(x => est.res[x] === v).length;
-  const top = el('div', 'fc-top'), salir = el('button', 'btn small ghost', 'Salir'), ed = el('button', 'mini', 'Editar'), t = tjTema(k);
-  salir.type = 'button'; ed.type = 'button'; salir.addEventListener('click', cierraEst); ed.addEventListener('click', () => abreTj(k));
-  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', t === 'General' ? 'En general' : temaLabel(t)), ed);
-  const barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round((est.i + 1) / n * 100) + '%'; barra.append(bi);
-  const c = carta(k, true);
-  let x0 = null;                                                    // deslizar con el dedo: izquierda = siguiente, derecha = anterior
-  c.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
-  c.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) { if (dx < 0) { est.i++; pintaEst(); } else if (est.i > 0) { est.i--; pintaEst(); } } }, { passive: true });
-  const ctl = el('div', 'fc-ctl'), iz = el('button', 'fc-nav'), de = el('button', 'fc-nav'), no = el('button', 'fc-no' + (est.res[id] === 'n' ? ' on' : '')), du = el('button', 'fc-du' + (est.res[id] === 'd' ? ' on' : '')), si = el('button', 'fc-si' + (est.res[id] === 's' ? ' on' : ''));
-  [iz, de, no, du, si].forEach(b => { b.type = 'button'; });
-  iz.innerHTML = SVG.iz; iz.setAttribute('aria-label', 'Tarjeta anterior'); iz.disabled = est.i === 0; iz.addEventListener('click', () => { est.i--; pintaEst(); });
-  de.innerHTML = SVG.de; de.setAttribute('aria-label', 'Tarjeta siguiente'); de.addEventListener('click', () => { est.i++; pintaEst(); });
-  no.innerHTML = SVG.x; no.append(el('span', '', 'No la sabía'), el('b', 'fc-n', String(cuenta('n')))); no.addEventListener('click', () => marca('n'));
-  du.append(el('span', '', 'Con dudas'), el('b', 'fc-n', String(cuenta('d')))); du.addEventListener('click', () => marca('d'));
-  si.innerHTML = SVG.ok; si.append(el('span', '', 'La sabía'), el('b', 'fc-n', String(cuenta('s')))); si.addEventListener('click', () => marca('s'));
-  ctl.append(iz, no, du, si, de);
-  m.append(top, barra, c, ctl, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
-  c.focus({ preventScroll: true });
-}
-function pintaFin(m) {
-  const s = est.ids.filter(id => est.res[id] === 's'), f = est.ids.filter(id => est.res[id] === 'n'), du = est.ids.filter(id => est.res[id] === 'd'), sin = est.ids.length - s.length - f.length - du.length;
-  const cif = el('div', 'est-hs fc-stats'); tjCifras(cif, [['Sabías', s.length], ['Con dudas', du.length], ['Falladas', f.length]].concat(sin ? [['Sin marcar', sin]] : []));
-  m.classList.add('fin'); m.append(el('h2', 'fc-fin-t', 'Sesión terminada'), cif);
-  if (f.length) m.append(el('p', 'fc-msg', 'Las falladas volverán a salir antes en tus repasos.'));
-  const ac = el('div', 'fc-fin-ac');
-  if (f.length) { const b = el('button', 'btn small', 'Repasar las falladas (' + f.length + ')'); b.type = 'button'; b.addEventListener('click', () => empieza(f)); ac.append(b); }
-  const b2 = el('button', 'btn small ghost', 'Estudiar de nuevo'), b3 = el('button', 'btn small ghost', 'Cerrar'); b2.type = 'button'; b3.type = 'button';
-  b2.addEventListener('click', () => empieza(est.ids)); b3.addEventListener('click', cierraEst); ac.append(b2, b3); m.append(ac);
-  renderTarjetas(); b3.focus({ preventScroll: true });
-}
-$('t-repasar').addEventListener('click', () => estudiar(false));
-$('t-dif').addEventListener('click', () => { const l = filtraTj(getTarjetas()).filter(esDificil); if (!l.length) return; cierraTj(); cierraLote(); empieza(l.map(k => k.id)); });
-$('t-todas').addEventListener('click', () => estudiar(true));
-$('t-azar').checked = !!getPrefs().tjAzar; $('t-inv').checked = !!getPrefs().tjInv;
-$('t-azar').addEventListener('change', () => setPref('tjAzar', $('t-azar').checked));
-$('t-inv').addEventListener('change', () => { setPref('tjInv', $('t-inv').checked); if (est) pintaEst(); });
-document.addEventListener('keydown', e => {                          // flechas y espacio, solo con el modo estudio abierto
-  if (!est || e.ctrlKey || e.metaKey || e.altKey || $('panel-tarjetas').classList.contains('hide') || est.i >= est.ids.length) return;
-  if (e.target.closest && e.target.closest('input,textarea,select,form')) return;
-  if (e.key === 'ArrowRight') { est.i++; pintaEst(); e.preventDefault(); }
-  else if (e.key === 'ArrowLeft' && est.i > 0) { est.i--; pintaEst(); e.preventDefault(); }
-  else if (e.key === ' ' && !(e.target.closest && e.target.closest('button,[role=button],summary,a'))) { const c = $('t-rep').querySelector('.fc'); if (c) { c.gira(); e.preventDefault(); } }
-});
-
-
-/* ---------- pestañas ---------- */
-const TABS = ['hoy', 'tarjetas'];
-let tab = 'hoy';
-function irA(t) { location.hash = '#' + t; }
-function ruta() {
-  const h = decodeURIComponent(location.hash.slice(1)), m = /^(b|t)\/(.+)$/.exec(h), antes = amb; tab = h === 'tarjetas' ? h : 'hoy';
-  if (tab === 'hoy') amb = m && (m[2] === 'x' || (m[1] === 'b' ? _temario.bloques.some(b => b.id === m[2]) : !!_temario.byId[m[2]])) ? m[2] : '';
-  if (antes !== amb) { cierraObj(); cierraTabla(); window.scrollTo(0, 0); }
-  TABS.forEach(x => { const on = x === tab, b = $('tab-' + x); b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('panel-' + x).classList.toggle('hide', !on); });
-  if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy();
-}
-TABS.forEach((t, i) => {
-  const b = $('tab-' + t); b.addEventListener('click', () => irA(t));
-  b.addEventListener('keydown', e => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); const o = TABS[1 - i]; irA(o); $('tab-' + o).focus(); });
-});
-window.addEventListener('hashchange', ruta);
-const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
-
-/* ---------- Mi plan: todo ordenado por bloque y tema ----------
-   Rutas: #hoy (todos los bloques) · #b/III (un bloque) · #t/III-3 (un tema) · «x» = sin tema. */
-let ses = null, objEdit = null, sinNorma = new Set(), amb = '';     // amb: '' todo, 'III' bloque, 'III-3' tema, 'x' sin tema
-const TIPOS_ME = [['lista', 'Listas', 'Reconstruye las letras de un artículo'], ['huecos', 'Plazos y huecos', 'Completa los datos que faltan'], ['tabla', 'Tablas', 'Rellena comparativas de memoria'], ['hoja', 'Hoja en blanco', 'Escribe un artículo entero y compáralo'], ['tj', 'Tarjetas', 'Pregunta y respuesta']];
+/* ---------- lo que hay para memorizar ---------- */
+const TIPOS_ME = [
+  ['tj', 'Tarjetas', 'Pregunta y respuesta', '<rect x="3.5" y="7.5" width="13" height="12" rx="2.2"/><path d="M8 4.5h10.3a2.2 2.2 0 0 1 2.2 2.2V15"/><path d="M7 12h6M7 15h3.5"/>'],
+  ['huecos', 'Huecos', 'El texto de la ley con los plazos y datos tapados', '<path d="M4 7h16M4 17h5M17 17h3"/><rect x="11" y="14" width="4.5" height="5.5" rx="1.4"/><path d="M4 12h9"/>'],
+  ['lista', 'Listas', 'Las letras de un artículo, de memoria', '<path d="M10 6.5h10M10 12h10M10 17.5h10"/><circle cx="5.3" cy="6.5" r="1.3"/><circle cx="5.3" cy="12" r="1.3"/><circle cx="5.3" cy="17.5" r="1.3"/>'],
+  ['tabla', 'Tablas', 'Comparativas con las casillas tapadas', '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.7h17M3.5 14.6h17M9.5 4.5v15"/>'],
+  ['hoja', 'Hoja en blanco', 'Escribes el artículo entero y lo comparas con el BOE', '<path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14.2 3.8V8.3H18.7"/><path d="M9 13h4"/>']];
+const PLU = { tj: ['tarjeta', 'tarjetas'], huecos: ['texto con huecos', 'textos con huecos'], lista: ['lista', 'listas'], tabla: ['tabla', 'tablas'], hoja: ['artículo', 'artículos'] };
 const cfgMe = () => { const p = getPrefs(); return { nuevos: p.meNue === undefined ? 15 : p.meNue, orden: p.meOrd || 'urg', no: p.meNo || [], esc: !!p.meEsc, solo: !!p.meSolo }; };
 const minutos = () => [15, 30, 60].includes(getPrefs().meMin) ? getPrefs().meMin : 30;
 const segs = x => (x.st.s ? 1 : 1.6) * (x.tipo === 'tj' ? 30 : x.tipo === 'lista' ? 20 + 13 * x.e.items.length : x.tipo === 'hoja' ? 60 + x.e.ln / 8 : x.tipo === 'tabla' ? 20 + 8 * x.e.n : 25 + 6 * huecosDe(x.e, x.st).reduce((s, h) => s + h.length, 0));   // segundos aproximados; lo nuevo cuesta más
@@ -458,23 +369,40 @@ function getTablas() {
   const raw = memoRaw(), l = TABLAS.concat(Object.entries(vivos(raw)).filter(([k]) => k.startsWith('b:')).map(([k, v]) => ({ ...v, id: k.slice(2), mia: true })));
   return l.map(t => { const d = leeTabla(t.x); return d && { ...t, tipo: 'tabla', d: d, n0: t.n, n: d.filas.reduce((s, f) => s + f.slice(1).filter(c => c && c !== '—').length, 0), key: 'tabla:' + t.id + ':T' }; }).filter(Boolean);
 }
-
-/* todos los elementos con su tema */
-function reune(objs) {                                              // ejercicios activos y tarjetas de unos objetivos, en orden y sin repetir
-  const raw = memoRaw(), tjs = getTarjetas(), vis = new Set(), out = [];
-  objs.forEach(o => {
-    ejsObj(o).forEach(e => { const st = stEj(raw, e.key); if (vis.has(e.key) || !ejActivo(e, st)) return; vis.add(e.key); out.push({ tipo: e.tipo, key: e.key, e: e, st: st, tema: o.tema || '' }); });
-    tjsObj(o, tjs).forEach(k => { if (!vis.has(k.id)) { vis.add(k.id); out.push({ tipo: 'tj', key: k.id, st: k, tema: k.tema || o.tema || '' }); } });
+/* Apartados: los tuyos (LS.memo «o:<id>») y, para lo que no está en ninguno, uno por etiqueta y otro de «Tarjetas sueltas» en cada tema.
+   Estos últimos se calculan al vuelo, no se guardan. Cada tarjeta y cada tabla sale en UN solo apartado:
+   el que elegiste (`ap`), el de su etiqueta, el de los artículos que cita o, si no hay ninguno, el automático. */
+const nomObj = o => o.ti || (o.n ? zDe(o.n).corto + ', ' + resumeArts(o).replace('A', 'a') : 'Apartado');
+const subObj = o => [o.n ? zDe(o.n).corto : '', o.n && o.arts.length ? resumeArts(o).replace('A', 'a') : '', o.pac || ''].filter(Boolean).join(', ');
+const etPropia = e => !!e && !ETQ_BASE.some(x => x.toLowerCase() === e.toLowerCase());   // «Plazo o número», «Lista»… dicen el tipo de tarjeta, no de qué trata
+function arbol() {
+  const raw = memoRaw(), T = t => (_temario.byId[t] ? t : 'x'), aps = getObjetivos().map(o => ({ id: o.id, o: o, ti: nomObj(o), sub: subObj(o), tema: T(o.tema), l: [] })).reverse(), por = new Map(aps.map(a => [a.id, a])), porArt = {};
+  aps.forEach(a => {
+    a.arts = new Set(a.o.arts.map(x => a.o.n + ':' + x)); a.arts.forEach(x => (porArt[x] = porArt[x] || []).push(a));
+    const no = a.o.no || [], vis = new Set();
+    if (a.o.n) ejsObj(a.o).forEach(e => { if (vis.has(e.key)) return; vis.add(e.key); const st = stEj(raw, e.key), hoja = e.tipo === 'hoja', act = hoja ? st.x !== 1 : ejActivo(e, st); a.l.push({ tipo: e.tipo, key: e.key, e: e, st: st, tema: a.tema, act: act, on: act && !no.includes(e.tipo) && (!hoja || !!a.o.hoja) }); });
   });
-  return out;
+  const mejor = (cs, tema, min) => { const n = new Map(); cs.forEach(c => (porArt[c] || []).forEach(a => { if (tema === 'x' || a.tema === tema) n.set(a, (n.get(a) || 0) + 1); })); let m = null; n.forEach((v, a) => { if (!m || v > n.get(m)) m = a; }); return m && n.get(m) >= (min || 1) ? m : null; };
+  const auto = (id, ti, tema, et) => { let a = por.get(id); if (!a) { a = { id: id, o: null, ti: ti, sub: '', tema: tema, et: et || '', l: [] }; por.set(id, a); aps.push(a); } return a; };
+  const mete = (a, k) => a.l.push({ tipo: 'tj', key: k.id, st: k, tema: a.tema, act: true, on: !(a.o && (a.o.no || []).includes('tj')), suelta: !a.o });
+  const grupos = {}, libres = [];
+  getTarjetas().forEach(k => { const a = k.ap && por.get(k.ap); if (a) mete(a, k); else if (etPropia(k.et)) (grupos[T(k.tema) + '|' + k.et] = grupos[T(k.tema) + '|' + k.et] || []).push(k); else libres.push(k); });
+  Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'es')).forEach(g => {
+    const i = g.indexOf('|'), tema = g.slice(0, i), et = g.slice(i + 1), l = grupos[g], pr = aps.find(a => a.o && a.tema === tema && (a.o.ets || []).includes(et)), des = l.map(k => mejor(citasTj(k), tema)), n = new Map(); let m = null;
+    des.forEach(a => { if (a) { n.set(a, (n.get(a) || 0) + 1); if (!m || n.get(a) > n.get(m)) m = a; } });
+    const todo = pr || (m && n.get(m) >= l.length / 2 ? m : null);   // si al menos la mitad de una etiqueta cita un apartado, va entera ahí
+    l.forEach((k, j) => mete(todo || des[j] || auto('et|' + g, et, tema, et), k));
+  });
+  libres.forEach(k => { const t = T(k.tema); mete(mejor(citasTj(k), t) || auto('s|' + t, 'Tarjetas sueltas', t), k); });
+  getTablas().forEach(t => {
+    const st = stEj(raw, t.key), tema = T(t.tema), a = (t.ap && por.get(t.ap)) || mejor((t.arts || []).map(x => t.n0 + ':' + x), tema, (t.arts || []).length / 2) || (t.mia || st.s ? auto('s|' + tema, 'Tarjetas sueltas', tema) : null); if (!a) return;
+    a.l.push({ tipo: 'tabla', key: t.key, e: t, st: st, tema: a.tema, act: st.x !== 1, on: st.x !== 1 && !(a.o && (a.o.no || []).includes('tabla')) });
+  });
+  aps.forEach(a => { if (!a.o && /^s\|/.test(a.id) && a.l.some(x => x.tipo === 'tabla')) a.ti = 'Material suelto'; });
+  return aps;
 }
-function todoLoMio() {                                              // lo de tus artículos, las tablas y, detrás, el resto de tarjetas
-  const objs = getObjetivos(), l = reune(objs.slice().reverse()), ya = new Set(l.map(x => x.key)), raw = memoRaw(), arts = new Set();
-  objs.forEach(o => o.arts.forEach(a => arts.add(o.n + ':' + a)));
-  getTablas().forEach(t => { const st = stEj(raw, t.key); if (st.x !== 1 && (t.mia || st.s || (t.arts || []).some(a => arts.has(t.n0 + ':' + a)))) l.push({ tipo: 'tabla', key: t.key, e: t, st: st, tema: t.tema || '' }); });
-  getTarjetas().forEach(k => { if (!ya.has(k.id)) l.push({ tipo: 'tj', key: k.id, st: k, suelta: true, tema: k.tema || '' }); });
-  l.forEach(x => { if (!_temario.byId[x.tema]) x.tema = 'x'; }); return l;
-}
+const enSesion = aps => { const v = new Set(), out = []; aps.forEach(a => a.l.forEach(x => { if (x.on && !v.has(x.key)) { v.add(x.key); out.push(x); } })); return out; };
+const todoLoMio = () => enSesion(arbol());
 const enAmb = (t, a) => !a || t === a || (/^[IVX]+$/.test(a) && bloqueOf(t) === a);
 const URG = { n: 0, d: 1 };
 const nuevosHoy = l => l.filter(x => x.st.i === hoyISO()).length;
@@ -494,163 +422,155 @@ function barra(c) {
   const b = el('div', 'me-bar'), pc = v => (c.n ? v / c.n * 100 : 0) + '%'; b.setAttribute('role', 'img'); b.setAttribute('aria-label', c.recordada + ' recordados, ' + c.practicada + ' practicados y ' + c.nueva + ' sin empezar');
   [['r', c.recordada], ['p', c.practicada]].forEach(([k, v]) => { const i = el('i', 'me-b-' + k); i.style.width = pc(v); b.append(i); }); return b;
 }
-function leyenda(c) { const p = el('p', 'me-ley'); [['r', c.recordada, 'recordados'], ['p', c.practicada, 'practicados'], ['n', c.nueva, 'sin empezar']].forEach(([k, v, x]) => { const s = el('span', 'me-l-' + k); s.append(el('b', '', String(v)), document.createTextNode(' ' + x)); p.append(s); }); return p; }
-const nomAmb = a => (!a ? 'todo' : a === 'x' ? 'Sin tema' : /^[IVX]+$/.test(a) ? 'Bloque ' + a : temaLabel(a));
 const testsPend = (raw, a) => Object.values(raw).filter(e => e && !e.del && enAmb(e.tema || 'x', a)).length;
-const veA = a => { location.hash = !a ? '#hoy' : (/^[IVX]+$/.test(a) ? '#b/' : '#t/') + a; };
+const hrefA = a => (!a ? '#hoy' : (/^[IVX]+$/.test(a) ? '#b/' : '#t/') + a);
+const hrefAp = id => '#a/' + encodeURIComponent(id);
+const veA = a => { location.hash = hrefA(a); };
+const icono = d => { const s = el('span', 'mp-ic'); s.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'); return s; };   // dibujos fijos, no vienen de datos
+const mins = l => Math.max(1, Math.round(l.reduce((s, x) => s + segs(x), 0) / 60));
+const nuevosQuedan = todo => { const n = cfgMe().nuevos; return n < 0 ? undefined : Math.max(0, n - nuevosHoy(todo)); };
+const armaLibre = l => { const p = l.filter(x => tocaYa(x.st) || !x.st.s), b = p.length ? p : mezcla(l), lim = minutos() * 60, out = []; let t = 0; for (const x of b) { t += segs(x); if (t > lim && out.length) break; out.push(x); } return out; };
 
+/* ---------- pantallas ---------- */
+const ULT = 'ma2_meult';                                            // último apartado abierto en este dispositivo
 function renderHoy() {
-  const box = $('me-hoy'), todo = todoLoMio(), l = todo.filter(x => enAmb(x.tema, amb)); box.replaceChildren();
-  const esBl = /^[IVX]+$/.test(amb), bl = esBl ? _temario.bloques.find(b => b.id === amb) : null;
-  box.append(ruedaFiltro(todo));
-  if (amb) {
-    const h = el('div', 'me-tit'); h.dataset.b = amb === 'x' ? 'x' : esBl ? amb : bloqueOf(amb);
-    h.append(el('span', 'me-tit-c', amb === 'x' ? '' : esBl ? 'Bloque ' + amb : codigoTema(amb)), el('h2', '', amb === 'x' ? 'Sin tema' : esBl ? bl.titulo : _temario.byId[amb].corto)); box.append(h);
+  const box = $('me-hoy'), aps = arbol(); let a = null;
+  if (apSel) { a = aps.find(x => x.id === apSel); if (!a) { apSel = ''; amb = ''; history.replaceState(null, '', '#hoy'); } else amb = a.tema; }
+  box.replaceChildren(); $('me-cabeza').classList.toggle('hide', !!amb);
+  if (a) vistaAp(box, a); else if (amb) vistaBloque(box, aps); else vistaInicio(box, aps);
+}
+function migas(...l) { const n = el('nav', 'mp-migas'); n.setAttribute('aria-label', 'Estás en'); [['Memorizar', '#hoy']].concat(l).forEach(([t, h]) => { const x = el('a', '', t); x.href = h; n.append(x); }); return n; }
+const codB = t => (t === 'x' ? 'Sin tema' : 'Bloque ' + bloqueOf(t));
+
+function vistaInicio(box, aps) {
+  const todo = enSesion(aps), s1 = armaSesion(todo, minutos(), nuevosQuedan(todo)), nue = s1.filter(x => !x.st.s).length, rep = s1.length - nue, h = el('section', 'mp-hoy'), iz = el('div', 'mp-hoy-a');
+  if (!todo.length) iz.append(el('h2', 'mp-hoy-t', 'Empieza por un bloque'), el('p', 'mp-hoy-d', 'Entra en un tema, crea un apartado (por ejemplo, «Silencio administrativo») y practícalo con tarjetas, huecos, listas y tablas. Lo que toque repasar cada día saldrá aquí.'));
+  else if (!s1.length) iz.append(el('h2', 'mp-hoy-t', 'Hoy ya está todo'), el('p', 'mp-hoy-d', 'No te queda ningún repaso. Si quieres seguir, entra en cualquier apartado y practica.'));
+  else iz.append(el('p', 'mp-hoy-r', 'Hoy te toca'), el('h2', 'mp-hoy-t', plural(s1.length, 'ejercicio', 'ejercicios')), el('p', 'mp-hoy-d', [rep ? plural(rep, 'repaso', 'repasos') : '', nue ? plural(nue, 'nuevo', 'nuevos') : ''].filter(Boolean).join(' y ') + ', unos ' + plural(mins(s1), 'minuto', 'minutos')), boton('btn mp-ya', 'Empezar', () => empiezaSes(s1, 'Sesión de hoy')));
+  h.append(iz); if (todo.some(x => x.st.s)) h.append(semana(todo)); box.append(h);
+  let u = ''; try { u = localStorage.getItem(ULT) || ''; } catch (e) { /* sin almacenamiento */ } const ua = aps.find(a => a.id === u);
+  if (ua) { const f = el('a', 'mp-sigue'); f.href = hrefAp(ua.id); f.dataset.b = bloqueOf(ua.tema) || 'x'; f.append(el('span', '', 'Lo último que abriste'), el('b', '', ua.ti), el('span', 'mp-cod', ua.tema === 'x' ? '' : codigoTema(ua.tema))); box.append(f); }
+  box.append(el('h2', 'mp-h2', 'Bloques')); const g = el('div', 'mp-bloques');
+  const pon = (id, num, tit, l, n) => {
+    const c = cuenta(l), b = el('a', 'mp-bl'), tx = el('div', 'mp-bl-t'), d = el('p', 'mp-bl-d'); b.href = id === 'x' ? '#t/x' : '#b/' + id; b.dataset.b = id; tx.append(el('h3', '', tit));
+    if (l.length) { d.append(el('span', '', plural(n, 'apartado', 'apartados'))); if (c.hoy) d.append(el('b', '', c.hoy + ' hoy')); tx.append(barra(c), d); } else { d.append(el('span', '', 'Sin material todavía')); tx.append(d); }
+    b.append(el('span', 'mp-rn', num), tx); g.append(b);
+  };
+  _temario.bloques.forEach(b => { const x = aps.filter(a => bloqueOf(a.tema) === b.id); pon(b.id, b.id, b.titulo, enSesion(x), x.length); });
+  const x = aps.filter(a => a.tema === 'x'); if (x.length) pon('x', '?', 'Sin tema', enSesion(x), x.length);
+  box.append(g); if (getTarjetas().length) { const p = el('p', 'mp-pie'), t = el('a', '', 'Buscar entre todas tus tarjetas'); t.href = '#tarjetas'; p.append(t); box.append(p); }
+}
+function semana(l) {                                                // repasos de los próximos 7 días, cada tramo con el color de su bloque
+  const d = el('div', 'mp-sem'), g = el('div', 'mp-sem-g'), hoy = new Date(), dias = []; g.setAttribute('role', 'img');
+  for (let i = 0; i < 7; i++) { const f = new Date(hoy); f.setDate(f.getDate() + i); const k = hoyISO(f), x = l.filter(y => y.st.s && (i ? y.st.s === k : y.st.s <= k)), b = {}; x.forEach(y => { const q = bloqueOf(y.tema) || 'x'; b[q] = (b[q] || 0) + 1; }); dias.push([i ? f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') : 'hoy', x.length, b]); }
+  const mx = Math.max(1, ...dias.map(x => x[1])); g.setAttribute('aria-label', 'Repasos previstos: ' + dias.map(x => x[0] + ' ' + x[1]).join(', '));
+  dias.forEach(([t, n, b]) => { const c = el('div', 'mp-dia'), col = el('span', 'mp-col'), p = el('span', 'mp-pila'); p.style.height = (n ? Math.max(6, n / mx * 100) : 0) + '%'; Object.keys(b).sort().reverse().forEach(q => { const i = el('i'); i.dataset.b = q; i.style.flexGrow = b[q]; p.append(i); }); col.append(p); c.append(el('b', '', n ? String(n) : ''), col, el('span', '', t)); g.append(c); });
+  d.append(el('h3', '', 'Repasos de la semana'), g); return d;
+}
+function vistaBloque(box, aps) {                                    // un bloque entero, o solo uno de sus temas
+  const esT = !/^[IVX]+$/.test(amb), bq = esT ? _temario.bloques.find(b => b.id === bloqueOf(amb)) : _temario.bloques.find(b => b.id === amb), mios = aps.filter(a => enAmb(a.tema, amb)), l = enSesion(mios), cab = el('header', 'mp-cab');
+  cab.dataset.b = bq ? bq.id : 'x'; box.append(esT && bq ? migas(['Bloque ' + bq.id, '#b/' + bq.id]) : migas()); cab.append(el('span', 'mp-rn', bq ? bq.id : '?')); const tx = el('div', 'mp-cab-t'); tx.append(el('p', 'mp-cod', bq ? 'Bloque ' + bq.id : ''), el('h1', '', bq ? bq.titulo : 'Sin tema')); cab.append(tx); box.append(cab);
+  const f = el('div', 'mp-fil');
+  if (bq) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + bq.id); s.append(new Option('Todos los temas', bq.id)); temasConGeneral(bq).forEach(t => { const n = aps.filter(a => a.tema === t.id).length; s.append(new Option(codigoTema(t.id) + ': ' + t.corto + (n ? ' (' + n + ')' : ''), t.id)); }); s.value = amb; s.addEventListener('change', () => veA(s.value)); f.append(s); }
+  const s1 = armaSesion(l, minutos(), nuevosQuedan(enSesion(aps))), ls = s1.length ? s1 : armaLibre(l); if (l.length) f.append(boton('btn', 'Practicar ' + (!bq ? 'todo' : esT ? 'el tema' : 'el bloque') + ' (' + ls.length + ')', () => empiezaSes(ls, !bq ? 'Sin tema' : esT ? temaLabel(amb) : 'Bloque ' + bq.id))); box.append(f);
+  if (esT) {
+    if (bq) box.append(el('h2', 'mp-h2', _temario.byId[amb].corto)); box.append(rejilla(mios, amb));
+    if (bq) { const ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); box.append(e); } const sg = el('div'); box.append(sg); sugiere(sg, amb); }
+    return;
   }
-  box.append(panelSes(todo, l)); 
-  if (amb) box.append(modos(l));
-  if (!amb) vistaTodo(box, todo); else if (esBl) vistaBl(box, bl, l); else vistaTema(box, l);
+  const con = temasConGeneral(bq).filter(t => mios.some(a => a.tema === t.id)), sin = bq.temas.filter(t => !con.includes(t));
+  con.forEach(t => { const h = el('h2', 'mp-h2'), a = el('a', ''); a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), document.createTextNode(' ' + t.corto)); h.dataset.b = bq.id; h.append(a); box.append(h, rejilla(mios.filter(x => x.tema === t.id), t.id)); });
+  if (sin.length) { const d = el('details', 'mp-sin'), s = el('summary', '', con.length ? 'Temas sin material (' + sin.length + ')' : 'Elige un tema para empezar'); d.open = !con.length; d.append(s); sin.forEach(t => { const a = el('a', 'mp-fila'); a.dataset.b = bq.id; a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), el('b', '', t.corto)); d.append(a); }); box.append(d); }
 }
-function ruedaFiltro(todo) {                                        // bloque y tema: todo lo de debajo se ciñe a lo elegido
-  const w = el('div', 'me-fil'), ch = el('div', 'chips'), bq = !amb || amb === 'x' ? amb : amb.split('-')[0], hoy = {}; todo.forEach(x => { if (tocaYa(x.st)) { const b = bloqueOf(x.tema) || 'x'; hoy[b] = (hoy[b] || 0) + 1; } });
-  const c = (v, t, n) => { const b = boton('chip' + (bq === v ? ' on' : ''), t, () => veA(v)); if (v && v !== 'x') b.dataset.b = v; b.setAttribute('aria-pressed', String(bq === v)); if (n) { b.append(el('span', 'n', String(n))); b.title = plural(n, 'repaso hoy', 'repasos hoy'); } ch.append(b); };
-  c('', 'Todo', 0); _temario.bloques.forEach(b => c(b.id, 'Bloque ' + b.id, hoy[b.id])); if (todo.some(x => x.tema === 'x')) c('x', 'Sin tema', hoy.x); w.append(ch);
-  const b = _temario.bloques.find(y => y.id === bq);
-  if (b) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + b.id); s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option(codigoTema(t.id) + ': ' + t.corto, t.id))); s.value = amb; s.addEventListener('change', () => veA(s.value)); w.append(s); }
-  return w;
-}
-function panelSes(todo, l) {
-  const cf = cfgMe(), c = cuenta(l), quedan = cf.nuevos < 0 ? undefined : Math.max(0, cf.nuevos - nuevosHoy(todo)), s1 = armaSesion(l, minutos(), quedan), nNue = s1.filter(x => !x.st.s).length;
-  const p = el('section', 'me-ses0'), a = el('div', 'me-ses-a'), cab = el('div', 'tj-cab'), min = el('div', 'chips me-min');
-  cab.append(el('h2', 'tj-t', amb ? 'Sesión de ' + (amb === 'x' ? 'lo que no tiene tema' : /-/.test(amb) ? 'este tema' : 'este bloque') : 'Sesión de hoy'));
-  [15, 30, 60].forEach(m => { const b = boton('chip' + (m === minutos() ? ' on' : ''), m + ' min', () => { setPref('meMin', m); renderHoy(); }); b.setAttribute('aria-pressed', String(m === minutos())); min.append(b); });
-  const cfg = boton('mini me-cfg', '', () => { $('c-form').classList.contains('hide') ? abreCfg() : cierraCfg(); }); cfg.insertAdjacentHTML('beforeend', svg('ajustes')); cfg.append(el('span', '', 'Configurar')); cfg.setAttribute('aria-expanded', String(!$('c-form').classList.contains('hide'))); min.append(cfg); cab.append(min); a.append(cab);
-  const g = el('div', 'me-num'), num = (n, t, cls) => { const d = el('div', cls); d.append(el('b', '', String(n)), el('span', '', t)); g.append(d); };
-  num(c.hoy, 'para repasar hoy', c.hoy ? 'on' : ''); num(c.flo, 'por reforzar', c.flo ? 'ko' : ''); num(c.recordada, 'recordados', ''); num(c.nueva, 'sin empezar', ''); a.append(g);
-  const ac = el('div', 'tj-fila');
-  if (s1.length) ac.append(boton('btn', 'Empezar (' + s1.length + ')', () => empiezaSes(s1, amb ? nomAmb(amb) : 'Sesión de hoy')));
-  const flo = l.filter(x => flojo(x.st)); if (flo.length) ac.append(boton('btn ghost', 'Reforzar (' + flo.length + ')', () => empiezaSes(mezcla(flo), 'Refuerzo')));
-  if (/-/.test(amb)) ac.append(boton('btn ghost', 'Añadir artículos', () => abreObj(null, { tema: amb }))); else if (!amb) ac.append(boton('btn ghost', 'Añadir artículos', () => abreObj(null)));
-  a.append(ac, el('p', 'fine me-nota1', s1.length ? (s1.length - nNue ? plural(s1.length - nNue, 'repaso', 'repasos') : 'Sin repasos') + ' y ' + plural(nNue, 'nuevo', 'nuevos') + '.' + (cf.nuevos >= 0 ? ' Hoy llevas ' + nuevosHoy(todo) + ' de ' + cf.nuevos + ' nuevos.' : '') : !l.length ? 'Aquí todavía no hay nada. Añade artículos o tarjetas.' : quedan === 0 && c.nueva ? 'Hoy ya has empezado ' + cf.nuevos + ' nuevos. Puedes subir el límite en «Configurar».' : 'Hoy no toca nada más aquí.'));
-  p.append(a);
-  const d = el('div', 'me-dias'), hoy = new Date(), cu = []; for (let i = 0; i < 7; i++) { const f = new Date(hoy); f.setDate(f.getDate() + i); const k = hoyISO(f); cu.push([i ? f.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') : 'hoy', l.filter(x => x.st.s && (i ? x.st.s === k : x.st.s <= k)).length]); }
-  const mx = Math.max(1, ...cu.map(x => x[1])), gd = el('div', 'me-dg7'); cu.forEach(([t, n]) => { const x = el('div'), b = el('i'); b.style.height = Math.round(n / mx * 100) + '%'; const m = el('span', 'me-col'); m.append(b); x.append(el('b', '', n ? String(n) : ''), m, el('span', '', t)); gd.append(x); });
-  d.append(el('h3', '', 'Repasos de los próximos días'), gd); p.append(d); return p;
-}
-function modos(l) {                                                 // practicar solo un tipo de ejercicio de este bloque o tema, sin límite de nuevos
-  const w = el('div', 'me-modos'), objs = getObjetivos().filter(o => enAmb(o.tema || 'x', amb)), raw = memoRaw(), hojas = [], ya = new Set();
-  objs.forEach(o => ejsObj(o).forEach(e => { if (e.tipo === 'hoja' && !ya.has(e.key)) { ya.add(e.key); hojas.push({ tipo: 'hoja', key: e.key, e: e, st: stEj(raw, e.key), tema: o.tema }); } }));
-  const tab = getTablas().filter(t => enAmb(t.tema || 'x', amb)).map(t => ({ tipo: 'tabla', key: t.key, e: t, st: stEj(raw, t.key), tema: t.tema }));
-  TIPOS_ME.forEach(([k, t, d]) => {
-    const x = k === 'hoja' ? hojas : k === 'tabla' ? tab : l.filter(y => y.tipo === k), b = boton('me-modo', '', () => { const s = armaLibre(x); empiezaSes(s, t); }); b.disabled = !x.length;
-    b.append(el('b', '', t), el('span', 'me-modo-n', String(x.length)), el('span', 'fine', x.length ? d : k === 'tj' ? 'Aún no tienes' : k === 'tabla' ? 'Añade una más abajo' : 'Añade artículos para tenerlo')); w.append(b);
+function rejilla(aps, tema) {
+  const g = el('div', 'mp-aps');
+  aps.forEach(a => {
+    const l = a.l.filter(x => x.on), c = cuenta(l), n = el('a', 'mp-ap'), n1 = {}; a.l.forEach(x => { if (x.act && x.tipo !== 'hoja') n1[x.tipo] = (n1[x.tipo] || 0) + 1; }); n.href = hrefAp(a.id); n.dataset.b = bloqueOf(a.tema) || 'x';
+    const h = el('div', 'mp-ap-h'); h.append(el('h3', '', a.ti)); if (c.hoy) h.append(el('b', 'mp-n', c.hoy + ' hoy')); n.append(h); if (a.sub) n.append(el('p', 'mp-ap-s', a.sub));
+    const t = el('div', 'mp-ap-f'); TIPOS_ME.forEach(([k, no,, d]) => { if (!n1[k]) return; const s = el('span'); s.title = no; s.append(icono(d), document.createTextNode(String(n1[k]))); s.setAttribute('aria-label', plural(n1[k], ...PLU[k])); s.setAttribute('role', 'img'); t.append(s); }); n.append(t, barra(c)); g.append(n);
   });
-  const ne = testsPend(getErr(), amb), a = el('a', 'me-modo' + (ne ? '' : ' off')); a.append(el('b', '', 'Fallos de tests'), el('span', 'me-modo-n', String(ne)), el('span', 'fine', ne ? 'Repite las preguntas falladas' : 'Nada pendiente'));
-  if (ne && amb !== 'x') a.href = 'test.html?t=errores&' + (/-/.test(amb) ? 'tema=' : 'bloque=') + encodeURIComponent(amb); w.append(a); return w;
+  if (tema !== 'x') g.append(boton('mp-nuevo', 'Nuevo apartado', () => abreObj(null, { tema: tema }))); return g;
 }
-function armaLibre(l) { const p = l.filter(x => tocaYa(x.st) || !x.st.s), b = p.length ? p : mezcla(l), lim = minutos() * 60, out = []; let t = 0; for (const x of b) { t += segs(x); if (t > lim && out.length) break; out.push(x); } return out; }
-function filaTema(t, l) {                                           // un tema dentro de la lista de un bloque
-  const c = cuenta(l), f = el('a', 'me-tema'), tx = el('div', 'me-tema-t'), objs = getObjetivos().filter(o => (o.tema || 'x') === t); f.href = '#t/' + t; f.dataset.b = bloqueOf(t) || 'x';
-  tx.append(el('span', 'me-cod', t === 'x' ? '—' : codigoTema(t)), el('h3', '', t === 'x' ? 'Sin tema' : _temario.byId[t].corto));
-  const q = objs.map(o => o.ti || zDe(o.n).corto + ', ' + resumeArts(o).replace('A', 'a')), nt = l.filter(x => x.tipo === 'tj').length;
-  tx.append(el('p', 'fine', q.concat(nt ? [plural(nt, 'tarjeta', 'tarjetas')] : []).join('. ') || 'Todavía sin nada que memorizar')); f.append(tx);
-  if (l.length) { const d = el('div', 'me-tema-d'); d.append(el('span', c.hoy ? 'me-hoyn' : 'fine', c.hoy ? c.hoy + ' hoy' : 'Al día'), barra(c)); f.append(d); } else f.append(el('span', 'fine', 'Empezar')); return f;
-}
-const titSec = (t, ...b) => { const c = el('div', 'tj-listacab'); c.append(el('h2', 'tj-t', t)); if (b.length) { const d = el('div', 'tj-fila'); d.append(...b); c.append(d); } return c; };
-function vistaTodo(box, todo) {
-  const objs = getObjetivos(), act = {}; todo.forEach(x => { (act[x.tema] = act[x.tema] || []).push(x); });
-  const orden = Object.keys(_temario.byId), m = Object.keys(act).filter(t => objs.some(o => (o.tema || 'x') === t) || act[t].some(x => x.st.s)).sort((a, b) => cuenta(act[b]).hoy - cuenta(act[a]).hoy || orden.indexOf(a) - orden.indexOf(b));
-  if (m.length) { box.append(titSec('En marcha')); const w = el('div', 'me-temas'); m.slice(0, 6).forEach(t => w.append(filaTema(t, act[t]))); box.append(w); }
-  box.append(titSec('Por bloques')); const g = el('div', 'bib-grid');
-  _temario.bloques.forEach(b => {
-    const l = todo.filter(x => bloqueOf(x.tema) === b.id), c = cuenta(l), a = el('a', 'bib-bloque me-bl'); a.href = '#b/' + b.id; a.dataset.b = b.id;
-    a.append(el('span', 'rn', b.id), el('h3', '', b.titulo), barra(c), el('p', 'fine', l.length ? c.recordada + ' de ' + l.length + ' recordados' + (c.hoy ? '. Hoy tocan ' + c.hoy + '.' : '.') : 'Sin nada que memorizar todavía.'), el('span', 'bib-flecha')); g.append(a);
+
+/* un apartado: todas las formas de estudiar lo mismo, en un solo sitio */
+const abiertos = new Set();
+function vistaAp(box, a) {
+  try { localStorage.setItem(ULT, a.id); } catch (e) { /* sin espacio */ }
+  const l = a.l.filter(x => x.on), c = cuenta(l), cab = el('header', 'mp-cab ap'), tx = el('div', 'mp-cab-t'), b = bloqueOf(a.tema); cab.dataset.b = b || 'x';
+  box.append(b ? migas(['Bloque ' + b, '#b/' + b], [codigoTema(a.tema), '#t/' + a.tema]) : migas(['Sin tema', '#t/x']));
+  tx.append(el('h1', '', a.ti)); if (a.sub) tx.append(el('p', 'mp-ap-s', a.sub)); cab.append(tx);
+  const ls = armaLibre(l); if (ls.length) cab.append(boton('btn mp-ya', 'Practicar todo mezclado', () => empiezaSes(mezcla(ls), a.ti))); box.append(cab);
+  if (a.o && a.o.n && sinNorma.has(a.o.n)) box.append(el('p', 'bib-msg', 'No he podido cargar el texto de esta norma. Conéctate y recarga la página.'));
+  if (l.length) { const p = el('div', 'mp-prog'); p.append(barra(c), el('p', 'fine', [c.recordada + ' de ' + c.n + ' recordados', c.practicada ? c.practicada + ' en marcha' : '', c.hoy ? c.hoy + ' para hoy' : ''].filter(Boolean).join(', ') + '.')); box.append(p); }
+  const w = el('div', 'mp-modos'); w.dataset.b = b || 'x'; let hay = 0;
+  TIPOS_ME.forEach(([k, t, d, ic]) => {
+    const todos = a.l.filter(x => x.tipo === k), x = todos.filter(y => y.act); if (!todos.length) return; hay++;
+    const f = el('section', 'mp-modo'), r = el('div', 'mp-modo-r'), tt = el('div', 'mp-modo-t'), ck = a.id + '|' + k, det = el('div', 'mp-det hide'), hoy = x.filter(y => tocaYa(y.st)).length;
+    tt.append(el('h2', '', t), el('p', 'fine', d)); r.append(icono(ic), tt, el('span', 'mp-cu', String(x.length) + (hoy ? ' (' + hoy + ' hoy)' : '')));
+    const ver = boton('btn small ghost', '', () => { if (abiertos.has(ck)) abiertos.delete(ck); else abiertos.add(ck); pinta(); }), pinta = () => { const on = abiertos.has(ck); ver.textContent = on ? 'Ocultar' : 'Ver'; ver.setAttribute('aria-expanded', String(on)); ver.setAttribute('aria-label', (on ? 'Ocultar ' : 'Ver ') + t.toLowerCase()); det.classList.toggle('hide', !on); det.replaceChildren(); if (on) detalle(det, a, k, todos); };
+    const ac = el('div', 'mp-modo-b'), pr = boton('btn small', 'Practicar', () => empiezaSes(armaLibre(x), a.ti + ': ' + t.toLowerCase())); pr.disabled = !x.length; pr.setAttribute('aria-label', 'Practicar ' + t.toLowerCase()); ac.append(ver, pr); r.append(ac); f.append(r, det); w.append(f); pinta();
   });
-  box.append(g);
+  box.append(w); if (!hay) w.append(el('p', 'mp-vacio', 'Este apartado está vacío. Añade tarjetas o una tabla, o edítalo para indicar sus artículos: la web saca de ellos los huecos y las listas.'));
+  const pie = el('div', 'mp-ac'), menu = (t, ops) => { const d = el('details', 'mp-menu'), q = el('div'); d.append(el('summary', 'btn small ghost', t)); ops.forEach(o => q.append(o)); d.append(q); return d; };
+  pie.append(menu('Añadir material', [boton('', 'Importar tarjetas de un archivo', () => abreImp(a)), boton('', 'Pegar varias tarjetas', () => abreLote(a)), boton('', 'Escribir una tarjeta', () => abreTj(null, a)), boton('', 'Pegar una tabla', () => abreTabla(null, a))]));
+  if (a.o) {
+    const ops = [el('p', 'fine', 'Qué entra al practicar todo mezclado y en la sesión de cada día')];
+    TIPOS_ME.forEach(([k, t]) => { if (!a.l.some(x => x.tipo === k)) return; const q = el('label'), x = el('input'); x.type = 'checkbox'; x.checked = !(a.o.no || []).includes(k) && (k !== 'hoja' || !!a.o.hoja); x.addEventListener('change', () => { const no = new Set(a.o.no || []); if (x.checked) no.delete(k); else no.add(k); a.o.no = Array.from(no); const p = { no: a.o.no }; if (k === 'hoja') p.hoja = a.o.hoja = x.checked ? 1 : 0; guardaMemo('o:' + a.id, p); cfgAb = true; renderHoy(); cfgAb = false; }); q.append(x, document.createTextNode(t)); ops.push(q); });
+    ops.push(boton('', 'Cambiar nombre, tema o artículos', () => abreObj(a.o))); let tB = 0;
+    const bB = boton('ko', 'Quitar este apartado', () => { if (!tB) { bB.textContent = '¿Seguro? Tus tarjetas no se borran'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Quitar este apartado'; }, 4000); return; } clearTimeout(tB); const t = a.tema; delObjetivo(a.id); veA(t); }); ops.push(bB);
+    const m = menu('Configurar apartado', ops); m.open = cfgAb; pie.append(m);
+  } else if (a.et) pie.append(boton('btn small ghost', 'Cambiar nombre o añadir artículos', () => abreObj(null, { ti: a.ti, tema: a.tema === 'x' ? '' : a.tema, ets: [a.et] })));
+  box.append(pie);
 }
-function vistaBl(box, b, l) { box.append(titSec('Temas del bloque')); const w = el('div', 'me-temas'); temasConGeneral(b).forEach(t => { const x = l.filter(y => y.tema === t.id); if (/-0$/.test(t.id) && !x.length) return; w.append(filaTema(t.id, x)); }); box.append(w); }
-function vistaTema(box, l) {
-  const objs = getObjetivos().filter(o => (_temario.byId[o.tema] ? o.tema : 'x') === amb), tj = l.filter(x => x.tipo === 'tj');
-  if (objs.length) { box.append(titSec('Artículos que tienes que saberte', boton('btn small', 'Añadir artículos', () => abreObj(null, { tema: amb })))); objs.slice().reverse().forEach(o => box.append(tarjetaObj(o))); }
-  const tb = getTablas().filter(t => (_temario.byId[t.tema] ? t.tema : 'x') === amb); box.append(titSec('Tablas comparativas', boton('btn small ghost', 'Nueva tabla', () => abreTabla(null))));
-  if (!tb.length) box.append(el('p', 'fine', 'Para plazos, órganos o conceptos que confundes. Pega una tabla de Excel, Word o ChatGPT y la web tapa las casillas.'));
-  tb.forEach(t => { const st = stEj(memoRaw(), t.key), f = el('div', 'me-fila'), nv = NIV[nivel(st)]; f.append(el('b', '', t.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('btn small', 'Practicar', () => empiezaSes([{ tipo: 'tabla', key: t.key, e: t }], t.ti))); if (t.mia) f.append(boton('mini', 'Editar', () => abreTabla(t))); box.append(f); });
-  const verT = boton('btn small ghost', 'Ver y editar', () => { irA('tarjetas'); setTimeout(() => { $('t-filtro').value = amb === 'x' ? 'General' : amb; renderTarjetas(); }, 60); });
-  box.append(titSec('Tarjetas', ...(tj.length ? [verT] : []), boton('btn small ghost', 'Importar', () => { irA('tarjetas'); setTimeout(() => { abreImp(); if (amb !== 'x') $('i-tema').value = amb; }, 60); })));
-  if (!tj.length) box.append(el('p', 'fine', 'No hay tarjetas de este tema. Importa las de NotebookLM o crea las tuyas.'));
-  const g = {}; tj.forEach(x => { const e = x.st.et || 'Sin etiqueta'; (g[e] = g[e] || []).push(x); });
-  Object.keys(g).sort((a, b) => a.localeCompare(b, 'es')).forEach(e => { const c = cuenta(g[e]), f = el('div', 'me-fila'); f.append(el('b', '', e), el('span', 'fine', plural(c.n, 'tarjeta', 'tarjetas') + (c.hoy ? ', ' + c.hoy + ' hoy' : '')), barra(c), boton('btn small', 'Practicar', () => empiezaSes(armaLibre(g[e]), e))); box.append(f); });
-  const sg = el('div'); box.append(sg); if (amb !== 'x') sugiere(sg, amb, !objs.length);
+let cfgAb = false;                                                  // al marcar una casilla se repinta la pantalla: el menú sigue abierto
+document.addEventListener('click', e => { document.querySelectorAll('.mp-menu[open]').forEach(d => { if (!d.contains(e.target) && e.target.isConnected) d.open = false; }); });
+const corta = s => (s.length > 85 ? s.slice(0, 85).replace(/\s+\S*$/, '') + '…' : s);
+const NIV = { nueva: ['Sin empezar', 'nueva'], practicada: ['Practicado', 'aprendiendo'], recordada: ['Recordado', 'dominada'] };
+function detalle(det, a, k, l) {
+  if (k === 'tj') { const g = el('div', 'fc-grid'); let n = 0; const mas = boton('btn small ghost', '', () => pon()), pon = () => { l.slice(n, n + 12).forEach(x => g.append(itemTj(x.st))); n += 12; mas.textContent = 'Ver más (' + (l.length - n) + ')'; mas.classList.toggle('hide', n >= l.length); }; det.append(g, mas); pon(); return; }
+  if (k === 'tabla') { l.forEach(x => { const f = el('div', 'me-fila'), nv = NIV[nivel(x.st)]; f.append(el('b', '', x.e.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); if (x.e.mia) f.append(boton('mini', 'Editar', () => abreTabla(x.e))); det.append(f); }); return; }
+  det.append(el('p', 'fine', k === 'huecos' ? 'Lo marcado entra al practicar. Con «Elegir huecos» decides tú qué palabras se tapan.' : 'Lo marcado entra al practicar.'));
+  l.forEach(x => {
+    const e = x.e, st = x.st, f = el('div', 'me-fila'), q = el('label', 'mp-ej'), i = el('input'), nv = NIV[nivel(st)], t = ARTS[e.n][e.art].t; i.type = 'checkbox'; i.checked = x.act;
+    i.addEventListener('change', () => { guardaMemo('e:' + e.key, { x: i.checked ? 0 : 1 }); if (i.checked && k === 'huecos' && !huecosDe(e, stEj(memoRaw(), e.key)).some(h => h.length)) { abreAjuste(e, ok => { if (!ok) guardaMemo('e:' + e.key, { x: 1 }); renderHoy(); }); return; } renderHoy(); });
+    q.append(i, el('span', '', 'Art. ' + e.art + (e.ap ? '.' + e.ap : '') + (k === 'lista' ? ', ' + e.items.length + ' elementos' : '') + (k === 'huecos' ? ': «' + corta(e.ps[0].t.replace(RE_APART, '')) + '»' : t ? '. ' + t : ''))); f.append(q);
+    if (x.act && st.s) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0])); if (st.fl) f.append(el('span', 'fine', 'Te faltó: ' + st.fl.split('').join(', ')));
+    if (k === 'huecos') f.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => renderHoy()))); if (k !== 'huecos' || huecosDe(e, st).some(h => h.length)) f.append(boton('mini', 'Practicar', () => empiezaSes([x], 'Artículo ' + e.art))); det.append(f);
+  });
 }
-/* partes de las leyes de este tema que aún no has añadido, sacadas de su estructura */
+/* partes de las leyes de este tema, para crear un apartado con un toque */
 const NORMAS_TEMA = {}; NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => { (NORMAS_TEMA[z.bloque] = NORMAS_TEMA[z.bloque] || []).push(z.n); });
-const sugAb = new Set();
-async function sugiere(box, tema, vacio) {
+let sugAb = false;
+async function sugiere(box, tema) {
   const ns = NORMAS_TEMA[bloqueOf(tema)] || [], extra = tema === 'I-8' ? ['lrjsp'] : [], out = [];
   for (const n of ns.concat(extra)) { try { const e = await cargaEstr(n); await cargaNorma(n); const ts = e.titulos.filter(t => temaDeArt(n, t.desde) === tema); if (ts.length) out.push([n, ts]); } catch (e) { /* sin conexión */ } }
-  if (!box.isConnected || amb !== tema || !out.length) return;
+  if (!box.isConnected || amb !== tema || apSel || !out.length) return;
   const mis = {}; getObjetivos().forEach(o => o.arts.forEach(a => { mis[o.n + ':' + a] = 1; }));
-  box.append(titSec('Leyes de este tema')); box.append(el('p', 'fine me-sg', 'Añade solo lo que tengas que saberte. La web saca de cada parte las listas y los plazos.'));
+  const D = el('details', 'mp-sin'); D.open = sugAb; D.addEventListener('toggle', () => { sugAb = D.open; }); D.append(el('summary', '', 'Crear un apartado desde una ley'), el('p', 'fine', 'La web saca de cada parte las listas y los plazos. Elige solo lo que tengas que saberte.')); box.append(D);
   out.forEach(([n, ts]) => {
-    const d = el('details', 'me-ley1'), s = el('summary', '', zDe(n).corto); d.open = sugAb.has(n) || (vacio && out[0][0] === n); d.addEventListener('toggle', () => { if (d.open) sugAb.add(n); else sugAb.delete(n); }); d.append(s);
+    D.append(el('h3', 'mp-ley', zDe(n).corto));
     ts.forEach(t => {
-      if (t.grupos && t.grupos.length) d.append(el('p', 'me-ley-t', t.titulo));
+      if (t.grupos && t.grupos.length) D.append(el('p', 'me-ley-t', t.titulo));
       (t.grupos && t.grupos.length ? t.grupos : [t]).forEach(g => {
-        const arts = leeArts(g.desde === g.hasta ? String(g.desde) : g.desde + ' a ' + g.hasta, Object.keys(ARTS[n])).arts, es = ejsObj({ n: n, arts: arts }).filter(e => e.auto), li = es.filter(e => e.tipo === 'lista').length, ya = arts.length && arts.every(a => mis[n + ':' + a]), f = el('div', 'me-fila');
-        f.append(el('b', '', g.titulo), el('span', 'fine', (arts.length === 1 ? 'Art. ' + arts[0] : 'Arts. ' + g.desde + ' a ' + g.hasta) + '. ' + (es.length ? [li ? plural(li, 'lista', 'listas') : '', es.length - li ? plural(es.length - li, 'texto con plazos', 'textos con plazos') : ''].filter(Boolean).join(' y ') : 'Sin listas ni plazos')));
-        if (ya) f.append(el('span', 'fc-st fc-st-dominada', 'Añadido')); else f.append(boton('mini', 'Elegir artículos', () => abreObj(null, { n: n, arts: arts, tema: tema })), boton('mini azul', 'Añadir', () => { setObjetivo(null, { n: n, arts: arts, ti: g.titulo.replace(/^(?:T[íi]tulo|Cap[íi]tulo)\s+\S+?\.\s+/, ''), pac: '', tema: tema }); renderHoy(); }));
-        d.append(f);
+        const arts = leeArts(g.desde === g.hasta ? String(g.desde) : g.desde + ' a ' + g.hasta, Object.keys(ARTS[n])).arts, ya = arts.length && arts.every(a => mis[n + ':' + a]), f = el('div', 'me-fila');
+        f.append(el('b', '', g.titulo), el('span', 'fine', arts.length === 1 ? 'Art. ' + arts[0] : 'Arts. ' + g.desde + ' a ' + g.hasta));
+        if (ya) f.append(el('span', 'fc-st fc-st-dominada', 'Añadido')); else f.append(boton('mini', 'Elegir', () => abreObj(null, { n: n, arts: arts, tema: tema, ti: g.titulo.replace(/^(?:T[íi]tulo|Cap[íi]tulo|Secci[óo]n)\s+\S+?\.\s+/, '') }))); D.append(f);
       });
     });
-    box.append(d);
-  });
-}
-const abiertos = new Set();
-function tarjetaObj(o) {
-  const c = el('article', 'me-obj'), l = reune([o]), cu = cuenta(l), z = zDe(o.n), t = el('div', 'me-ot'), nEj = l.filter(x => x.tipo !== 'tj').length, nTj = l.length - nEj;
-  c.dataset.b = bloqueOf(o.tema) || z.bloque; t.append(el('h3', '', o.ti || resumeArts(o)), el('p', 'fine', [z.corto, o.ti ? resumeArts(o).replace('A', 'a') : '', o.pac || ''].filter(Boolean).join(', '))); c.append(t);
-  if (sinNorma.has(o.n)) { c.append(el('p', 'fine', 'No he podido cargar el texto de esta norma. Conéctate y recarga la página.')); return c; }
-  c.append(barra(cu), leyenda(cu)); const ac = el('div', 'tj-fila');
-  if (l.length) ac.append(boton('btn small', 'Practicar', () => empiezaSes(armaLibre(l), o.ti || resumeArts(o))));
-  const det = el('div', 'me-det hide'), bd = boton('btn small ghost', '', () => { if (abiertos.has(o.id)) abiertos.delete(o.id); else abiertos.add(o.id); ver(); });
-  const ver = () => { const on = abiertos.has(o.id); bd.textContent = on ? 'Ocultar ejercicios' : 'Ver ejercicios (' + nEj + ')'; bd.setAttribute('aria-expanded', String(on)); det.classList.toggle('hide', !on); if (on) pintaDet(det, o); };
-  ac.append(bd, boton('mini', 'Editar', () => abreObj(o)));
-  let tB = 0; const bB = boton('mini err', 'Quitar', () => { if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Quitar'; }, 3500); return; } clearTimeout(tB); delObjetivo(o.id); renderHoy(); });
-  ac.append(bB); c.append(ac); if (nTj) c.append(el('p', 'fine me-tj', 'Incluye ' + plural(nTj, 'tarjeta tuya que cita', 'tarjetas tuyas que citan') + ' estos artículos.')); c.append(det); ver(); return c;
-}
-const nombreEj = e => (e.tipo === 'hoja' ? 'Hoja en blanco: el artículo entero' : e.tipo === 'lista' ? 'Lista de ' + e.items.length : 'Texto con huecos') + (e.ap ? ', apartado ' + e.ap : '');
-const NIV = { nueva: ['Sin empezar', 'nueva'], practicada: ['Practicado', 'aprendiendo'], recordada: ['Recordado', 'dominada'] };
-function pintaDet(det, o) {
-  det.replaceChildren(el('p', 'fine', 'Lo marcado entra en tus sesiones. Lo demás está disponible: márcalo si te interesa.'));
-  const raw = memoRaw();
-  o.arts.forEach(a => {
-    const es = ejsArt(o.n, a); if (!es.length) return; const g = el('div', 'me-dg'), h = el('h4', '');
-    h.append(document.createTextNode('Artículo ' + a + (ARTS[o.n][a].t ? '. ' + ARTS[o.n][a].t : ''))); g.append(h);
-    es.forEach(e => {
-      const st = stEj(raw, e.key), f = el('div', 'me-df'), l = el('label'), x = el('input'), nv = NIV[nivel(st)]; x.type = 'checkbox'; x.checked = ejActivo(e, st);
-      x.addEventListener('change', () => { guardaMemo('e:' + e.key, { x: x.checked ? 0 : 1 }); if (x.checked && e.tipo === 'huecos' && !huecosDe(e, stEj(memoRaw(), e.key)).some(q => q.length)) { abreAjuste(e, ok => { if (!ok) guardaMemo('e:' + e.key, { x: 1 }); renderHoy(); }); return; } renderHoy(); });
-      l.append(x, el('span', '', nombreEj(e))); f.append(l);
-      if (x.checked) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0]));
-      if (st.fl) f.append(el('span', 'fine', 'Te faltó: ' + st.fl.split('').join(', ')));
-      if (e.tipo !== 'huecos' || huecosDe(e, st).some(q => q.length)) f.append(boton('mini', 'Practicar', () => empiezaSes([{ tipo: e.tipo, key: e.key, e: e }], 'Artículo ' + a)));
-      if (e.tipo === 'huecos') f.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => renderHoy())));
-      g.append(f);
-    });
-    det.append(g);
   });
 }
 
 /* ---------- configurar ---------- */
 function abreCfg() {
-  const c = cfgMe(), p = getPrefs(); cierraObj(); cierraTabla(); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-solo').checked = !c.solo;
-  const w = $('c-tip'); w.replaceChildren(); TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.checked = !c.no.includes(k); x.addEventListener('change', () => { const no = new Set(cfgMe().no); if (x.checked) no.delete(k); else no.add(k); setPref('meNo', Array.from(no)); renderHoy(); }); l.append(x, document.createTextNode(t)); w.append(l); });
-  const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); s.value = amb && amb !== 'x' ? amb : ''; $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = '';
-  $('c-form').classList.remove('hide'); $('c-form').scrollIntoView({ block: 'start' }); renderHoy(); $('c-nue').focus();
+  const c = cfgMe(), p = getPrefs(); $('c-min').value = String(minutos()); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-solo').checked = !c.solo;
+  const w = $('c-tip'); w.replaceChildren(); TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.checked = !c.no.includes(k); x.addEventListener('change', () => { const no = new Set(cfgMe().no); if (x.checked) no.delete(k); else no.add(k); setPref('meNo', Array.from(no)); }); l.append(x, document.createTextNode(t)); w.append(l); });
+  const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = '';
+  abreForm('c-form', 'c-min');
 }
-function cierraCfg() { $('c-form').classList.add('hide'); if (!ses) renderHoy(); }
-[['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => { setPref(k, f($(i).value)); renderHoy(); }));
-$('c-solo').addEventListener('change', () => { setPref('meSolo', !$('c-solo').checked); renderHoy(); });
-$('c-cerrar').addEventListener('click', cierraCfg); $('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
+$('me-cfg').addEventListener('click', abreCfg);
+[['c-min', 'meMin', v => +v], ['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => setPref(k, f($(i).value))));
+$('c-solo').addEventListener('change', () => setPref('meSolo', !$('c-solo').checked));
+$('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
 let tRei = 0; $('c-que').addEventListener('change', () => { clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; });
 $('c-rei').addEventListener('click', () => {                        // borra solo el progreso; artículos, tarjetas y huecos propios se quedan
   const a = $('c-que').value, l = a ? todoLoMio().filter(x => enAmb(x.tema, a) && x.st.s) : []; if (!l.length) { $('c-msg').textContent = a ? 'Ahí no hay progreso que reiniciar.' : 'Elige un bloque o un tema.'; return; }
@@ -660,28 +580,26 @@ $('c-rei').addEventListener('click', () => {                        // borra sol
 });
 
 /* ---------- tablas propias ---------- */
-let tabEdit = null;
-function abreTabla(t) { cierraObj(); tabEdit = t ? t.id : null; $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-tema').value = t ? t.tema || '' : amb && amb !== 'x' && /-/.test(amb) ? amb : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); $('b-form').classList.remove('hide'); $('b-form').scrollIntoView({ block: 'start' }); $('b-ti').focus(); prevTabla(); }
-function cierraTabla() { tabEdit = null; $('b-form').classList.add('hide'); }
+let tabEdit = null, tabAp = '';
+function abreTabla(t, a) { $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; const te = t ? t.tema : a ? a.tema : amb; $('b-tema').value = _temario.byId[te] ? te : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); abreForm('b-form', 'b-ti'); tabEdit = t ? t.id : null; tabAp = t ? t.ap || '' : a && a.o ? a.id : ''; prevTabla(); }
 function prevTabla() { const d = leeTabla($('b-x').value); $('b-prev').replaceChildren(); if (d) $('b-prev').append(mdHtml('| ' + [d.cab, d.cab.map(() => '---')].concat(d.filas).map(f => f.map(c => c.replace(/\|/g, '/')).join(' | ')).join(' |\n| ') + ' |', true)); }
-$('b-x').addEventListener('input', prevTabla); $('b-cancel').addEventListener('click', cierraTabla);
-$('b-del').addEventListener('click', () => { const raw = memoRaw(); raw['b:' + tabEdit] = { del: true, t: nowT() }; raw['e:tabla:' + tabEdit + ':T'] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); cierraTabla(); renderHoy(); });
+$('b-x').addEventListener('input', prevTabla);
+$('b-tema').addEventListener('change', () => { tabAp = ''; });
+$('b-del').addEventListener('click', () => { const raw = memoRaw(); raw['b:' + tabEdit] = { del: true, t: nowT() }; raw['e:tabla:' + tabEdit + ':T'] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); sal(); });
 $('b-form').addEventListener('submit', e => {
   e.preventDefault(); const ti = $('b-ti').value.trim(); if (!ti || !leeTabla($('b-x').value)) { $('b-msg').textContent = ti ? 'Necesito una fila de títulos y al menos otra fila, con dos columnas o más.' : 'Ponle un nombre a la tabla.'; return; }
-  guardaMemo('b:' + (tabEdit || nowT().toString(36)), { ti: ti, x: $('b-x').value.trim(), tema: $('b-tema').value }); cierraTabla(); renderHoy();
+  guardaMemo('b:' + (tabEdit || nowT().toString(36)), { ti: ti, x: $('b-x').value.trim(), tema: $('b-tema').value, ap: tabAp }); sal();
 });
 
-/* ---------- añadir o editar un objetivo ---------- */
-let objTemaTocado = false;
+/* ---------- crear o editar un apartado ---------- */
+let objTemaTocado = false, objMas = null;                           // objMas: datos que no están en el formulario (etiquetas que recoge)
 async function abreObj(o, pre) {
-  $('c-form').classList.add('hide'); cierraTabla(); objEdit = o ? o.id : null; const d = o || pre || {}; objTemaTocado = !!d.tema;
-  $('o-form-t').textContent = o ? 'Editar artículos' : 'Añadir artículos';
-  $('o-n').value = d.n || (d.tema && (NORMAS_TEMA[bloqueOf(d.tema)] || [])[0]) || getPrefs().meN || 'lpac'; $('o-arts').value = d.arts ? resumeArts(d).replace(/^Arts?\. /, '') : ''; $('o-ti').value = d.ti || ''; $('o-pac').value = d.pac || ''; $('o-tema').value = d.tema && _temario.byId[d.tema] ? d.tema : ''; $('o-msg').textContent = '';
-  $('o-form').classList.remove('hide'); $('o-form').scrollIntoView({ block: 'start' }); await normaObj(); $('o-arts').focus();
+  const d = o || pre || {}; objTemaTocado = !!d.tema; $('o-form-t').textContent = o ? 'Editar apartado' : 'Nuevo apartado';
+  $('o-n').value = d.n !== undefined ? d.n : d.ets ? '' : d.tema ? (NORMAS_TEMA[bloqueOf(d.tema)] || [''])[0] : getPrefs().meN || 'lpac'; $('o-arts').value = d.n && d.arts ? resumeArts(d).replace(/^Arts?\. /, '') : ''; $('o-ti').value = d.ti || ''; $('o-pac').value = d.pac || ''; $('o-tema').value = d.tema && _temario.byId[d.tema] ? d.tema : ''; $('o-msg').textContent = '';
+  abreForm('o-form', 'o-ti'); objEdit = o ? o.id : null; objMas = d.ets ? { ets: d.ets } : null; await normaObj();
 }
-function cierraObj() { objEdit = null; $('o-form').classList.add('hide'); }
 async function normaObj() {                                         // carga la norma elegida y rellena el desplegable de títulos y capítulos
-  const n = $('o-n').value, s = $('o-cap'); $('o-msg').textContent = '';
+  const n = $('o-n').value, s = $('o-cap'); $('o-msg').textContent = ''; $('o-ley').classList.toggle('hide', !n); $('o-prev').textContent = ''; if (!n) return;
   try { await cargaNorma(n); await cargaEstr(n); } catch (e) { $('o-msg').textContent = 'No he podido cargar esta norma. Comprueba la conexión.'; return; }
   if ($('o-n').value !== n) return;
   s.replaceChildren(new Option('O elige un título o capítulo', ''));
@@ -690,11 +608,11 @@ async function normaObj() {                                         // carga la 
   previoObj();
 }
 function previoObj() {
-  const n = $('o-n').value, p = $('o-prev'); if (!ARTS[n]) return null;
+  const n = $('o-n').value, p = $('o-prev'); if (!n) return { arts: [], mal: [] }; if (!ARTS[n]) return null;
   const l = leeArts($('o-arts').value, Object.keys(ARTS[n])); p.textContent = '';
   if (l.arts.length) {
     const es = ejsObj({ n: n, arts: l.arts }).filter(e => e.auto), li = es.filter(e => e.tipo === 'lista').length, tj = tjsObj({ n: n, arts: l.arts }, getTarjetas()).length;
-    p.textContent = plural(l.arts.length, 'artículo', 'artículos') + ': ' + plural(li, 'lista', 'listas') + ', ' + plural(es.length - li, 'texto con huecos', 'textos con huecos') + ' y ' + plural(tj, 'tarjeta tuya', 'tarjetas tuyas') + '.' + (l.arts.length > 30 ? ' Son muchos para un solo objetivo: mejor por capítulos.' : '');
+    p.textContent = 'De ahí salen ' + plural(li, 'lista', 'listas') + ' y ' + plural(es.length - li, 'texto con huecos', 'textos con huecos') + (tj ? ', y ' + plural(tj, 'tarjeta tuya cita', 'tarjetas tuyas citan') + ' estos artículos' : '') + '.' + (l.arts.length > 30 ? ' Son muchos artículos para un apartado: mejor por capítulos.' : '');
     if (!objTemaTocado) { const t = temaDeArt(n, l.arts[0]); $('o-tema').value = _temario.byId[t] ? t : ''; }
   }
   return l;
@@ -702,11 +620,11 @@ function previoObj() {
 $('o-n').addEventListener('change', () => { $('o-arts').value = ''; normaObj(); });
 $('o-cap').addEventListener('change', () => { if ($('o-cap').value) { $('o-arts').value = $('o-cap').value; previoObj(); } });
 $('o-arts').addEventListener('input', () => { $('o-msg').textContent = ''; $('o-cap').value = ''; previoObj(); }); $('o-tema').addEventListener('change', () => { objTemaTocado = true; });
-$('o-cancel').addEventListener('click', cierraObj);
 $('o-form').addEventListener('submit', e => {
-  e.preventDefault(); const l = previoObj(); if (!l) return;
-  if (l.mal.length || !l.arts.length) { $('o-msg').textContent = l.mal.length ? 'No encuentro en esta norma: ' + l.mal.join(', ') + '.' : 'Escribe al menos un artículo, por ejemplo: 114, 121 a 126.'; $('o-arts').focus(); return; }
-  setPref('meN', $('o-n').value); setObjetivo(objEdit, { n: $('o-n').value, arts: l.arts, ti: $('o-ti').value.trim(), pac: $('o-pac').value.trim(), tema: $('o-tema').value }); const te = $('o-tema').value; cierraObj(); if (te && te !== amb) veA(te); else { renderHoy(); window.scrollTo(0, 0); }
+  e.preventDefault(); const l = previoObj(), n = $('o-n').value, ti = $('o-ti').value.trim(); if (!l) return;
+  if (n && (l.mal.length || !l.arts.length)) { $('o-msg').textContent = l.mal.length ? 'No encuentro en esta norma: ' + l.mal.join(', ') + '.' : 'Escribe al menos un artículo, por ejemplo: 114, 121 a 126. Si no va de una ley, elige «Ninguna» en Norma.'; $('o-arts').focus(); return; }
+  if (!n && !ti) { $('o-msg').textContent = 'Ponle un nombre al apartado.'; $('o-ti').focus(); return; }
+  if (n) setPref('meN', n); const id = setObjetivo(objEdit, { n: n, arts: l.arts, ti: ti, pac: $('o-pac').value.trim(), tema: $('o-tema').value, ...(objMas || {}) }), h = hrefAp(id); cierraForm(); if (location.hash === h) { renderHoy(); window.scrollTo(0, 0); } else location.hash = h;
 });
 
 /* tabla: se ven los títulos y la primera columna; el resto se descubre de una en una */
@@ -732,8 +650,9 @@ function sesHoja(c, pie, x) {
 /* huecos escribiendo: vale la cifra o la palabra («3 meses» o «tres meses») */
 function igualHueco(a, b) { const p = Object.keys(plazosDe(a))[0], q = Object.keys(plazosDe(b))[0]; return q ? p === q && /natural/i.test(a) === /natural/i.test(b) : plano(a) === plano(b); }
 /* ---------- la sesión ---------- */
-function empiezaSes(lista, nom) { if (!lista.length) return; cierraObj(); cierraTabla(); $('c-form').classList.add('hide'); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
-function cierraSes() { ses = null; $('me-ses').classList.add('hide'); $('me-ses').replaceChildren(); $('me-hoy').classList.remove('hide'); document.body.classList.remove('me-en'); renderHoy(); window.scrollTo(0, 0); }
+function empiezaSes(lista, nom) { if (!lista.length) return; cierraForm(); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
+function quitaSes() { ses = null; $('me-ses').classList.add('hide'); $('me-ses').replaceChildren(); $('me-hoy').classList.remove('hide'); document.body.classList.remove('me-en', 'me-ancho'); }
+function cierraSes() { quitaSes(); renderHoy(); window.scrollTo(0, 0); }
 const estadoDe = x => (x.tipo === 'tj' ? getTarjetas().find(k => k.id === x.key) : stEj(memoRaw(), x.key));
 const cuando = s => { const d = Math.round((new Date(s + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / 864e5); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días'; };
 const NOTAS = [['n', 'No lo sé', 'me-no'], ['d', 'Con dudas', 'me-du'], ['s', 'Lo sé', 'me-si']];
@@ -859,9 +778,18 @@ function abreAjuste(e, fin) {
 }
 
 /* ---------- importar un archivo de tarjetas, con vista previa ---------- */
-let imp = null, impAv = false;                                      // imp = [{ p, r, et, on, dup, av, ed }]
-function abreImp() { cierraTj(); cierraLote(); imp = null; $('i-file').value = ''; $('i-msg').textContent = ''; $('i-tema').value = ''; $('i-et').value = ''; $('i-prev').replaceChildren(); $('i-ok').classList.add('hide'); $('i-form').classList.remove('hide'); $('i-form').scrollIntoView({ block: 'nearest' }); $('i-file').focus(); }
-function cierraImp() { imp = null; $('i-form').classList.add('hide'); $('i-prev').replaceChildren(); }
+let imp = null, impAv = false, impA = null, impN = '', impIgn = 0;  // imp = [{ p, r, et, on, dup, av, ed }] · impA: apartado desde el que se importa · impN: norma más citada
+function abreImp(a) { impA = a && a.id ? a : null; impN = ''; $('i-file').value = ''; $('i-msg').textContent = ''; $('i-prev').replaceChildren(); $('i-ok').classList.add('hide'); $('i-mas').classList.add('hide'); $('i-ti').value = ''; $('i-arts').value = ''; imp = null; abreForm('i-form', 'i-file'); }
+const tituloDe = f => { const s = f.replace(/\.[a-z]+$/i, '').replace(/[_-]+/g, ' ').replace(/\b(?:pac\s*\d+|flashcards?|tarjetas|corregido|notebooklm|\(\d+\)|\d+)(?=\s|$)/gi, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); };
+function destinosImp() {                                            // dónde se guardan: un apartado que ya existe o uno nuevo
+  const s = $('i-ap'), te = $('i-tema').value, os = getObjetivos().filter(o => (o.tema || '') === te); s.replaceChildren(new Option('Un apartado nuevo', 'n')); os.forEach(o => s.append(new Option(nomObj(o), o.id)));
+  if (impA && !impA.o && impA.et && (impA.tema === 'x' ? '' : impA.tema) === te) s.append(new Option(impA.ti, 'et')); s.append(new Option('Sin apartado', ''));
+  if (impA && (impA.tema === 'x' ? '' : impA.tema) === te) s.value = impA.o ? impA.id : impA.et ? 'et' : 'n';
+  else { const n = o => { const v = new Set(o.arts.map(a => o.n + ':' + a)); return imp.filter(k => citasTj(k).some(c => v.has(c))).length; }, m = os.map(o => [n(o), o.id]).sort((a, b) => b[0] - a[0])[0]; s.value = m && m[0] >= imp.length / 2 ? m[1] : 'n'; }
+  notaImp();
+}
+function notaImp() { const n = $('i-ap').value === 'n'; $('i-nuevo').classList.toggle('hide', !n); $('i-nota').textContent = n && impN ? 'Los artículos son de ' + zDe(impN).corto + ', los que más citan tus tarjetas. De ellos salen también los huecos y las listas.' : ''; }
+$('i-tema').addEventListener('change', destinosImp); $('i-ap').addEventListener('change', notaImp);
 const preg = s => plano(s);
 function miraImp() {                                                // repetidas y avisos
   const ya = new Map(getTarjetas().map(k => [preg(k.p), k])), aqui = new Set();
@@ -876,9 +804,11 @@ $('i-file').addEventListener('change', async () => {
     imp = r.filas.map(x => ({ ...x, et: (x.et || '').slice(0, 40) })); const ns = {};
     imp.forEach(k => citasTj(k).forEach(c => { const n = c.split(':')[0]; ns[n] = (ns[n] || 0) + 1; }));
     const orden = Object.keys(ns).sort((a, c) => ns[c] - ns[a]); for (const n of orden) { try { await cargaNorma(n); } catch (e) { /* sin conexión: esa norma no se comprueba */ } }
-    if (orden.length && !$('i-tema').value) { try { await cargaEstr(orden[0]); const cu = {}; imp.forEach(k => citasTj(k).filter(c => c.startsWith(orden[0] + ':')).forEach(c => { const x = temaDeArt(orden[0], c.split(':')[1]); cu[x] = (cu[x] || 0) + 1; })); const te = Object.keys(cu).sort((a, c) => cu[c] - cu[a])[0]; if (_temario.byId[te]) $('i-tema').value = te; } catch (e) { /* se elige a mano */ } }
-    miraImp(); imp.forEach(k => { k.on = !k.dup; }); impAv = false; pintaImp(r.ign);
-  } catch (e) { imp = null; $('i-prev').replaceChildren(); $('i-ok').classList.add('hide'); $('i-msg').textContent = e.message === 'apkg' ? 'Es un mazo comprimido de Anki. En Anki, exporta con «Notas en texto sin formato (.txt)» y súbelo aquí.' : 'No he encontrado tarjetas en ese archivo. Sirven CSV, TSV, TXT y JSON con pregunta y respuesta.'; }
+    impN = orden.find(n => ARTS[n]) || ''; $('i-tema').value = impA && impA.tema !== 'x' ? impA.tema : '';
+    if (impN) { const cu = {}, cl = Object.keys(ARTS[impN]), min = Math.max(2, Math.ceil(imp.length / 10)); imp.forEach(k => citasTj(k).forEach(c => { if (c.startsWith(impN + ':')) cu[c.slice(impN.length + 1)] = (cu[c.slice(impN.length + 1)] || 0) + 1; })); const arts = Object.keys(cu).filter(a => cl.includes(a) && cu[a] >= min).sort((a, b) => cl.indexOf(a) - cl.indexOf(b)); $('i-arts').value = arts.length ? resumeArts({ n: impN, arts: arts }).replace(/^Arts?\. /, '') : ''; }
+    $('i-ti').value = tituloDe(f.name); if (orden.length && !$('i-tema').value) { try { await cargaEstr(orden[0]); const cu = {}; imp.forEach(k => citasTj(k).filter(c => c.startsWith(orden[0] + ':')).forEach(c => { const x = temaDeArt(orden[0], c.split(':')[1]); cu[x] = (cu[x] || 0) + 1; })); const te = Object.keys(cu).sort((a, c) => cu[c] - cu[a])[0]; if (_temario.byId[te]) $('i-tema').value = te; } catch (e) { /* se elige a mano */ } }
+    miraImp(); imp.forEach(k => { k.on = !k.dup; }); impAv = false; $('i-mas').classList.remove('hide'); destinosImp(); pintaImp(r.ign);
+  } catch (e) { imp = null; $('i-prev').replaceChildren(); $('i-ok').classList.add('hide'); $('i-mas').classList.add('hide'); $('i-msg').textContent = e.message === 'apkg' ? 'Es un mazo comprimido de Anki. En Anki, exporta con «Notas en texto sin formato (.txt)» y súbelo aquí.' : 'No he encontrado tarjetas en ese archivo. Sirven CSV, TSV, TXT y JSON con pregunta y respuesta.'; }
 });
 function pintaImp(ign) {
   const w = $('i-prev'); w.replaceChildren(); const dup = imp.filter(k => k.dup).length, av = imp.filter(k => k.av.length).length;
@@ -899,16 +829,17 @@ function pintaImp(ign) {
   $('i-ok').classList.remove('hide'); cuentaImp();
 }
 function cuentaImp() { const n = imp.filter(k => k.on).length; $('i-ok').textContent = 'Guardar ' + plural(n, 'tarjeta', 'tarjetas'); $('i-ok').disabled = !n; }
-$('t-imp').addEventListener('click', abreImp); $('i-cancel').addEventListener('click', cierraImp);
+$('t-imp').addEventListener('click', () => abreImp(null));
 $('i-form').addEventListener('submit', e => {
   e.preventDefault(); if (!imp) { $('i-msg').textContent = 'Elige primero un archivo.'; return; } if (imp.some(k => k.ed)) { $('i-msg').textContent = 'Tienes una tarjeta a medio editar: pulsa «Listo».'; return; }
-  const l = imp.filter(k => k.on), tema = $('i-tema').value, et = normEt($('i-et').value).slice(0, 40); if (!l.length) return;
-  l.forEach(k => setTarjeta(null, { p: k.p, r: k.r, tema: tema, et: et || k.et }));
-  const cu = {}; l.forEach(k => citasTj(k).forEach(c => { cu[c] = (cu[c] || 0) + 1; })); const ns = {}; Object.keys(cu).forEach(c => { const i = c.indexOf(':'), n = c.slice(0, i), a = c.slice(i + 1); if (ARTS[n] && ARTS[n][a] && cu[c] >= Math.min(2, l.length)) (ns[n] = ns[n] || []).push(a); });
-  const n = Object.keys(ns).sort((a, b) => ns[b].length - ns[a].length)[0]; cierraImp(); est = null; renderTarjetas();
-  const m = $('t-rep'); m.classList.remove('hide'); m.replaceChildren(el('p', 'fc-msg', (l.length === 1 ? 'Se ha guardado 1 tarjeta.' : 'Se han guardado ' + l.length + ' tarjetas.') + (n ? ' ¿Quieres memorizar también los artículos que citan?' : ''))); const ac = el('div', 'fc-fin-ac');
-  if (n) { const cl = Object.keys(ARTS[n]), arts = ns[n].sort((a, b) => cl.indexOf(a) - cl.indexOf(b)); ac.append(boton('btn small', 'Añadir esos artículos', () => { m.classList.add('hide'); m.replaceChildren(); irA('hoy'); setTimeout(() => abreObj(null, { n: n, arts: arts, tema: tema }), 60); })); }
-  ac.append(boton('btn small ghost', 'Cerrar', () => { m.classList.add('hide'); m.replaceChildren(); })); m.append(ac); m.scrollIntoView({ block: 'nearest' });
+  const l = imp.filter(k => k.on), tema = $('i-tema').value; let ap = $('i-ap').value, et = ''; if (!l.length) return;
+  if (ap === 'n') {
+    const ti = $('i-ti').value.trim(), tx = $('i-arts').value.trim(), r = impN && tx ? leeArts(tx, Object.keys(ARTS[impN])) : { arts: [], mal: [] };
+    if (!ti) { $('i-msg').textContent = 'Ponle un nombre al apartado.'; $('i-ti').focus(); return; } if (r.mal.length) { $('i-msg').textContent = 'No encuentro en ' + zDe(impN).corto + ': ' + r.mal.join(', ') + '.'; $('i-arts').focus(); return; }
+    ap = setObjetivo(null, { n: r.arts.length ? impN : '', arts: r.arts, ti: ti, pac: '', tema: tema });
+  } else if (ap === 'et') { ap = ''; et = impA.et; }
+  l.forEach(k => setTarjeta(null, { p: k.p, r: k.r, tema: tema, et: et || normEt(k.et || ''), ap: ap })); sal();
+  avisa(l.length === 1 ? 'Se ha guardado 1 tarjeta.' : 'Se han guardado ' + l.length + ' tarjetas.'); if (ap) location.hash = hrefAp(ap);
 });
 $('t-exp').addEventListener('click', () => {                        // las que se ven con los filtros puestos; se puede abrir en Excel o importar en Anki
   const l = filtraTj(getTarjetas()), q = s => '"' + String(s || '').replace(/"/g, '""') + '"'; if (!l.length) return;
@@ -918,8 +849,8 @@ $('t-exp').addEventListener('click', () => {                        // las que s
 async function init() {
   await loadTemario(); ['t-tema', 't-tema2', 'i-tema', 'o-tema', 'b-tema'].forEach(i => opcionesTema($(i))); ['t-p', 't-r'].forEach(montaFormato);
   NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => $('o-n').append(new Option(z.corto, z.n)));
-  const carga = async () => { for (const n of new Set(getObjetivos().map(o => o.n))) { try { await cargaNorma(n); sinNorma.delete(n); } catch (e) { sinNorma.add(n); } } };
+  const carga = async () => { for (const n of new Set(getObjetivos().map(o => o.n).filter(Boolean))) { try { await cargaNorma(n); sinNorma.delete(n); } catch (e) { sinNorma.add(n); } } };
   await carga(); ruta();
-  if (getToken()) { const r = await syncNow(); if (r.cambioLocal) { await carga(); if (!ses && !est && $('o-form').classList.contains('hide') && $('i-form').classList.contains('hide') && $('t-form').classList.contains('hide') && $('t-form2').classList.contains('hide')) ruta(); } }
+  if (getToken()) { const r = await syncNow(); if (r.cambioLocal) { await carga(); if (!ses && !hayForm()) refresca(); } }
 }
 init();
