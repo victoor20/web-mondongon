@@ -1595,7 +1595,8 @@ html.anim-hoja .textLayer{visibility:hidden}
 .tj-leyenda{display:grid;gap:.45rem;margin:.5rem 0 .8rem;padding:0;list-style:none;font-size:.9rem}
 .tj-leyenda .fc-st{margin-right:.5rem}
 .tj-d{margin:-.35rem 0 .8rem;font-size:.9rem;color:var(--muted)}
-#panel-tarjetas .fc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+#panel-tarjetas .fc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:560px){#panel-tarjetas .fc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#t-rep .fc-g .fc-cara{min-height:min(17rem,42vh);max-height:50vh;padding:1.1rem 1.2rem}#t-rep .fc-ctl{gap:.45rem}#t-rep .fc-no,#t-rep .fc-si,#t-rep .fc-du{padding:0 .8rem}}
 #panel-tarjetas .fc-stats .est-h{padding:.7rem 1rem;border:1px solid var(--linea);border-radius:12px;background:var(--hoja)}
 .tj-listacab{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:1.5rem 0 .7rem}
 .tj-listacab .tj-t{margin:0}
@@ -1669,6 +1670,25 @@ html.anim-hoja .textLayer{visibility:hidden}
 .mp-cab.ap{padding-bottom:1.3rem;border-bottom:4px solid var(--bc,var(--linea2))}
 .mp-ap-s{margin:.3rem 0 0;color:var(--muted);font-size:.92rem;line-height:1.4}
 .mp-fil{display:flex;flex-wrap:wrap;gap:.8rem}
+.mp-tj{display:flex;align-items:center;gap:1rem;margin:0 0 1.1rem;padding:1rem 1.2rem;border:1px solid var(--linea);border-left:5px solid var(--azul);border-radius:14px;background:var(--hoja);color:var(--tinta);text-decoration:none;box-shadow:var(--sombra)}
+.mp-tj .mp-ic{flex:none;width:2.4rem;height:2.4rem;color:var(--azul)}
+.mp-tj .mp-ic svg{width:100%;height:100%}
+.mp-tj-t{display:flex;flex:1;flex-direction:column;min-width:0}
+.mp-tj-t b{font:800 1.3rem/1.2 var(--display)}
+.mp-tj-t span{color:var(--muted);font-size:.92rem}
+.mp-tj-ir{font-weight:600;color:var(--azul)}
+.mp-tj:hover{border-color:var(--azul)}
+#panel-tarjetas.en-estudio>:not(#t-rep):not(nav){display:none}
+.mp-leyf{margin:.6rem 0 0;font-size:.9rem}
+.mp-leyf summary{cursor:pointer;color:var(--azul);font-weight:600}
+.mp-leyf p{margin:.5rem 0 .4rem;padding:.5rem .8rem;border-left:3px solid var(--linea2);line-height:1.5;white-space:pre-line}
+.mp-como ol{margin:.6rem 0 0;padding-left:1.3rem;line-height:1.55}
+.mp-como li{margin:0 0 .4rem}
+.mp-cot{margin:1.2rem 0 0}
+.mp-ya-r{margin:0 0 .6rem;text-align:center;font-size:.88rem;color:var(--muted)}
+.me-nota.antes{outline:2px solid var(--azul);outline-offset:2px}
+.mp-aviso.flota{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:1rem;width:max-content;max-width:calc(100% - 2rem);box-shadow:var(--sombra)}
+.mp-aviso.flota.hide{display:none}
 .mp-fil select{flex:1 1 16rem;width:auto;min-width:0;max-width:32rem}
 .mp-aps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:.9rem}
 .mp-ap{display:flex;flex-direction:column;padding:1.15rem 1.25rem 1.2rem;border:1px solid var(--linea);border-radius:16px;background:var(--hoja);color:inherit;text-decoration:none;transition:border-color .15s}

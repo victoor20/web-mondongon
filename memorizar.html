@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261280"></script>
+<script src="puerta.js?v=20261281"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261280">
+<link rel="stylesheet" href="style.css?v=20261281">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
@@ -50,6 +50,13 @@
       <p class="fine mp-fd" id="g-sub"></p>
       <section id="g-uno" class="mp-paso">
         <h3>1. Copia el prompt y pégalo en ChatGPT</h3>
+        <div id="g-ley" class="hide">
+          <label class="bf-f">Ley <select id="g-z"><option value="">Ninguna: pegaré mi texto</option></select></label>
+          <div class="bf-fila">
+            <label class="bf-f">Artículos <input type="text" id="g-za" placeholder="24, 25, 121 a 126"></label>
+            <label class="bf-f">PAC (opcional) <input type="text" id="g-zp" maxlength="30" placeholder="PAC 7"></label>
+          </div>
+        </div>
         <label class="bf-f">Qué quieres en concreto (opcional) <textarea id="g-ind" rows="2" placeholder="Céntrate en los plazos y en las excepciones"></textarea></label>
         <div class="bf-fila">
           <label class="bf-f">Cuántos ejercicios, como máximo <select id="g-n"><option value="8">8</option><option value="12">12</option><option value="15" selected>15</option><option value="20">20</option></select></label>
@@ -111,6 +118,7 @@
         <div class="tj-fila"><select id="c-que" aria-label="Qué progreso reiniciar"></select><button type="button" class="btn small cancelar" id="c-rei">Reiniciar</button><button type="button" class="btn small ghost" id="c-copia">Guardar una copia antes</button></div>
         <p class="bib-msg" id="c-msg" role="status"></p>
       </details>
+      <details class="mp-sin"><summary id="c-pap-n">Papelera</summary><div id="c-pap"></div></details>
       <div class="bf-ac"><button type="button" class="btn" id="c-cerrar">Listo</button></div>
     </form>
     <form id="t-form" class="bib-form hide" autocomplete="off">
@@ -159,7 +167,21 @@
   <div id="me-ses" class="hide"></div>
   <div id="panel-tarjetas" class="hide">
     <nav class="mp-migas" aria-label="Estás en"><a href="#hoy">Memorizar</a></nav>
-    <div class="pagehead"><h1 class="titular">Todas tus tarjetas</h1><p class="entradilla">Para buscar, corregir o borrar. Para estudiarlas, entra en su apartado.</p></div>
+    <div class="pagehead"><h1 class="titular">Tarjetas</h1><p class="entradilla">Estudia, crea, busca y corrige. Son las mismas que salen en cada apartado.</p></div>
+    <div id="t-stats" class="est-hs fc-stats hide"></div>
+    <section class="tj-panel tj-estudiar hide" id="t-estudiar" aria-labelledby="tj-est-t">
+      <h2 class="tj-t" id="tj-est-t">Estudiar</h2>
+      <div class="tj-fila">
+        <button type="button" class="btn small" id="t-repasar">Estudiar hoy</button>
+        <button type="button" class="btn small ghost" id="t-todas">Estudiar todas</button>
+        <button type="button" class="btn small ghost" id="t-dif">Difíciles</button>
+      </div>
+      <div class="fc-ops">
+        <label class="fc-op"><input type="checkbox" id="t-azar"> Orden aleatorio</label>
+        <label class="fc-op"><input type="checkbox" id="t-inv"> Mostrar primero la respuesta</label>
+      </div>
+    </section>
+    <div id="t-rep" class="fc-estudio hide"></div>
     <div class="tj-fila mp-tjb">
       <button type="button" class="btn small" id="t-nueva">Nueva tarjeta</button>
       <button type="button" class="btn small ghost" id="t-imp">Importar archivo</button>
@@ -176,9 +198,9 @@
     <div id="t-lista"></div>
   </div>
 </div>
-<script src="app.js?v=20261280"></script>
-<script src="vistas.js?v=20261280"></script>
-<script src="memorizar.js?v=20261280"></script>
-<script src="temporizador.js?v=20261280"></script>
+<script src="app.js?v=20261281"></script>
+<script src="vistas.js?v=20261281"></script>
+<script src="memorizar.js?v=20261281"></script>
+<script src="temporizador.js?v=20261281"></script>
 </body>
 </html>

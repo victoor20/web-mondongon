@@ -181,21 +181,21 @@ const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { co
 const tjCifras = (cont, pares) => { cont.replaceChildren(); pares.forEach(([n, v]) => { const c = el('div', 'est-h'); c.append(el('b', '', String(v)), el('span', '', n)); cont.append(c); }); };
 
 /* la tarjeta: delante la pregunta, detrás la respuesta; al tocarla (o con espacio) da la vuelta */
-function carta(k) {
-  const c = el('div', 'fc');
+function carta(k, grande) {
+  const inv = grande && $('t-inv').checked, c = el('div', 'fc' + (grande ? ' fc-g' : ''));
   c.dataset.b = bloqueOf(k.tema) || 'x'; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-pressed', 'false');
   const cara = (cls, lado, txt, pista) => {
     const f = el('div', 'fc-cara ' + cls), cab = el('div', 'fc-cab');
     cab.append(el('span', 'fc-lado', lado)); if (k.et) cab.append(el('span', 'fc-et', k.et));
     const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true, normaTj(k))); f.append(cab, tx); if (pista) f.append(el('span', 'fc-pista', pista)); return f;
   };
-  const a = cara('fc-frente', 'Pregunta', k.p, 'Toca para girar');
-  const b = cara('fc-dorso', 'Respuesta', k.r, ''), int = el('div', 'fc-int');
+  const a = cara('fc-frente', inv ? 'Respuesta' : 'Pregunta', inv ? k.r : k.p, grande ? 'Toca la tarjeta o pulsa espacio para girarla' : 'Toca para girar');
+  const b = cara('fc-dorso', inv ? 'Pregunta' : 'Respuesta', inv ? k.p : k.r, ''), int = el('div', 'fc-int');
   b.setAttribute('aria-hidden', 'true'); int.append(a, b); c.append(int);
   const gira = () => { const v = c.classList.toggle('vuelta'); c.setAttribute('aria-pressed', v ? 'true' : 'false'); a.setAttribute('aria-hidden', v ? 'true' : 'false'); b.setAttribute('aria-hidden', v ? 'false' : 'true'); };
   c.addEventListener('click', gira);
   c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); gira(); } });
-  return c;
+  c.gira = gira; return c;
 }
 
 const TJ_UI = 'ma2_tjui';                                          // temas abiertos y bloques cerrados; solo en este dispositivo
@@ -220,7 +220,11 @@ function renderTarjetas() {
   const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
   ets.forEach(e => fe.append(new Option(e + ' (' + todas.filter(k => (k.et || '') === e).length + ')', e)));
   fe.value = tjEtq;
-  const vis = filtraTj(todas);
+  const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dif = vis.filter(esDificil).length;
+  $('t-repasar').textContent = pend ? 'Estudiar hoy (' + pend + ')' : 'Estudiar hoy'; $('t-todas').textContent = vis.length ? 'Estudiar todas (' + vis.length + ')' : 'Estudiar todas';
+  $('t-repasar').disabled = $('t-todas').disabled = !vis.length; $('t-dif').textContent = dif ? 'Difíciles (' + dif + ')' : 'Difíciles'; $('t-dif').disabled = !dif;
+  const cif = $('t-stats'); cif.classList.toggle('hide', !todas.length); tjCifras(cif, [['Tarjetas', vis.length], ['Para hoy', pend], ['Dominadas', vis.filter(k => tjEstado(k) === 'dominada').length], ['Difíciles', dif]]);
+  $('t-estudiar').classList.toggle('hide', !todas.length);
   $('t-listacab').classList.toggle('hide', !todas.length);
   if (!todas.length) {
     const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Todavía no tienes tarjetas'), el('p', '', 'Crea una con «Nueva tarjeta» o importa un archivo CSV. Cada tarjeta tiene la pregunta delante y la respuesta detrás: pruébate, gírala y marca si la sabías. Las que fallas vuelven antes. Se sincronizan entre tus dispositivos.')); box.append(v); return;
@@ -234,7 +238,7 @@ function renderTarjetas() {
     const g = el('details', 'nt-g fc-tm'), tt = _temario.byId[t], h = el('summary', 'notas-t nt-sum');
     g.dataset.b = bq; g.dataset.t = t; g.open = activo || tjAb.has(t);
     if (tt) h.append(el('span', 'notas-cod', codigoTema(t)), el('span', 'notas-nom', tt.corto)); else h.append(el('span', 'notas-nom', 'En general'));
-    h.append(prog(l), el('span', 'notas-n', resumen(l)));
+    h.append(botonEst(l, 'Estudiar tema'), prog(l), el('span', 'notas-n', resumen(l)));
     h.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (g.open) tjAb.add(t); else tjAb.delete(t); tjGuardaUi(); } etiquetaAbrir(); }, 0));
     const gr = el('div', 'fc-grid'); l.forEach(k => gr.append(itemTj(k)));
     g.append(h, gr); return g;
@@ -244,7 +248,7 @@ function renderTarjetas() {
     const B = el('details', 'fc-bq'), s = el('summary', 'fc-bq-sum'), cu = el('div', 'fc-bq-cuerpo');
     B.dataset.b = bq.id; B.dataset.bq = bq.id; B.open = activo || !tjCe.has(bq.id);
     s.append(el('span', 'fc-bq-cod', 'Bloque ' + bq.id), el('span', 'fc-bq-nom', bq.titulo));
-    s.append(prog(todas), el('span', 'notas-n', resumen(todas)));
+    s.classList.add('con-est'); const be = botonEst(todas, 'Estudiar bloque'); be.classList.add('fc-bq-est'); s.append(be, prog(todas), el('span', 'notas-n', resumen(todas)));
     s.addEventListener('click', () => setTimeout(() => { if (!tjActivo()) { if (B.open) tjCe.delete(bq.id); else tjCe.add(bq.id); tjGuardaUi(); } }, 0));
     temas.forEach(t => cu.append(grupoTema(t, porB[bq.id][t], bq.id)));
     B.append(s, cu); box.append(B);
@@ -252,6 +256,7 @@ function renderTarjetas() {
   if (porB.x) Object.keys(porB.x).forEach(t => box.append(grupoTema(t, porB.x[t], 'x')));
   etiquetaAbrir();
 }
+function botonEst(l, txt) { const b = el('button', 'btn small fc-est', txt); b.type = 'button'; b.title = txt + ' (' + l.length + ')'; b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); empieza(l.map(k => k.id)); }); return b; }
 function itemTj(k) {
   const w = el('div', 'fc-item'), m = el('div', 'fc-meta'), e = tjEstado(k);
   m.append(el('span', 'fc-st fc-st-' + e, ESTADO_TX[e]), el('span', '', e === 'nueva' ? 'Sin repasar' : tarjetaToca(k) ? 'Toca hoy' : 'Próximo repaso: ' + fechaCorta(k.s)));
@@ -261,11 +266,7 @@ function itemTj(k) {
   bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); refresca(); });
   bE.type = 'button'; bB.type = 'button';
   bE.addEventListener('click', () => abreTj(k));
-  let tB = 0;
-  bB.addEventListener('click', () => {
-    if (!tB) { bB.textContent = '¿Seguro? Pulsa otra vez'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Borrar'; }, 3500); return; }
-    clearTimeout(tB); delTarjeta(k.id); refresca();
-  });
+  confirma(bB, '¿Seguro? Pulsa otra vez', () => { tira('tj', k.id); quitaEst(k.id); refresca(); });
   ac.append(bE, bD, bB); w.append(carta(k), m, ac); return w;
 }
 
@@ -278,17 +279,17 @@ const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'bu
 const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form'];
 const hayForm = () => FORMS.some(f => !$(f).classList.contains('hide'));
 function abreForm(id, foco) { if (!hayForm()) yForm = window.scrollY; FORMS.forEach(f => $(f).classList.toggle('hide', f !== id)); document.body.classList.add('me-form'); window.scrollTo(0, 0); if (foco) $(foco).focus({ preventScroll: true }); }
-function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; proEdit = null; $('g-prev').replaceChildren(); }
+function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
 function sal() { cierraForm(); refresca(); window.scrollTo(0, yForm); }
 function refresca() { if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy(); }
 let tAv = 0;
-function avisa(t) { const a = $('me-aviso'); a.textContent = t; a.classList.remove('hide'); clearTimeout(tAv); tAv = setTimeout(() => a.classList.add('hide'), 6000); }
+function avisa(t, deshaz) { const a = $('me-aviso'); a.textContent = t; if (deshaz) a.append(boton('btn small', 'Deshacer', deshaz)); a.classList.toggle('flota', !!deshaz); a.classList.remove('hide'); clearTimeout(tAv); tAv = setTimeout(() => a.classList.add('hide'), deshaz ? 10000 : 6000); }
 function ruta() {
   let h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) { h = ''; }
   const m = /^(b|t|a)\/(.+)$/.exec(h), antes = amb + '/' + apSel + '/' + tab; tab = h === 'tarjetas' ? h : 'hoy'; amb = ''; apSel = '';
   if (m && m[1] === 'a') apSel = m[2]; else if (m && (m[2] === 'x' || (m[1] === 'b' ? _temario.bloques.some(b => b.id === m[2]) : !!_temario.byId[m[2]]))) amb = m[2];
-  if (hayForm()) cierraForm(); if (ses) quitaSes();
-  $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy');
+  if (hayForm()) cierraForm(); if (ses) quitaSes(); if (est) quitaEstudio();
+  $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy'); if (tab === 'tarjetas') $('me-cabeza').classList.add('hide');
   refresca(); if (antes !== amb + '/' + apSel + '/' + tab) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', ruta);
@@ -454,6 +455,8 @@ function vistaInicio(box, aps) {
   else if (!s1.length) iz.append(el('h2', 'mp-hoy-t', 'Hoy ya está todo'), el('p', 'mp-hoy-d', 'No te queda ningún repaso. Si quieres seguir, entra en cualquier apartado y practica.'));
   else iz.append(el('p', 'mp-hoy-r', 'Hoy te toca'), el('h2', 'mp-hoy-t', plural(s1.length, 'ejercicio', 'ejercicios')), el('p', 'mp-hoy-d', [rep ? plural(rep, 'repaso', 'repasos') : '', nue ? plural(nue, 'nuevo', 'nuevos') : ''].filter(Boolean).join(' y ') + ', unos ' + plural(mins(s1), 'minuto', 'minutos')), boton('btn mp-ya', 'Empezar', () => empiezaSes(s1, 'Sesión de hoy')));
   h.append(iz); if (todo.some(x => x.st.s)) h.append(semana(todo)); box.append(h);
+  const tj = getTarjetas(), hoyTj = tj.filter(tarjetaToca).length, at = el('a', 'mp-tj'); at.href = '#tarjetas'; at.append(icono(TIPOS_ME[0][3]));
+  const tt = el('span', 'mp-tj-t'); tt.append(el('b', '', 'Tarjetas'), el('span', '', tj.length ? plural(tj.length, 'tarjeta', 'tarjetas') + (hoyTj ? ', ' + hoyTj + ' para hoy' : '') : 'Crea, importa y estudia tus tarjetas')); at.append(tt, el('span', 'mp-tj-ir', 'Abrir')); box.append(at);
   let u = ''; try { u = localStorage.getItem(ULT) || ''; } catch (e) { /* sin almacenamiento */ } const ua = aps.find(a => a.id === u);
   if (ua) { const f = el('a', 'mp-sigue'); f.href = hrefAp(ua.id); f.dataset.b = bloqueOf(ua.tema) || 'x'; f.append(el('span', '', 'Lo último que abriste'), el('b', '', ua.ti), el('span', 'mp-cod', ua.tema === 'x' ? '' : codigoTema(ua.tema))); box.append(f); }
   box.append(el('h2', 'mp-h2', 'Bloques')); const g = el('div', 'mp-bloques');
@@ -464,7 +467,7 @@ function vistaInicio(box, aps) {
   };
   _temario.bloques.forEach(b => { const x = aps.filter(a => bloqueOf(a.tema) === b.id); pon(b.id, b.id, b.titulo, enSesion(x), x.length); });
   const x = aps.filter(a => a.tema === 'x'); if (x.length) pon('x', '?', 'Sin tema', enSesion(x), x.length);
-  box.append(g); if (getTarjetas().length) { const p = el('p', 'mp-pie'), t = el('a', '', 'Buscar entre todas tus tarjetas'); t.href = '#tarjetas'; p.append(t); box.append(p); }
+  box.append(g);
 }
 function semana(l) {                                                // repasos de los próximos 7 días, cada tramo con el color de su bloque
   const d = el('div', 'mp-sem'), g = el('div', 'mp-sem-g'), hoy = new Date(), dias = []; g.setAttribute('role', 'img');
@@ -478,7 +481,7 @@ function vistaBloque(box, aps) {                                    // un bloque
   cab.dataset.b = bq ? bq.id : 'x'; box.append(esT && bq ? migas(['Bloque ' + bq.id, '#b/' + bq.id]) : migas()); cab.append(el('span', 'mp-rn', bq ? bq.id : '?')); const tx = el('div', 'mp-cab-t'); tx.append(el('p', 'mp-cod', bq ? 'Bloque ' + bq.id : ''), el('h1', '', bq ? bq.titulo : 'Sin tema')); cab.append(tx); box.append(cab);
   const f = el('div', 'mp-fil');
   if (bq) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + bq.id); s.append(new Option('Todos los temas', bq.id)); temasConGeneral(bq).forEach(t => { const n = aps.filter(a => a.tema === t.id).length; s.append(new Option(codigoTema(t.id) + ': ' + t.corto + (n ? ' (' + n + ')' : ''), t.id)); }); s.value = amb; s.addEventListener('change', () => veA(s.value)); f.append(s); }
-  const s1 = armaSesion(l, minutos(), nuevosQuedan(enSesion(aps))), ls = s1.length ? s1 : armaLibre(l); if (l.length) f.append(boton('btn', 'Practicar ' + (!bq ? 'todo' : esT ? 'el tema' : 'el bloque') + ' (' + ls.length + ')', () => empiezaSes(ls, !bq ? 'Sin tema' : esT ? temaLabel(amb) : 'Bloque ' + bq.id))); if (esT && bq) f.append(boton('btn ghost', 'Pegar material', () => abreMat(null, amb))); box.append(f);
+  const s1 = armaSesion(l, minutos(), nuevosQuedan(enSesion(aps))), ls = s1.length ? s1 : armaLibre(l); if (l.length) f.append(boton('btn', 'Practicar ' + (!bq ? 'todo' : esT ? 'el tema' : 'el bloque') + ' (' + ls.length + ')', () => empiezaSes(ls, !bq ? 'Sin tema' : esT ? temaLabel(amb) : 'Bloque ' + bq.id))); if (esT && bq) f.append(boton(l.length ? 'btn ghost' : 'btn', 'Preparar con ChatGPT', () => abreMat(null, amb))); box.append(f); if (esT && bq) box.append(comoSeHace());
   if (esT) {
     if (bq) box.append(el('h2', 'mp-h2', _temario.byId[amb].corto)); box.append(rejilla(mios, amb));
     if (bq) { const ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); box.append(e); } const sg = el('div'); box.append(sg); sugiere(sg, amb); }
@@ -517,17 +520,19 @@ function vistaAp(box, a) {
     const ac = el('div', 'mp-modo-b'), pr = boton('btn small', 'Practicar', () => empiezaSes(armaLibre(x), a.ti + ': ' + t.toLowerCase())); pr.disabled = !x.length; pr.setAttribute('aria-label', 'Practicar ' + t.toLowerCase()); ac.append(ver, pr); r.append(ac); f.append(r, det); w.append(f); pinta();
   });
   box.append(w); if (!hay) w.append(el('p', 'mp-vacio', 'Este apartado está vacío. Pulsa «Preparar con ChatGPT», añade tú el material o edítalo para indicar sus artículos: la web saca de ellos los huecos y las listas.'));
+  const cot = panelCoteja(a); if (cot) box.append(cot);
   const pie = el('div', 'mp-ac'), menu = (t, ops) => { const d = el('details', 'mp-menu'), q = el('div'); d.append(el('summary', 'btn small ghost', t)); ops.forEach(o => q.append(o)); d.append(q); return d; };
   pie.append(boton('btn small', 'Preparar con ChatGPT', () => abreMat(a)));
+  if (a.l.length) pie.append(boton('btn small ghost', 'Revisar con ChatGPT', () => abreMat(a, '', true)));
   pie.append(menu('Añadir material', [boton('', 'Importar tarjetas de un archivo', () => abreImp(a)), boton('', 'Pegar varias tarjetas', () => abreLote(a)), boton('', 'Escribir una tarjeta', () => abreTj(null, a)), boton('', 'Escribir huecos, una lista o una hoja', () => abrePropio(null, a)), boton('', 'Pegar una tabla', () => abreTabla(null, a))]));
   if (a.o) {
     const ops = [el('p', 'fine', 'Qué entra al practicar todo mezclado y en la sesión de cada día')];
     TIPOS_ME.forEach(([k, t]) => { if (!a.l.some(x => x.tipo === k)) return; const q = el('label'), x = el('input'); x.type = 'checkbox'; x.checked = !(a.o.no || []).includes(k) && (k !== 'hoja' || !!a.o.hoja || a.l.some(y => y.tipo === 'hoja' && y.on)); x.addEventListener('change', () => { const no = new Set(a.o.no || []); if (x.checked) no.delete(k); else no.add(k); a.o.no = Array.from(no); const p = { no: a.o.no }; if (k === 'hoja') p.hoja = a.o.hoja = x.checked ? 1 : 0; guardaMemo('o:' + a.id, p); cfgAb = true; renderHoy(); cfgAb = false; }); q.append(x, document.createTextNode(t)); ops.push(q); });
-    ops.push(boton('', 'Cambiar nombre, tema o artículos', () => abreObj(a.o))); let tB = 0;
-    const bB = boton('ko', 'Quitar este apartado', () => { if (!tB) { bB.textContent = '¿Seguro? Tus tarjetas no se borran'; tB = setTimeout(() => { tB = 0; bB.textContent = 'Quitar este apartado'; }, 4000); return; } clearTimeout(tB); const t = a.tema; delObjetivo(a.id); veA(t); }); ops.push(bB);
+    ops.push(boton('', 'Cambiar nombre, tema o artículos', () => abreObj(a.o)));
+    const bB = boton('ko', 'Quitar este apartado', () => {}); confirma(bB, '¿Seguro? Tus tarjetas no se borran', () => { const t = a.tema; tira('o', a.id); veA(t); }); ops.push(bB);
     const m = menu('Configurar apartado', ops); m.open = cfgAb; pie.append(m);
   } else if (a.et) pie.append(boton('btn small ghost', 'Cambiar nombre o añadir artículos', () => abreObj(null, { ti: a.ti, tema: a.tema === 'x' ? '' : a.tema, ets: [a.et] })));
-  box.append(pie);
+  box.append(pie, comoSeHace());
 }
 let cfgAb = false;                                                  // al marcar una casilla se repinta la pantalla: el menú sigue abierto
 document.addEventListener('click', e => { document.querySelectorAll('.mp-menu[open]').forEach(d => { if (!d.contains(e.target) && e.target.isConnected) d.open = false; }); });
@@ -617,7 +622,7 @@ let proEdit = null, proAp = '';
 const AYP = { huecos: 'Escribe el texto y pon entre [[ ]] lo que quieras tapar. También puedes seleccionarlo y pulsar «Tapar lo seleccionado».', lista: 'Un elemento por línea. Si usas mnemotecnia, pon delante la letra: «G: Miembros y órganos del Gobierno».', hoja: 'El texto con el que compararás lo que escribas de memoria. Si pones algo entre [[ ]], la web comprobará si lo has incluido.' };
 function pintaPro() { const k = $('p-k').value; $('p-ay').textContent = AYP[k]; $('p-mn-c').classList.toggle('hide', k !== 'lista'); $('p-tapa').classList.toggle('hide', k === 'lista'); }
 function abrePropio(e, a) {
-  $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); $('p-del').textContent = 'Borrar'; pintaPro();
+  $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); repPd(); pintaPro();
   abreForm('p-form', 'p-ti'); proEdit = e || null; proAp = e ? e.apId : a && a.o ? a.id : ''; $('p-form').dataset.tema = e ? e.tema : a && a.tema !== 'x' ? a.tema : '';
 }
 $('p-k').addEventListener('change', pintaPro);
@@ -626,8 +631,6 @@ $('p-form').addEventListener('submit', ev => {
   ev.preventDefault(); const it = { tipo: $('p-k').value, ti: $('p-ti').value.trim(), x: $('p-x').value.trim(), mn: $('p-k').value === 'lista' ? $('p-mn').value.trim() : '', pi: limpiaPi($('p-pi').value.split('\n')) }, er = fallaMat(it); if (er) { $('p-msg').textContent = er; return; }
   guardaMemo('p:' + (proEdit ? proEdit.id : nuevoId()), { k: it.tipo, ti: it.ti, x: it.x, mn: it.mn, pi: it.pi, tema: $('p-form').dataset.tema, ap: proAp, ...(proEdit ? {} : { cr: nowT() }) }); sal();
 });
-let tPd = 0; $('p-del').addEventListener('click', () => { if (!tPd) { $('p-del').textContent = '¿Seguro? Pulsa otra vez'; tPd = setTimeout(() => { tPd = 0; $('p-del').textContent = 'Borrar'; }, 4000); return; } clearTimeout(tPd); tPd = 0; borraPropio(proEdit.id); sal(); });
-function borraPropio(id) { const raw = memoRaw(); raw['p:' + id] = { del: true, t: nowT() }; raw['e:propio:' + id + ':T'] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }
 const nuevoId = () => nowT().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /* ---------- leer lo que devuelve ChatGPT ---------- */
@@ -679,24 +682,48 @@ const FORMATO = {
   lista: ['LISTA, para enumeraciones de 3 a 10 elementos. Añade MNEMOTECNIA solo si las iniciales forman una palabra fácil de recordar; en ese caso, cada elemento empieza por su letra y dos puntos, en el mismo orden:', '[LISTA] ¿Qué actos ponen fin a la vía administrativa en el ámbito estatal? (art. 114.2 Ley 39/2015)\nMNEMOTECNIA: GERO\n- G: Miembros y órganos del Gobierno\n- E: Ministros y Secretarios de Estado, en el ejercicio de sus competencias\n- R: Órganos con rango de Director general o superior, en materia de personal\n- O: Máximos órganos de dirección de los organismos públicos\nPISTA: Son cuatro y van de más a menos nivel.'],
   tabla: ['TABLA, solo si hay que comparar varias figuras que se confunden. La primera columna queda siempre a la vista; pon — en la casilla que no se pregunte:', '[TABLA] Alzada y reposición (arts. 121, 122, 123 y 124 Ley 39/2015)\n| Recurso | Quién resuelve | Plazo para resolver |\n| Alzada | Superior jerárquico | 3 meses |\n| Reposición | El mismo órgano | 1 mes |\nPISTA: Uno sube de órgano y el otro no.'],
   hoja: ['HOJA, para desarrollar de memoria un esquema completo. El texto es la respuesta correcta, y entre [[ ]] van los datos que no pueden faltar. Una como máximo:', '[HOJA] Desarrolla el silencio en procedimientos iniciados de oficio (art. 25 Ley 39/2015)\nSi pueden derivarse derechos o situaciones favorables: [[desestimación]] por silencio.\nSi son sancionadores o de intervención: [[caducidad]] y archivo.\nPISTA: Distingue entre lo que favorece y lo que perjudica.'] };
-function promptMat() {
-  const a = matA, f = TIPOS_ME.map(t => t[0]).filter(k => $('g-f-' + k).checked), L = [], n = $('g-n').value, ind = $('g-ind').value.trim(), base = $('g-base').value.trim(), o = a.o, ley = o && o.n ? zDe(o.n) : null;
-  L.push('Soy opositor al Cuerpo General Administrativo de la Administración del Estado (C1, tipo test). Prepárame material para memorizar «' + a.ti + '»' + (a.sub ? ' (' + a.sub + ')' : '') + (a.tema !== 'x' ? ', del tema «' + _temario.byId[a.tema].corto + '»' : '') + '. Lo voy a pegar en mi web de estudio, así que respeta el formato al pie de la letra.', '', 'REGLAS', '- Usa solo el TEXTO DE BASE del final. No inventes ni completes de memoria. Si algo no está, no lo pongas.', '- Copia los plazos, órganos y números exactamente como aparecen.', '- Elige tú la forma que mejor funcione para cada contenido y no repitas el mismo dato en dos ejercicios.', '- Como máximo ' + n + ' ejercicios en total. Primero lo que más se pregunta en los test.', '- Cita el artículo con su ley entre paréntesis en la respuesta o en el título: (art. 24.1 Ley 39/2015).', '- Añade a cada ejercicio de 1 a 3 líneas PISTA, de menos a más ayuda. Una pista orienta, pero nunca contiene la respuesta ni la da a entender del todo.');
-  if (ind) L.push('', 'LO QUE NECESITO EN CONCRETO', ind);
-  L.push('', 'FORMAS Y FORMATO', 'Cada ejercicio empieza por su nombre entre corchetes y termina donde empieza el siguiente. Estas son las que puedes usar, con un ejemplo de cada una (los ejemplos son solo para el formato, no los copies):'); f.forEach(k => L.push('', FORMATO[k][0], FORMATO[k][1]));
-  const ya = a.l.map(x => (x.tipo === 'tj' ? x.st.p : x.e.propio || x.e.mia ? x.e.ti : '')).filter(Boolean).slice(0, 60); if (ya.length) L.push('', 'YA TENGO ESTO, NO LO REPITAS', ...ya.map(s => '- ' + s.replace(/\s+/g, ' ').slice(0, 140)));
-  L.push('', 'RESPUESTA', 'Devuelve únicamente los ejercicios, todos dentro de un solo bloque de código, sin saludo, explicaciones ni comentarios.', '', 'TEXTO DE BASE');
-  if (ley && ARTS[o.n]) { L.push(ley.corto); o.arts.forEach(x => { const q = ARTS[o.n][x]; if (q) L.push('', 'Artículo ' + x + (q.t ? '. ' + q.t : ''), ...q.p.map(p => p.replace(/^§\s*/, ''))); }); }
-  if (base) L.push('', base); if (!base && !(ley && ARTS[o.n])) L.push('[PEGA AQUÍ TU TEMARIO O TUS APUNTES]'); return L.join('\n');
+const ANTI = '- Antes de responder, comprueba cada ejercicio con el TEXTO DE BASE: el dato, el caso al que se aplica y su excepción. En los huecos, copia el texto palabra por palabra, sin cambiar ni recortar. Si algo no está literalmente en el texto, no lo incluyas.';
+let matRev = false;
+const zPrompt = () => (matA ? (matA.o && matA.o.n ? zDe(matA.o.n) : null) : zDe($('g-z').value) || null);
+function artsPrompt(z) { if (!z || !ARTS[z.n]) return { arts: [], mal: [] }; return matA ? { arts: matA.o.arts, mal: [] } : leeArts($('g-za').value, Object.keys(ARTS[z.n])); }
+const textoLey = (z, arts) => [z.corto].concat(...arts.map(x => { const q = ARTS[z.n][x]; return q ? ['', 'Artículo ' + x + (q.t ? '. ' + q.t : ''), ...q.p.map(p => p.replace(/^§\s*/, ''))] : []; }));
+function miMaterial(a) {                                            // lo tuyo de un apartado, en el formato de pegar, con lo que más fallas
+  return propiosDe(a).slice(0, 80).map(q => textoMat(q.i) + (q.st && q.st.f ? '\n(Lo he fallado ' + plural(q.st.f, 'vez', 'veces') + ')' : ''));
 }
-function pintaPrompt() { if (!matA) return; const t = promptMat(), o = matA.o; $('g-pr').value = t; $('g-lar').textContent = t.length > 45000 ? 'El texto de la ley es muy largo y ChatGPT puede dejarse cosas. Te irá mejor con apartados más pequeños.' : !(o && o.n) && !$('g-base').value.trim() ? 'Este apartado no tiene ley: pega aquí tu texto para que ChatGPT no trabaje de memoria.' : ''; }
-function abreMat(a, tema) {                                         // a: apartado; sin él, solo pegar (puede traer varios apartados)
-  matA = a || null; matTema = a ? (a.tema === 'x' ? '' : a.tema) : tema || ''; mat = null; $('g-x').value = ''; $('g-prev').replaceChildren(); $('g-msg').textContent = ''; $('g-ok').classList.add('hide');
-  $('g-t').textContent = a ? 'Preparar con ChatGPT' : 'Pegar material'; $('g-sub').textContent = a ? 'Para «' + a.ti + '».' : 'Pega aquí ejercicios de uno o varios apartados. Cada apartado empieza con una línea «APARTADO: nombre».'; $('g-uno').classList.toggle('hide', !a); $('g-dos').textContent = a ? '2. Pega lo que te responda' : 'Material';
-  if (a) { $('g-ind').value = ''; $('g-base').value = ''; $('g-base-c').open = !(a.o && a.o.n); $('g-cop').textContent = 'Copiar prompt'; pintaPrompt(); } const A = matA, T = matTema; abreForm('g-form', a ? 'g-cop' : 'g-x'); matA = A; matTema = T;
+function promptMat() {
+  const a = matA, f = TIPOS_ME.map(t => t[0]).filter(k => $('g-f-' + k).checked), L = [], n = $('g-n').value, ind = $('g-ind').value.trim(), base = $('g-base').value.trim(), z = zPrompt(), al = artsPrompt(z), pac = $('g-zp').value.trim();
+  const tem = a ? (a.tema !== 'x' ? a.tema : '') : matTema, temTx = tem ? _temario.byId[tem].corto : '';
+  L.push('Soy opositor al Cuerpo General Administrativo de la Administración del Estado (C1, tipo test). ' + (matRev ? 'Revisa mi material de estudio de «' + a.ti + '»' : a ? 'Prepárame material para memorizar «' + a.ti + '»' : 'Prepárame material para memorizar') + (a && a.sub ? ' (' + a.sub + ')' : '') + (temTx ? ', del tema «' + temTx + '»' : '') + '. Lo voy a pegar en mi web de estudio, así que respeta el formato al pie de la letra.', '', 'REGLAS', '- Usa solo el TEXTO DE BASE del final. No inventes ni completes de memoria. Si algo no está, no lo pongas.', '- Copia los plazos, órganos y números exactamente como aparecen.', ANTI, '- Elige tú la forma que mejor funcione para cada contenido y no repitas el mismo dato en dos ejercicios.', '- Como máximo ' + n + (matRev ? ' ejercicios nuevos o corregidos.' : ' ejercicios en total. Primero lo que más se pregunta en los test.'), '- Cita el artículo con su ley entre paréntesis en la respuesta o en el título: (art. 24.1 Ley 39/2015).', '- Añade a cada ejercicio de 1 a 3 líneas PISTA, de menos a más ayuda. Una pista orienta, pero nunca contiene la respuesta ni la da a entender del todo.');
+  if (ind) L.push('', 'LO QUE NECESITO EN CONCRETO', ind);
+  if (!a) {
+    const ya = getObjetivos().filter(o => (o.tema || '') === tem).map(o => '- ' + nomObj(o));
+    L.push('', 'APARTADOS', 'Divide el material en apartados que se estudien cada uno de una sentada (de 1 a 5). Cada apartado empieza con estas líneas y debajo van sus ejercicios:', 'APARTADO: nombre corto', ...(tem ? ['TEMA: ' + tem] : []), 'LEY: ' + (z ? z.corto : 'la ley del texto'), 'ARTÍCULOS: los artículos de ese apartado, por ejemplo 121 a 124', ...(pac ? ['PAC: ' + pac] : []));
+    if (ya.length) L.push('', 'Ya tengo estos apartados en el tema; si algo encaja en uno, usa su mismo nombre:', ...ya);
+  }
+  L.push('', 'FORMAS Y FORMATO', 'Cada ejercicio empieza por su nombre entre corchetes y termina donde empieza el siguiente. Estas son las que puedes usar, con un ejemplo de cada una (los ejemplos son solo para el formato, no los copies):'); f.forEach(k => L.push('', FORMATO[k][0], FORMATO[k][1]));
+  if (matRev) L.push('', 'MI MATERIAL', ...miMaterial(a).map(s => '\n' + s));
+  else if (a) { const ya = a.l.map(x => (x.tipo === 'tj' ? x.st.p : x.e.propio || x.e.mia ? x.e.ti : '')).filter(Boolean).slice(0, 60); if (ya.length) L.push('', 'YA TENGO ESTO, NO LO REPITAS', ...ya.map(s => '- ' + s.replace(/\s+/g, ' ').slice(0, 140))); }
+  if (matRev) L.push('', 'RESPUESTA', 'Primero, en texto normal y breve: 1) ERRÓNEO O DUDOSO: cada ejercicio que no coincida con el texto de base, citando el artículo y por qué. 2) SOBRA: lo repetido o poco preguntado. 3) FALTA: lo importante que no tengo. Si un apartado está bien, dilo.', 'Después, solo los ejercicios nuevos o corregidos, todos dentro de un único bloque de código.', '', 'TEXTO DE BASE');
+  else L.push('', 'RESPUESTA', 'Devuelve únicamente ' + (a ? 'los ejercicios' : 'los apartados con sus ejercicios') + ', todos dentro de un solo bloque de código, sin saludo, explicaciones ni comentarios.', '', 'TEXTO DE BASE');
+  const conLey = z && al.arts.length;
+  if (conLey) L.push(...textoLey(z, al.arts));
+  if (base) L.push('', base); if (!base && !conLey) L.push('[PEGA AQUÍ TU TEMARIO O TUS APUNTES]'); return L.join('\n');
+}
+function pintaPrompt() {
+  const z = zPrompt(), al = artsPrompt(z), t = promptMat(); $('g-pr').value = t;
+  $('g-lar').textContent = al.mal.length ? 'No encuentro en ' + z.corto + ': ' + al.mal.join(', ') + '.' : t.length > 45000 ? 'El texto de la ley es muy largo y ChatGPT puede dejarse cosas. Elige menos artículos.' : !(z && al.arts.length) && !$('g-base').value.trim() ? (z ? 'Escribe los artículos, o pega tu texto.' : 'Sin ley elegida: pega tu texto para que ChatGPT no trabaje de memoria.') : '';
+}
+async function cargaZ() { const n = zPrompt(); if (n) { try { await cargaNorma(n.n); } catch (e) { $('g-lar').textContent = 'No he podido cargar esta ley. Comprueba la conexión.'; return; } } pintaPrompt(); }
+function abreMat(a, tema, rev) {                                    // a: apartado; sin él, para un tema entero · rev: revisar lo que ya hay
+  matA = a || null; matRev = !!rev; matTema = a ? (a.tema === 'x' ? '' : a.tema) : tema || ''; mat = null; $('g-x').value = ''; $('g-prev').replaceChildren(); $('g-msg').textContent = ''; $('g-ok').classList.add('hide');
+  $('g-t').textContent = rev ? 'Revisar con ChatGPT' : 'Preparar con ChatGPT'; $('g-sub').textContent = rev ? 'Para «' + a.ti + '». Te dirá qué falta, qué sobra y qué está mal. Lo erróneo o lo que sobre, bórralo tú (va a la papelera); aquí solo se añade.' : a ? 'Para «' + a.ti + '».' : 'Para un tema entero: ChatGPT lo divide en apartados con su nombre, ley y artículos.';
+  $('g-ley').classList.toggle('hide', !!a); $('g-dos').textContent = '2. Pega lo que te responda';
+  $('g-ind').value = ''; $('g-base').value = ''; $('g-zp').value = ''; $('g-za').value = ''; $('g-z').value = a ? '' : (NORMAS_TEMA[bloqueOf(matTema)] || [''])[0]; $('g-base-c').open = !!(a && !(a.o && a.o.n)); $('g-cop').textContent = 'Copiar prompt'; $('g-ver').open = false;
+  const A = matA, T = matTema, R = matRev; abreForm('g-form', 'g-cop'); matA = A; matTema = T; matRev = R; cargaZ();
 }
 TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.id = 'g-f-' + k; x.checked = true; x.addEventListener('change', () => { if (!TIPOS_ME.some(q => $('g-f-' + q[0]).checked)) x.checked = true; pintaPrompt(); }); l.append(x, document.createTextNode(t)); $('g-f').append(l); });
-['g-ind', 'g-base', 'g-n'].forEach(i => $(i).addEventListener('input', () => { $('g-cop').textContent = 'Copiar prompt'; pintaPrompt(); }));
+['g-ind', 'g-base', 'g-n', 'g-za', 'g-zp'].forEach(i => $(i).addEventListener('input', () => { $('g-cop').textContent = 'Copiar prompt'; pintaPrompt(); }));
+$('g-z').addEventListener('change', async () => { $('g-za').value = ''; $('g-cop').textContent = 'Copiar prompt'; await cargaZ(); });
 $('g-cop').addEventListener('click', async () => { pintaPrompt(); try { await navigator.clipboard.writeText($('g-pr').value); $('g-cop').textContent = 'Copiado. Pégalo en ChatGPT'; } catch (e) { $('g-ver').open = true; $('g-pr').focus(); $('g-pr').select(); $('g-cop').textContent = 'Cópialo de aquí abajo'; } });
 const temaDeTx = s => { const m = /^B?\s*([IVX]+)\s*-?\s*T?\s*(\d+)$/i.exec(String(s || '').trim()), t = m ? m[1].toUpperCase() + '-' + m[2] : ''; return _temario.byId[t] ? t : ''; };
 function destinoMat(g) {                                            // apartado que ya existe con ese nombre (o uno que lo contiene)
@@ -711,13 +738,13 @@ async function miraMat() {
   gs.forEach(g => { const z = matA ? (matA.o && matA.o.n ? zDe(matA.o.n) : null) : normaDeTexto(g.ley) || normaDeTexto(g.arts); g.n = z ? z.n : ''; g.te = matA ? matTema : temaDeTx(g.tema) || matTema; if (g.n) ns.add(g.n); g.it.forEach(i => citasTj({ p: i.p || i.ti, r: i.r || i.x, et: z ? z.corto : '' }).forEach(c => ns.add(c.split(':')[0]))); });
   for (const n of ns) { try { await cargaNorma(n); } catch (e) { /* sin conexión: esa norma no se comprueba */ } } if (v !== nMat || !$('g-x').value.trim()) return;
   gs.forEach(g => { const r = matA ? { arts: matA.o ? matA.o.arts : [], mal: [] } : g.n && ARTS[g.n] && g.arts ? leeArts(g.arts, Object.keys(ARTS[g.n])) : { arts: [], mal: [] }; g.al = r.arts; g.mal = r.mal; g.des = matA ? '' : g.ap ? destinoMat(g) : ''; });
-  mat = gs; const ya = new Set(getTarjetas().map(k => plano(k.p)).concat(getPropios(memoRaw()).map(e => e.tipo + plano(e.ti + e.x)), getTablas().map(t => 'tabla' + plano(t.ti + t.x)))); gs.forEach(g => g.it.forEach(i => { revisaMat(g, i, ya); i.on = !i.er && !i.dup; })); pintaMat();
+  mat = gs; const ya = new Set(getTarjetas().map(k => plano(k.p)).concat(getPropios(memoRaw()).map(e => e.tipo + plano(e.ti + e.x)), getTablas().map(t => 'tabla' + plano(t.ti + t.x)))); gs.forEach(g => g.it.forEach(i => { revisaMat(g, i, ya); i.on = !i.er && !i.dup && i.ver !== 'duda'; })); pintaMat();
 }
 const huellaMat = i => (i.tipo === 'tj' ? plano(i.p) : i.tipo + plano(i.ti + i.x));
-function revisaMat(g, i, ya) { i.er = fallaMat(i); const h = huellaMat(i); if (ya) { i.dup = ya.has(h); ya.add(h); } i.av = i.er ? [] : avisosMat(i, g.n, g.al); }
+function revisaMat(g, i, ya) { i.er = fallaMat(i); const h = huellaMat(i); if (ya) { i.dup = ya.has(h); ya.add(h); } const c = i.er ? { e: 'sin', av: [], fr: [] } : coteja(i, g.n, g.al); i.ver = c.e; i.av = c.av; i.fr = c.fr; }
 $('g-x').addEventListener('input', () => { clearTimeout(tMat); tMat = setTimeout(miraMat, 250); });
 function pintaMat() {
-  const w = $('g-prev'), tot = [].concat(...mat.map(g => g.it)), er = tot.filter(i => i.er).length, av = tot.filter(i => i.av.length).length; w.replaceChildren(el('p', 'mp-mres', plural(tot.length, 'ejercicio', 'ejercicios') + '. ' + (er ? plural(er, 'tiene un error y no se puede guardar así', 'tienen errores y no se pueden guardar así') + '. ' : '') + (av ? plural(av, 'tiene un aviso', 'tienen avisos') + ' que conviene mirar.' : er ? '' : 'Ningún aviso.')));
+  const w = $('g-prev'), tot = [].concat(...mat.map(g => g.it)), er = tot.filter(i => i.er).length, n = k => tot.filter(i => !i.er && i.ver === k).length; w.replaceChildren(el('p', 'mp-mres', plural(tot.length, 'ejercicio', 'ejercicios') + ': ' + [n('ok') ? n('ok') + ' con texto literal de la ley' : '', n('sin') ? n('sin') + ' sin comprobar' : '', n('duda') ? n('duda') + ' para revisar (sin marcar)' : '', er ? er + ' con errores' : ''].filter(Boolean).join(', ') + '.'), el('p', 'fine', 'Compara con la ley los que no sean literales. La web no sabe si la pregunta corresponde al texto.'));
   mat.forEach(g => {
     if (!matA) { const c = el('div', 'mp-mg'), q = el('label', 'bf-f', 'Se guarda en '), s = el('select'); if (g.ap) s.append(new Option('Apartado nuevo: ' + g.ap, 'n')); getObjetivos().filter(o => (o.tema || '') === g.te).forEach(o => s.append(new Option(nomObj(o), o.id))); s.append(new Option('Sin apartado', '')); s.value = g.des; s.addEventListener('change', () => { g.des = s.value; }); q.append(s); c.append(el('h3', '', g.ap || 'Sin apartado'), el('p', 'fine', g.te ? temaLabel(g.te) : 'Sin tema'), q); if (g.mal.length) c.append(el('p', 'bib-msg', 'No encuentro estos artículos y no se añadirán: ' + g.mal.join(', ') + '.')); w.append(c); }
     const l = el('div', 'mp-ml'); w.append(l); g.it.forEach(i => l.append(filaMat(g, i)));
@@ -727,15 +754,15 @@ function pintaMat() {
 function cuentaMat() { const n = [].concat(...mat.map(g => g.it)).filter(i => i.on).length; $('g-ok').textContent = 'Guardar ' + plural(n, 'ejercicio', 'ejercicios'); $('g-ok').disabled = !n; }
 function filaMat(g, i) {
   const f = el('div', 'me-if' + (i.on ? '' : ' no')), x = el('input'), t = el('div', 'me-ix'), nom = TIPOS_ME.find(q => q[0] === i.tipo); x.type = 'checkbox'; x.checked = i.on; x.disabled = !!i.er; x.setAttribute('aria-label', 'Guardar: ' + (i.p || i.ti)); x.addEventListener('change', () => { i.on = x.checked; f.classList.toggle('no', !i.on); cuentaMat(); });
-  if (i.ed) { const a = el('textarea'); a.value = textoMat(i); a.rows = Math.min(14, a.value.split('\n').length + 3); a.setAttribute('aria-label', 'Texto del ejercicio'); t.append(a, boton('mini azul', 'Listo', () => { const n = leeMaterial(a.value)[0], q = n && n.it[0]; if (!q) return; Object.assign(i, q, { ln: i.ln, ed: false, dup: false }); revisaMat(g, i); i.on = !i.er; pintaMat(); })); f.append(x, t); return f; }
+  if (i.ed) { const a = el('textarea'); a.value = textoMat(i); a.rows = Math.min(14, a.value.split('\n').length + 3); a.setAttribute('aria-label', 'Texto del ejercicio'); t.append(a, boton('mini azul', 'Listo', () => { const n = leeMaterial(a.value)[0], q = n && n.it[0]; if (!q) return; Object.assign(i, q, { ln: i.ln, ed: false, dup: false }); revisaMat(g, i); i.on = !i.er && i.ver !== 'duda'; pintaMat(); })); f.append(x, t); return f; }
   const c = el('p', 'mp-mt'), ic = icono(nom[3]); c.append(ic, el('b', '', { tj: 'Tarjeta', huecos: 'Huecos', lista: 'Lista', tabla: 'Tabla', hoja: 'Hoja en blanco' }[i.tipo])); t.append(c);
   if (i.tipo === 'tj') t.append(el('p', 'me-ip', i.p || '(sin pregunta)'), el('p', 'me-ir', i.r)); else {
     t.append(el('p', 'me-ip', i.ti || '(sin título)'));
     if (i.tipo === 'tabla' && !i.er) { const q = el('div', 'mp-mtab'); q.append(vistaTabla(i.x)); t.append(q); } else if (i.tipo === 'lista') { const it = leeItems(i.x), u = el('ul', 'mp-mli'); it.forEach(q => u.append(el('li', '', q.l + (q.letra ? ': ' : '. ') + q.t))); t.append(u); } else { const h = leeHuecos(i.x); h.ps.forEach((p, j) => { const q = el('p', 'me-ir'); let pos = 0; h.hs[j].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a)), el('mark', 'mp-mh', p.t.slice(a, b))); pos = b; }); q.append(document.createTextNode(p.t.slice(pos))); t.append(q); }); }
   }
   if (i.mn) t.append(el('p', 'fine', 'Mnemotecnia: ' + i.mn)); if (i.pi.length) t.append(el('p', 'fine', (i.pi.length === 1 ? 'Pista: ' : 'Pistas: ') + i.pi.join(' / ')));
-  const m = el('div', 'me-im'); if (i.er) m.append(el('span', 'fc-st fc-st-dificil', 'Línea ' + i.ln + ': ' + i.er)); if (i.dup) m.append(el('span', 'fc-st fc-st-nueva', 'Ya lo tienes')); i.av.forEach(a => m.append(el('span', 'fc-st fc-st-aprendiendo', a)));
-  m.append(boton('mini', 'Corregir', () => { i.ed = true; f.replaceWith(filaMat(g, i)); })); t.append(m); f.append(x, t); return f;
+  const m = el('div', 'me-im'); if (!i.er) m.append(el('span', 'fc-st ' + EST_V[i.ver][1], EST_V[i.ver][0])); if (i.er) m.append(el('span', 'fc-st fc-st-dificil', 'Línea ' + i.ln + ': ' + i.er)); if (i.dup) m.append(el('span', 'fc-st fc-st-nueva', 'Ya lo tienes')); i.av.forEach(a => m.append(el('span', 'fc-st fc-st-aprendiendo', a)));
+  m.append(boton('mini', 'Corregir', () => { i.ed = true; f.replaceWith(filaMat(g, i)); })); t.append(m); if (i.fr && i.fr.length) t.append(cajaLey(i.fr, i.ver === 'duda')); f.append(x, t); return f;
 }
 $('g-form').addEventListener('submit', e => {
   e.preventDefault(); if (!mat) { $('g-msg').textContent = 'Pega antes el resultado de ChatGPT.'; return; } if (mat.some(g => g.it.some(i => i.ed))) { $('g-msg').textContent = 'Tienes un ejercicio a medio corregir: pulsa «Listo».'; return; }
@@ -750,14 +777,207 @@ $('g-form').addEventListener('submit', e => {
   const solo = nap.size === 1 && ult; sal(); avisa('Se han guardado ' + plural(n, 'ejercicio', 'ejercicios') + (nap.size > 1 ? ' en ' + nap.size + ' apartados.' : '.')); if (solo && location.hash !== hrefAp(ult)) location.hash = hrefAp(ult);
 });
 
+/* ---------- papelera: lo borrado se guarda 30 días en LS.memo («x:<tipo>:<id>») y se puede recuperar con su progreso ---------- */
+const PAPN = { tj: 'Tarjeta', p: 'Ejercicio tuyo', b: 'Tabla', o: 'Apartado' };
+const clavesDe = (tipo, id) => (tipo === 'p' ? ['p:' + id, 'e:propio:' + id + ':T'] : tipo === 'b' ? ['b:' + id, 'e:tabla:' + id + ':T'] : ['o:' + id]);
+function tira(tipo, id) {                                           // borra y deja una copia en la papelera
+  const tj = tipo === 'tj', raw = tj ? tarjetasRaw() : memoRaw(), ks = tj ? [id] : clavesDe(tipo, id), v = raw[ks[0]]; if (!v || v.del) return;
+  const me = memoRaw(), t = nowT(), nom = tj ? v.p : tipo === 'o' ? nomObj(v) : v.ti;
+  me['x:' + tipo + ':' + id] = { tipo: tipo, id: id, nom: String(nom || '').slice(0, 140), d: v, pr: tj || !raw[ks[1]] || raw[ks[1]].del ? null : raw[ks[1]], f: hoyISO(), t: t };
+  jset(localStorage, LS.memo, me);
+  if (tj) delTarjeta(id); else if (tipo === 'o') delObjetivo(id); else { const r = memoRaw(); ks.forEach(k => { r[k] = { del: true, t: t }; }); jset(localStorage, LS.memo, r); scheduleSync(); }
+  avisa(PAPN[tipo] + (tipo === 'o' ? ' quitado' : tipo === 'p' ? ' borrado' : ' borrada') + '. Está en la papelera.', () => { recupera(tipo, id); refresca(); });
+}
+function recupera(tipo, id) {
+  const me = memoRaw(), x = me['x:' + tipo + ':' + id]; if (!x || x.del) return;
+  const t = nowT();
+  if (tipo === 'tj') { const raw = tarjetasRaw(); raw[id] = { ...x.d, t: t }; jset(localStorage, LS.tarjetas, raw); } else { const ks = clavesDe(tipo, id); me[ks[0]] = { ...x.d, t: t }; if (x.pr) me[ks[1]] = { ...x.pr, t: t }; }
+  me['x:' + tipo + ':' + id] = { del: true, t: t }; jset(localStorage, LS.memo, me); scheduleSync(); $('me-aviso').classList.add('hide');
+}
+function papelera() {                                               // de paso, limpia lo de hace más de 30 días
+  const me = memoRaw(), l = new Date(); l.setDate(l.getDate() - 30); const lim = hoyISO(l), out = []; let toca = false;
+  Object.keys(me).filter(k => k.startsWith('x:') && !me[k].del).forEach(k => { if (me[k].f < lim) { me[k] = { del: true, t: nowT() }; toca = true; } else out.push(me[k]); });
+  if (toca) { jset(localStorage, LS.memo, me); scheduleSync(); }
+  return out.sort((a, b) => b.t - a.t);
+}
+function pintaPapelera() {
+  const w = $('c-pap'), l = papelera(); w.replaceChildren(); $('c-pap-n').textContent = 'Papelera' + (l.length ? ' (' + l.length + ')' : '');
+  if (!l.length) { w.append(el('p', 'fine', 'Vacía. Lo que borres se guarda aquí 30 días.')); return; }
+  w.append(el('p', 'fine', 'Se guarda 30 días. Al recuperarlo vuelve con su progreso.'));
+  l.forEach(x => { const f = el('div', 'me-fila'); f.append(el('b', '', x.nom || '(sin título)'), el('span', 'fine', PAPN[x.tipo] + ', borrado el ' + fechaCorta(x.f)), boton('mini', 'Recuperar', () => { recupera(x.tipo, x.id); pintaPapelera(); renderHoy(); })); w.append(f); });
+}
+/* borrar pide dos toques separados: un doble clic no basta */
+function confirma(b, pregunta, fn) {
+  const orig = b.textContent; let t0 = 0, tm = 0;
+  const repon = () => { clearTimeout(tm); t0 = 0; b.textContent = orig; };
+  b.addEventListener('click', () => { if (!t0) { t0 = Date.now(); b.textContent = pregunta; tm = setTimeout(repon, 4000); } else if (Date.now() - t0 > 600) { repon(); fn(); } });
+  return repon;
+}
+
+/* ---------- comprobar el material con el texto de la ley ----------
+   «ok»: el texto es literal de los artículos citados · «duda»: algo no cuadra · «sin»: la web no puede saberlo (hay que compararlo a mano). */
+const lit = s => normaBusca(String(s)).replace(/[^a-z0-9]+/g, ' ').trim();
+const citasDe = (i, ley, arts) => { const z = ley && zDe(ley); return Array.from(new Set(citasTj({ p: i.tipo === 'tj' ? i.p : i.ti, r: (i.tipo === 'tj' ? i.r : i.x).replace(/\[\[|\]\]/g, ''), et: z ? z.corto : '' }).concat((arts || []).map(a => ley + ':' + a)))); };
+function parrafos(cs) { const out = []; cs.forEach(c => { const j = c.indexOf(':'), n = c.slice(0, j), a = c.slice(j + 1); if (ARTS[n] && ARTS[n][a]) ARTS[n][a].p.forEach(p => out.push({ n: n, a: a, t: p.replace(/^§\s*/, '') })); }); return out; }
+function literal(frase, T) {                                        // -> '' si no está; 'no' si en la ley va negado; 'si'
+  const tr = String(frase).replace(/^\s*(?:[-*•]\s*|[a-zñ]\)\s*)/, '').split(/\(?\s*(?:…|\.\.\.)\s*\)?/).map(lit).filter(Boolean); if (!tr.length) return '';
+  let neg = false;
+  for (const s of tr) { const q = ' ' + s + ' '; let p = T.indexOf(q), libre = false; if (p < 0) return ''; while (p >= 0) { if (T.slice(Math.max(0, p - 3), p) !== ' no') { libre = true; break; } p = T.indexOf(q, p + 1); } if (!libre) neg = true; }
+  return neg ? 'no' : 'si';
+}
+function fragmentos(i, ps) {                                        // el párrafo (o los dos) de la ley que más se parece
+  const w = Array.from(new Set(lit(i.tipo === 'tj' ? i.p + ' ' + i.r : i.ti + ' ' + i.x).split(' ').filter(x => x.length > 3)));
+  const l = ps.map(p => { const t = ' ' + lit(p.t) + ' '; return { p: p, v: w.reduce((s, x) => s + (t.includes(' ' + x + ' ') ? 1 : 0), 0) / Math.sqrt(12 + t.split(' ').length) }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  return l.slice(0, l[1] && l[1].v > l[0].v * .7 ? 2 : 1).map(x => x.p);
+}
+function coteja(i, ley, arts) {                                     // -> { e, av, fr }
+  const cs = citasDe(i, ley, arts), ps = parrafos(cs), av = avisosMat(i, ley, arts || []);
+  if (!ps.length) return { e: av.length ? 'duda' : 'sin', av: av.concat(av.length ? [] : ['No cita ningún artículo que pueda comprobar']), fr: [] };
+  const T = ' ' + lit(ps.map(p => p.t).join(' ')) + ' ', fr = fragmentos(i, ps);
+  let partes = i.tipo === 'huecos' || i.tipo === 'hoja' ? leeHuecos(i.x).ps.map(p => p.t) : i.tipo === 'lista' ? leeItems(i.x).map(x => x.t) : null, ok = false;
+  if (partes) {
+    const r = partes.map(p => literal(p, T)); ok = r.every(x => x === 'si') && lit(partes.join(' ')).split(' ').length >= 4;
+    if (r.includes('no')) av.push('En la ley esa frase va precedida de «no»'); else if (i.tipo === 'huecos' && r.includes('')) av.push('El texto no es literal de la ley: compáralo');
+  }
+  return { e: av.length ? 'duda' : ok ? 'ok' : 'sin', av: av, fr: fr };
+}
+const EST_V = { ok: ['Texto literal de la ley', 'fc-st-dominada'], tuyo: ['Comprobado por ti', 'fc-st-dominada'], sin: ['Sin comprobar', 'fc-st-nueva'], duda: ['Revisar', 'fc-st-dificil'] };
+function cajaLey(fr, abierto) {                                     // lo que dice la ley, al lado del ejercicio
+  const d = el('details', 'mp-leyf'); d.open = !!abierto; d.append(el('summary', '', 'Ver lo que dice la ley'));
+  fr.forEach(p => { const b = boton('mini', 'Art. ' + p.a + ', ' + zDe(p.n).corto + ': ver entero', () => abreArticulo(zDe(p.n), p.a, b, null)); d.append(el('p', '', p.t), b); });
+  return d;
+}
+const huella = i => lit(i.tipo === 'tj' ? i.p + ' ' + i.r : i.ti + ' ' + i.x);
+function propiosDe(a) {                                             // lo que has metido tú en un apartado, con su forma de editarlo y marcarlo
+  return a.l.filter(x => x.tipo === 'tj' || x.e.propio || x.e.mia).map(x => {
+    if (x.tipo === 'tj') { const k = x.st; return { i: { tipo: 'tj', p: k.p, r: k.r, ti: '', x: '', mn: '', pi: k.pi || [] }, vf: k.vf, st: k, ed: () => abreTj(k), ok: h => { const raw = tarjetasRaw(); if (raw[k.id]) { raw[k.id] = { ...raw[k.id], vf: h, t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync(); } } }; }
+    const e = x.e, pref = e.propio ? 'p:' : 'b:'; return { i: { tipo: x.tipo, ti: e.ti, x: e.x, mn: e.mn || '', pi: e.pi || [], p: '', r: '' }, vf: (memoRaw()[pref + e.id] || {}).vf, st: x.st, ed: () => (e.propio ? abrePropio(e) : abreTabla(e)), ok: h => guardaMemo(pref + e.id, { vf: h }) };
+  });
+}
+const nomIt = i => (i.tipo === 'tj' ? i.p : i.ti);
+let cotejoAb = false;
+function panelCoteja(a) {
+  const l = propiosDe(a); if (!l.length) return null;
+  const d = el('details', 'mp-sin mp-cot'), w = el('div'), o = a.o || {};
+  const pinta = async () => {
+    w.replaceChildren(el('p', 'fine', 'Comprobando…'));
+    const ns = new Set(); l.forEach(q => citasDe(q.i, o.n || '', o.arts || []).forEach(c => ns.add(c.split(':')[0])));
+    for (const n of ns) { try { await cargaNorma(n); } catch (e) { /* sin conexión */ } }
+    const r = l.map(q => { const c = coteja(q.i, o.n || '', o.arts || []); if (q.vf && q.vf === huella(q.i)) c.e = 'tuyo'; return { q: q, c: c }; }), ord = { duda: 0, sin: 1, ok: 2, tuyo: 2 }; r.sort((x, y) => ord[x.c.e] - ord[y.c.e]);
+    const n = k => r.filter(x => x.c.e === k).length;
+    w.replaceChildren(el('p', 'mp-mres', [n('duda') ? n('duda') + ' para revisar' : '', n('sin') ? n('sin') + ' sin comprobar' : '', n('ok') + n('tuyo') ? (n('ok') + n('tuyo')) + ' comprobados' : ''].filter(Boolean).join(', ') + '.'), el('p', 'fine', 'La web solo da por bueno el texto copiado literalmente de la ley. No sabe si la pregunta o el título corresponden a ese texto: eso míralo tú. Los huecos y listas que saca ella de la ley ya son literales.'));
+    const caja = el('div', 'mp-ml'); w.append(caja);
+    r.forEach(({ q, c }) => {
+      const f = el('div', 'me-if'), t = el('div', 'me-ix'), m = el('div', 'me-im'), v = EST_V[c.e]; t.append(el('p', 'me-ip', nomIt(q.i))); if (q.i.tipo === 'tj') t.append(el('p', 'me-ir', q.i.r));
+      m.append(el('span', 'fc-st ' + v[1], v[0])); if (c.e !== 'tuyo') c.av.forEach(x => m.append(el('span', 'fc-st fc-st-aprendiendo', x)));
+      m.append(boton('mini', 'Editar', q.ed)); if (c.e === 'sin' || c.e === 'duda') m.append(boton('mini', 'Ya lo he comprobado', () => { const h = huella(q.i); q.ok(h); q.vf = h; pinta(); }));
+      t.append(m); if (c.fr.length) t.append(cajaLey(c.fr)); f.append(t); caja.append(f);
+    });
+  };
+  d.append(el('summary', '', 'Comprobar con la ley (' + l.length + ')'), w); d.addEventListener('toggle', () => { cotejoAb = d.open; if (d.open) pinta(); });
+  d.open = cotejoAb; return d;
+}
+
+/* ---------- cómo se hace ---------- */
+function comoSeHace() {
+  const d = el('details', 'mp-sin mp-como'), o = el('ol'); d.append(el('summary', '', 'Cómo se hace'), o);
+  [['Preparar', 'En el tema, pulsa «Preparar con ChatGPT», elige la ley y los artículos y copia el prompt.'], ['ChatGPT', 'Pégalo y copia todo lo que te responda.'], ['Pegar y revisar', 'Pégalo en «Pega lo que te responda». Mira lo marcado como «Revisar» o «Sin comprobar» y compáralo con la ley.'], ['Guardar y practicar', 'Guarda, entra en el apartado y pulsa «Practicar».'], ['A los pocos días', 'En el apartado, «Revisar con ChatGPT»: te dice qué falta, qué sobra y qué está mal.']].forEach(([t, x]) => { const li = el('li'); li.append(el('b', '', t + '. '), document.createTextNode(x)); o.append(li); });
+  return d;
+}
+
+/* ---------- el progreso de una respuesta se puede deshacer: al cambiarla, cuenta la última ---------- */
+const PROG = ['c', 's', 'u', 'f', 'ff', 'fa', 'ac', 'i', 'd'];
+const progDe = (tipo, key) => ({ ...((tipo === 'tj' ? tarjetasRaw()[key] : memoRaw()['e:' + key]) || {}) });
+function vuelveProg(tipo, key, ant) {
+  const tj = tipo === 'tj', raw = tj ? tarjetasRaw() : memoRaw(), k = tj ? key : 'e:' + key; if (!raw[k] || raw[k].del) return;
+  const n = { ...raw[k], t: nowT() }; PROG.forEach(p => { if (ant && ant[p] !== undefined) n[p] = ant[p]; else delete n[p]; }); raw[k] = n; jset(localStorage, tj ? LS.tarjetas : LS.memo, raw); scheduleSync();
+}
+
+/* ---------- estudiar tarjetas: una grande que se gira; se puede ir atrás y adelante ---------- */
+let est = null;                                                     // { ids, i, res: { id: 'n' | 'd' | 's' }, ant: progreso anterior }
+const SVG = {
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  iz: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  de: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' };
+/* modo estudio: una tarjeta grande; se gira, se marca ✕ (no la sabía) o ✓ (la sabía) y se pasa a la siguiente */
+function estudiar(todas) {
+  const base = filtraTj(getTarjetas()), lista = todas ? base : base.filter(tarjetaToca);
+  if (!lista.length) {
+    est = null; const m = $('t-rep'); m.classList.remove('hide'); $('panel-tarjetas').classList.add('en-estudio'); m.replaceChildren(el('p', 'fc-msg', 'No hay tarjetas pendientes hoy. Vuelve mañana o estudia todas a la vez.'));
+    const ac = el('div', 'fc-fin-ac'), b = el('button', 'btn small', 'Estudiar todas'), c = el('button', 'btn small ghost', 'Cerrar'); b.type = 'button'; c.type = 'button';
+    b.addEventListener('click', () => estudiar(true)); c.addEventListener('click', cierraEst); ac.append(b, c); m.append(ac); return;
+  }
+  empieza(lista.map(k => k.id));
+}
+function empieza(ids) { est = { ids: $('t-azar').checked ? mezcla(ids) : ids.slice(), i: 0, res: {}, ant: {} }; pintaEst(); window.scrollTo(0, 0); }
+function quitaEstudio() { est = null; const m = $('t-rep'); m.classList.add('hide'); m.classList.remove('fin'); m.replaceChildren(); $('panel-tarjetas').classList.remove('en-estudio'); }
+function cierraEst() { quitaEstudio(); renderTarjetas(); }
+function quitaEst(id) {
+  if (!est) return; const j = est.ids.indexOf(id); if (j < 0) return;
+  est.ids.splice(j, 1); if (j < est.i) est.i--; delete est.res[id]; pintaEst();
+}
+function marca(v) { const id = est.ids[est.i]; if (est.res[id] !== v) { if (est.res[id]) vuelveProg('tj', id, est.ant[id]); else est.ant[id] = progDe('tj', id); repasaTarjeta(id, v); est.res[id] = v; } est.i++; pintaEst(); }
+function pintaEst() {
+  const m = $('t-rep'); m.classList.remove('hide', 'fin'); m.replaceChildren(); $('panel-tarjetas').classList.add('en-estudio');
+  if (!est || !est.ids.length) return cierraEst();
+  if (est.i >= est.ids.length) return pintaFin(m);
+  const id = est.ids[est.i], k = getTarjetas().find(x => x.id === id);
+  if (!k) { est.ids.splice(est.i, 1); delete est.res[id]; return pintaEst(); }
+  const n = est.ids.length, cuenta = v => Object.keys(est.res).filter(x => est.res[x] === v).length;
+  const top = el('div', 'fc-top'), salir = el('button', 'btn small ghost', 'Salir'), ed = el('button', 'mini', 'Editar'), t = tjTema(k);
+  salir.type = 'button'; ed.type = 'button'; salir.addEventListener('click', cierraEst); ed.addEventListener('click', () => abreTj(k));
+  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', t === 'General' ? 'En general' : temaLabel(t)), ed);
+  const barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round((est.i + 1) / n * 100) + '%'; barra.append(bi);
+  const c = carta(k, true), ley = el('div'); const fr = fragmentos({ tipo: 'tj', p: k.p, r: k.r }, parrafos(citasTj(k))); if (fr.length) ley.append(cajaLey(fr));
+  let x0 = null;                                                    // deslizar con el dedo: izquierda = siguiente, derecha = anterior
+  c.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+  c.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) { if (dx < 0) { est.i++; pintaEst(); } else if (est.i > 0) { est.i--; pintaEst(); } } }, { passive: true });
+  const ctl = el('div', 'fc-ctl'), iz = el('button', 'fc-nav'), de = el('button', 'fc-nav'), no = el('button', 'fc-no' + (est.res[id] === 'n' ? ' on' : '')), du = el('button', 'fc-du' + (est.res[id] === 'd' ? ' on' : '')), si = el('button', 'fc-si' + (est.res[id] === 's' ? ' on' : ''));
+  [iz, de, no, du, si].forEach(b => { b.type = 'button'; });
+  iz.innerHTML = SVG.iz; iz.setAttribute('aria-label', 'Tarjeta anterior'); iz.disabled = est.i === 0; iz.addEventListener('click', () => { est.i--; pintaEst(); });
+  de.innerHTML = SVG.de; de.setAttribute('aria-label', 'Tarjeta siguiente'); de.addEventListener('click', () => { est.i++; pintaEst(); });
+  no.innerHTML = SVG.x; no.append(el('span', '', 'No la sabía'), el('b', 'fc-n', String(cuenta('n')))); no.addEventListener('click', () => marca('n'));
+  du.append(el('span', '', 'Con dudas'), el('b', 'fc-n', String(cuenta('d')))); du.addEventListener('click', () => marca('d'));
+  si.innerHTML = SVG.ok; si.append(el('span', '', 'La sabía'), el('b', 'fc-n', String(cuenta('s')))); si.addEventListener('click', () => marca('s'));
+  ctl.append(iz, no, du, si, de);
+  m.append(top, barra, c, ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
+  c.focus({ preventScroll: true });
+}
+function pintaFin(m) {
+  const s = est.ids.filter(id => est.res[id] === 's'), f = est.ids.filter(id => est.res[id] === 'n'), du = est.ids.filter(id => est.res[id] === 'd'), sin = est.ids.length - s.length - f.length - du.length;
+  const cif = el('div', 'est-hs fc-stats'); tjCifras(cif, [['Sabías', s.length], ['Con dudas', du.length], ['Falladas', f.length]].concat(sin ? [['Sin marcar', sin]] : []));
+  m.classList.add('fin'); m.append(el('h2', 'fc-fin-t', 'Sesión terminada'), cif);
+  if (f.length) m.append(el('p', 'fc-msg', 'Las falladas volverán a salir antes en tus repasos.'));
+  const ac = el('div', 'fc-fin-ac');
+  if (f.length) { const b = el('button', 'btn small', 'Repasar las falladas (' + f.length + ')'); b.type = 'button'; b.addEventListener('click', () => empieza(f)); ac.append(b); }
+  const b2 = el('button', 'btn small ghost', 'Estudiar de nuevo'), b3 = el('button', 'btn small ghost', 'Cerrar'); b2.type = 'button'; b3.type = 'button';
+  b2.addEventListener('click', () => empieza(est.ids)); b3.addEventListener('click', cierraEst); ac.append(b2, b3); m.append(ac);
+  b3.focus({ preventScroll: true });
+}
+$('t-repasar').addEventListener('click', () => estudiar(false));
+$('t-dif').addEventListener('click', () => { const l = filtraTj(getTarjetas()).filter(esDificil); if (!l.length) return; cierraTj(); cierraLote(); empieza(l.map(k => k.id)); });
+$('t-todas').addEventListener('click', () => estudiar(true));
+$('t-azar').checked = !!getPrefs().tjAzar; $('t-inv').checked = !!getPrefs().tjInv;
+$('t-azar').addEventListener('change', () => setPref('tjAzar', $('t-azar').checked));
+$('t-inv').addEventListener('change', () => { setPref('tjInv', $('t-inv').checked); if (est) pintaEst(); });
+document.addEventListener('keydown', e => {                          // flechas y espacio, solo con el modo estudio abierto
+  if (!est || e.ctrlKey || e.metaKey || e.altKey || tab !== 'tarjetas' || hayForm() || document.body.classList.contains('art-abierto') || est.i >= est.ids.length) return;
+  if (e.target.closest && e.target.closest('input,textarea,select,form')) return;
+  if (e.key === 'ArrowRight') { est.i++; pintaEst(); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft' && est.i > 0) { est.i--; pintaEst(); e.preventDefault(); }
+  else if (e.key === ' ' && !(e.target.closest && e.target.closest('button,[role=button],summary,a'))) { const c = $('t-rep').querySelector('.fc'); if (c) { c.gira(); e.preventDefault(); } }
+});
+
 /* ---------- configurar ---------- */
 function abreCfg() {
   const c = cfgMe(), p = getPrefs(); $('c-min').value = String(minutos()); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-solo').checked = !c.solo;
   const w = $('c-tip'); w.replaceChildren(); TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.checked = !c.no.includes(k); x.addEventListener('change', () => { const no = new Set(cfgMe().no); if (x.checked) no.delete(k); else no.add(k); setPref('meNo', Array.from(no)); }); l.append(x, document.createTextNode(t)); w.append(l); });
-  const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = '';
+  const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = ''; pintaPapelera();
   abreForm('c-form', 'c-min');
 }
 $('me-cfg').addEventListener('click', abreCfg);
+const repPd = confirma($('p-del'), '¿Seguro? Pulsa otra vez', () => { tira('p', proEdit.id); sal(); }), repBd = confirma($('b-del'), '¿Seguro? Pulsa otra vez', () => { tira('b', tabEdit); sal(); });
 [['c-min', 'meMin', v => +v], ['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => setPref(k, f($(i).value))));
 $('c-solo').addEventListener('change', () => setPref('meSolo', !$('c-solo').checked));
 $('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
@@ -771,12 +991,11 @@ $('c-rei').addEventListener('click', () => {                        // borra sol
 
 /* ---------- tablas propias ---------- */
 let tabEdit = null, tabAp = '';
-function abreTabla(t, a) { $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-pi').value = t && t.pi ? t.pi.join('\n') : ''; const te = t ? t.tema : a ? a.tema : amb; $('b-tema').value = _temario.byId[te] ? te : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); abreForm('b-form', 'b-ti'); tabEdit = t ? t.id : null; tabAp = t ? t.ap || '' : a && a.o ? a.id : ''; prevTabla(); }
+function abreTabla(t, a) { $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-pi').value = t && t.pi ? t.pi.join('\n') : ''; const te = t ? t.tema : a ? a.tema : amb; $('b-tema').value = _temario.byId[te] ? te : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); repBd(); abreForm('b-form', 'b-ti'); tabEdit = t ? t.id : null; tabAp = t ? t.ap || '' : a && a.o ? a.id : ''; prevTabla(); }
 const vistaTabla = x => { const d = leeTabla(x); return mdHtml('| ' + [d.cab, d.cab.map(() => '---')].concat(d.filas).map(f => f.map(c => c.replace(/\|/g, '/')).join(' | ')).join(' |\n| ') + ' |', true); };
 function prevTabla() { $('b-prev').replaceChildren(); if (leeTabla($('b-x').value)) $('b-prev').append(vistaTabla($('b-x').value)); }
 $('b-x').addEventListener('input', prevTabla);
 $('b-tema').addEventListener('change', () => { tabAp = ''; });
-$('b-del').addEventListener('click', () => { const raw = memoRaw(); raw['b:' + tabEdit] = { del: true, t: nowT() }; raw['e:tabla:' + tabEdit + ':T'] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); sal(); });
 $('b-form').addEventListener('submit', e => {
   e.preventDefault(); const ti = $('b-ti').value.trim(); if (!ti || !leeTabla($('b-x').value)) { $('b-msg').textContent = ti ? 'Necesito una fila de títulos y al menos otra fila, con dos columnas o más.' : 'Ponle un nombre a la tabla.'; return; }
   guardaMemo('b:' + (tabEdit || nowT().toString(36)), { ti: ti, x: $('b-x').value.trim(), tema: $('b-tema').value, ap: tabAp, pi: limpiaPi($('b-pi').value.split('\n')) }); sal();
@@ -823,7 +1042,7 @@ function sesTabla(c, pie, x) {
   const t = x.e, cab = el('div', 'me-cab'), w = el('div', 'me-tabw'), tb = el('table', 'me-tab'), bs = []; c.dataset.b = bloqueOf(t.tema) || 'x'; cab.append(el('span', '', t.n0 ? zDe(t.n0).corto : 'Tabla tuya'), el('span', 'me-tipo', 'Tabla')); c.append(cab, el('div', 'me-q', t.ti));
   const tr = el('tr'); t.d.cab.forEach(h => tr.append(el('th', '', h))); const th = el('thead'); th.append(tr); tb.append(th); const bo = el('tbody'); let hecho = false;
   const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
-  t.d.filas.forEach(f => { const r = el('tr'); t.d.cab.forEach((h, i) => { const v = f[i] || '', d = el(i ? 'td' : 'th'); d.dataset.h = h; if (!i || !v || v === '—') d.append(document.createTextNode(v)); else { const b = boton('me-h', '?', () => { b.textContent = v; b.classList.add('on'); b.removeAttribute('aria-label'); fin(); }); b.setAttribute('aria-label', f[0] + ', ' + h + ': descubrir'); bs.push(b); d.append(b); } r.append(d); }); bo.append(r); });
+  t.d.filas.forEach(f => { const r = el('tr'); t.d.cab.forEach((h, i) => { const v = f[i] || '', d = el(i ? 'td' : 'th'); d.dataset.h = h; if (!i || !v || v === '—') d.append(document.createTextNode(v)); else { const b = boton('me-h', '?', () => { const on = b.classList.toggle('on'); b.textContent = on ? v : '?'; b.setAttribute('aria-label', f[0] + ', ' + h + (on ? ': ' + v + '. Volver a tapar' : ': descubrir')); fin(); }); b.setAttribute('aria-label', f[0] + ', ' + h + ': descubrir'); bs.push(b); d.append(b); } r.append(d); }); bo.append(r); });
   tb.append(bo); w.append(tb); c.append(w); pie.append(boton('btn me-ver', 'Descubrir todo', () => bs.forEach(b => { if (!b.classList.contains('on')) b.click(); })));
 }
 /* hoja en blanco: escribes el artículo entero y se compara con el BOE, señalando los datos clave que has puesto y los que no */
@@ -841,31 +1060,36 @@ function sesHoja(c, pie, x) {
 /* huecos escribiendo: vale la cifra o la palabra («3 meses» o «tres meses») */
 function igualHueco(a, b) { const p = Object.keys(plazosDe(a))[0], q = Object.keys(plazosDe(b))[0]; return q ? p === q && /natural/i.test(a) === /natural/i.test(b) : plano(a) === plano(b); }
 /* ---------- la sesión ---------- */
-function empiezaSes(lista, nom) { if (!lista.length) return; cierraForm(); $('me-aviso').classList.add('hide'); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
+function empiezaSes(lista, nom) { if (!lista.length) return; cierraForm(); $('me-aviso').classList.add('hide'); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom, h: [] }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
 function quitaSes() { ses = null; $('me-ses').classList.add('hide'); $('me-ses').replaceChildren(); $('me-hoy').classList.remove('hide'); document.body.classList.remove('me-en', 'me-ancho'); }
 function cierraSes() { quitaSes(); renderHoy(); window.scrollTo(0, 0); }
 const estadoDe = x => (x.tipo === 'tj' ? getTarjetas().find(k => k.id === x.key) : stEj(memoRaw(), x.key));
 const cuando = s => { const d = Math.round((new Date(s + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / 864e5); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días'; };
 const NOTAS = [['n', 'No lo sé', 'me-no'], ['d', 'Con dudas', 'me-du'], ['s', 'Lo sé', 'me-si']];
 function notas(x, sug) {
-  if (x.pis && sug !== 'n') sug = 'd'; const cp = $('me-ses').querySelector('.mp-pis'); if (cp) cp.fin();   // con pista no cuenta como sabido del todo
+  if (x.pis && sug !== 'n') sug = 'd'; const ya = ses.h[ses.i]; const cp = $('me-ses').querySelector('.mp-pis'); if (cp) cp.fin();   // con pista no cuenta como sabido del todo
                                              // las tres respuestas, con cuándo volverá según cada una
-  const st = estadoDe(x) || {}, w = el('div', 'me-notas'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '¿Lo sabías?');
-  NOTAS.forEach(([v, t, c], i) => { const b = boton('me-nota ' + c + (sug === v ? ' sug' : ''), '', () => puntua(v)); b.dataset.v = v; b.append(el('b', '', t), el('span', '', v === 'n' ? 'al final de la sesión' : cuando(pasaCaja(st, v).s))); b.title = 'Tecla ' + (i + 1); w.append(b); });
+  const st = ya ? ya.ant : estadoDe(x) || {}, w = el('div', 'me-notas'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '¿Lo sabías?');
+  NOTAS.forEach(([v, t, c], i) => { const b = boton('me-nota ' + c + (sug === v ? ' sug' : '') + (ya && ya.v === v ? ' antes' : ''), '', () => puntua(v)); b.dataset.v = v; b.append(el('b', '', t), el('span', '', v === 'n' ? 'al final de la sesión' : cuando(pasaCaja(st, v).s))); b.title = 'Tecla ' + (i + 1); w.append(b); });
   return w;
 }
 function puntua(v) {
-  const x = ses.cola[ses.i]; if (x.tipo === 'tj') repasaTarjeta(x.key, v); else guardaMemo('e:' + x.key, pasaCaja(stEj(memoRaw(), x.key), v));
-  if (!ses.res[x.key]) ses.res[x.key] = v;                          // el resumen cuenta la primera respuesta, no la que das tras repetirlo
-  if (v === 'n') { ses.vez[x.key] = (ses.vez[x.key] || 0) + 1; if (ses.vez[x.key] <= 3) ses.cola.push(x); }
+  const i = ses.i, x = ses.cola[i], ya = ses.h[i];
+  if (ya) { vuelveProg(x.tipo, x.key, ya.ant); const j = ya.re ? ses.cola.indexOf(ya.re) : -1; if (j > i && !ses.h[j]) { ses.cola.splice(j, 1); ses.h.splice(j, 1); } }   // cambia la respuesta: se deshace la anterior
+  const h = { v: v, ant: ya ? ya.ant : progDe(x.tipo, x.key), re: null };
+  if (x.tipo === 'tj') repasaTarjeta(x.key, v); else guardaMemo('e:' + x.key, pasaCaja(stEj(memoRaw(), x.key), v));
+  if (!ses.res[x.key] || ses.cola.findIndex(q => q.key === x.key) === i) ses.res[x.key] = v;   // el resumen cuenta la primera vez que sale, no las repeticiones
+  if (v === 'n' && ses.cola.filter(q => q.key === x.key).length <= 3) { h.re = { ...x }; ses.cola.push(h.re); }
+  ses.h[i] = h;
   ses.i++; pintaSes();
 }
 function pintaSes() {
   const m = $('me-ses'); m.replaceChildren(); if (!ses) return; if (ses.i >= ses.cola.length) return finSes(m);
-  const x = ses.cola[ses.i], st = estadoDe(x); if (x) document.body.classList.toggle('me-ancho', x.tipo === 'tabla' || x.tipo === 'hoja'); if (!st) { ses.cola.splice(ses.i, 1); return pintaSes(); }
+  const x = ses.cola[ses.i], st = estadoDe(x); if (x) document.body.classList.toggle('me-ancho', x.tipo === 'tabla' || x.tipo === 'hoja'); if (!st) { ses.cola.splice(ses.i, 1); ses.h.splice(ses.i, 1); return pintaSes(); }
   const top = el('div', 'fc-top'), barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round(ses.i / ses.cola.length * 100) + '%'; barra.append(bi);
-  top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), boton('mini', 'Saltar', () => { ses.i++; pintaSes(); }));
-  const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra, c, cajaPistas(x), pie);
+  const ant = boton('mini', '‹ Anterior', () => { ses.i--; pintaSes(); }), ya = ses.h[ses.i]; ant.disabled = !ses.i;
+  top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), ant, boton('mini', ya ? 'Siguiente ›' : 'Saltar ›', () => { ses.i++; pintaSes(); }));
+  const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra); if (ya) m.append(el('p', 'mp-ya-r', 'Ya contestaste «' + NOTAS.find(n => n[0] === ya.v)[1] + '». Si contestas otra vez, cuenta la nueva.')); m.append(c, cajaPistas(x), pie);
   ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 function cabEj(x, txt) {                                            // norma y artículo, con acceso al texto completo
@@ -880,7 +1104,7 @@ function sesTj(c, pie, x, k) {
   c.append(cab, q, ta);
   const ver = boton('btn me-ver', 'Ver la respuesta', () => {
     const suyo = ta.value.trim(); ta.remove(); ver.remove(); if (suyo) { const s = el('div', 'me-mia'); s.append(el('b', '', 'Tu respuesta'), el('p', '', suyo)); c.append(s); }
-    const r = el('div', 'me-r'); r.append(mdHtml(k.r, true, def)); c.append(r);
+    const r = el('div', 'me-r'); r.append(mdHtml(k.r, true, def)); c.append(r); const fr = fragmentos({ tipo: 'tj', p: k.p, r: k.r }, parrafos(citasTj(k))); if (fr.length) c.append(cajaLey(fr));
     const ed = el('div', 'tj-fila me-extra'); ed.append(boton('mini', 'Corregir esta tarjeta', () => corrige(k))); c.append(ed); pie.append(notas(x));
   });
   pie.append(ver);
@@ -923,9 +1147,10 @@ function sesHuecos(c, pie, x, st) {
   const esc = cfgMe().esc; let hecho = false; const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
   e.ps.forEach((p, i) => {
     const q = el('p', 'me-txt'); let pos = 0;
-    hs[i].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b); if (esc) { const h = el('input', 'me-hi'); h.type = 'text'; h.autocomplete = 'off'; h.size = Math.max(6, Math.min(26, s.length)); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1)); h._s = s; h.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const i = bs.indexOf(h); if (bs[i + 1]) bs[i + 1].focus(); else pie.querySelector('.me-ver').click(); } }); bs.push(h); q.append(h); pos = b; return; } const h = boton('me-h', '?', () => { h.textContent = s; h.classList.add('on'); h.removeAttribute('aria-label'); fin(); }); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1) + ': descubrir'); bs.push(h); q.append(h); pos = b; });
+    hs[i].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b); if (esc) { const h = el('input', 'me-hi'); h.type = 'text'; h.autocomplete = 'off'; h.size = Math.max(6, Math.min(26, s.length)); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1)); h._s = s; h.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const i = bs.indexOf(h); if (bs[i + 1]) bs[i + 1].focus(); else pie.querySelector('.me-ver').click(); } }); bs.push(h); q.append(h); pos = b; return; } const num = bs.length + 1, h = boton('me-h', '?', () => { const on = h.classList.toggle('on'); h.textContent = on ? s : '?'; h.setAttribute('aria-label', 'Hueco ' + num + (on ? ': ' + s + '. Volver a tapar' : ': descubrir')); fin(); }); h.setAttribute('aria-label', 'Hueco ' + num + ': descubrir'); bs.push(h); q.append(h); pos = b; });
     q.append(document.createTextNode(p.t.slice(pos))); c.append(q);
   });
+  if (!esc) c.append(el('p', 'fine', 'Toca un hueco descubierto para volver a taparlo.'));
   const ex = el('div', 'tj-fila me-extra'); ex.append(verArt(x)); if (!e.propio) ex.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => pintaSes()))); c.append(ex);
   if (!bs.length) { pie.append(el('p', 'fine', 'Este texto no tiene huecos. Pulsa «Elegir huecos» para marcarlos.')); return; }
   if (esc) {
@@ -937,13 +1162,16 @@ function finSes(m) {
   const v = Object.values(ses.res), n = k => v.filter(x => x === k).length, mal = Object.keys(ses.res).filter(k => ses.res[k] !== 's'), nom = ses.nom, cola = ses.cola, w = el('div', 'fc-estudio fin'), cif = el('div', 'est-hs fc-stats');
   tjCifras(cif, [['Lo sabías', n('s')], ['Con dudas', n('d')], ['No lo sabías', n('n')]]); w.append(el('h2', 'fc-fin-t', 'Sesión terminada'), cif, el('p', 'fc-msg', v.length ? (mal.length ? 'Lo que ha fallado volverá antes. No hace falta que apuntes nada.' : 'Todo sabido a la primera. Volverá más espaciado.') : 'No has contestado nada en esta sesión.'));
   const ac = el('div', 'fc-fin-ac'); if (mal.length) ac.append(boton('btn small', 'Repetir lo fallado y lo dudoso (' + mal.length + ')', () => empiezaSes(mal.map(k => cola.find(x => x.key === k)), nom)));
+  if (cola.length) ac.append(boton('btn small ghost', '‹ Volver a la última', () => { ses.i = cola.length - 1; pintaSes(); }));
   const f = boton('btn small ghost', 'Terminar', cierraSes); ac.append(f); w.append(ac); m.append(w); f.focus({ preventScroll: true });
 }
 document.addEventListener('keydown', e => {                          // en la sesión: Intro o espacio descubre; 1, 2 y 3 responden
   if (!ses || tab !== 'hoy' || e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('art-abierto')) return;
   if (e.target.closest && e.target.closest('input,textarea,select,form')) return;
   const p = $('me-ses'), i = ['1', '2', '3'].indexOf(e.key);
-  if (i >= 0) { const b = p.querySelectorAll('.me-nota')[i]; if (b) { e.preventDefault(); b.click(); } }
+  if (e.key === 'ArrowLeft' && ses.i > 0) { e.preventDefault(); ses.i--; pintaSes(); }
+  else if (e.key === 'ArrowRight' && ses.i < ses.cola.length) { e.preventDefault(); ses.i++; pintaSes(); }
+  else if (i >= 0) { const b = p.querySelectorAll('.me-nota')[i]; if (b) { e.preventDefault(); b.click(); } }
   else if ((e.key === ' ' || e.key === 'Enter') && !(e.target.closest && e.target.closest('button,a,summary'))) { const b = p.querySelector('.me-ver'); if (b) { e.preventDefault(); b.click(); } }
 });
 
@@ -1039,7 +1267,7 @@ $('t-exp').addEventListener('click', () => {                        // las que s
 });
 
 async function init() {
-  await loadTemario(); ['t-tema', 't-tema2', 'i-tema', 'o-tema', 'b-tema'].forEach(i => opcionesTema($(i))); ['t-p', 't-r'].forEach(montaFormato);
+  await loadTemario(); NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => $('g-z').append(new Option(z.corto, z.n))); papelera(); ['t-tema', 't-tema2', 'i-tema', 'o-tema', 'b-tema'].forEach(i => opcionesTema($(i))); ['t-p', 't-r'].forEach(montaFormato);
   NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => $('o-n').append(new Option(z.corto, z.n)));
   const carga = async () => { for (const n of new Set(getObjetivos().map(o => o.n).filter(Boolean))) { try { await cargaNorma(n); sinNorma.delete(n); } catch (e) { sinNorma.add(n); } } };
   await carga(); ruta();
