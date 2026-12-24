@@ -533,15 +533,30 @@ function esquema(a) {                                               // el aparta
   if (u.children.length) w.append(u); return w;
 }
 function pintaAps(l) { const v = getPrefs().meVis || '', g = el('div', v === 'l' ? 'mp-lista' : v === 'e' ? 'mp-esq' : 'mp-aps'); l.forEach(a => g.append((v === 'l' ? linea : v === 'e' ? esquema : ficha)(a))); return g; }
+const tituloPac = (tema, p) => { const v = p && memoRaw()['g:' + tema + '|' + p]; return v && !v.del ? v.ti || '' : ''; };   // título propio de un PAC: «g:<tema>|<PAC>»
+function tuerca(nom, fn) { const b = boton('mp-tu', '', e => { e.preventDefault(); e.stopPropagation(); fn(); }); b.title = nom; b.setAttribute('aria-label', nom); b.append(icono('<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>')); return b; }
+function ajustaPac(g, tema, p) {                                    // se abre debajo del nombre del PAC, sin salir de la pantalla
+  const ya = g.querySelector('.mp-aj'); if (ya) { ya.remove(); return; } g.open = true;
+  const f = el('form', 'mp-aj'), campo = (t, v, ph, n) => { const l = el('label', 'bf-f', t + ' '), i = el('input'); i.type = 'text'; i.maxLength = n; i.value = v; i.placeholder = ph; l.append(i); f.append(l); return i; };
+  const iti = campo('Título', tituloPac(tema, p), 'Recursos y revisión de oficio', 60), inu = campo('PAC', p.replace(/^PAC (\d+)$/, '$1'), '5', 30), ac = el('div', 'tj-fila'), ok = el('button', 'btn small', 'Guardar'); ok.type = 'submit';
+  ac.append(ok, boton('btn small ghost', 'Cancelar', () => f.remove()), boton('btn small ghost', 'Mover apartados a otro PAC', () => abrePacs(tema))); f.append(ac);
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const n = normPac(inu.value), ti = iti.value.trim(), me = memoRaw(), t = nowT(), k = x => 'g:' + tema + '|' + x;
+    if (n !== p) { getObjetivos().filter(o => (o.tema || '') === tema && normPac(o.pac) === p).forEach(o => { me['o:' + o.id] = { ...me['o:' + o.id], pac: n, t: t }; }); if (me[k(p)]) me[k(p)] = { del: true, t: t }; if (fil === 'p:' + p) fil = ''; }
+    if (n) { const v = me[k(n)]; if (ti) me[k(n)] = { ti: ti, t: t }; else if (n === p && v && !v.del) me[k(n)] = { del: true, t: t }; }
+    jset(localStorage, LS.memo, me); scheduleSync(); renderHoy();
+  });
+  g.querySelector('summary').after(f); iti.focus();
+}
 function practicaGr(l, nom) { const x = armaLibre(enSesion(l)), b = boton('mini', 'Practicar', e => { e.preventDefault(); e.stopPropagation(); empiezaSes(x, nom); }); b.disabled = !x.length; b.setAttribute('aria-label', 'Practicar ' + nom); return b; }
 function grupos(aps, tema) {                                        // los apartados de un tema: por PAC y, al final, el renglón de las tarjetas
   const w = el('div', 'mp-grs'), l = aps.filter(pasaFil), pr = l.filter(a => a.o).sort(ordAp), tj = l.filter(a => !a.o).sort((a, b) => /^s\|/.test(a.id) - /^s\|/.test(b.id) || a.ti.localeCompare(b.ti, 'es', { numeric: true })), pacs = pacsDe(pr), b = bloqueOf(tema) || 'x';
-  const pliega = (cls, k, abre, tit, sub, gr, cont) => {
+  const pliega = (cls, k, abre, tit, sub, gr, cont, aj) => {
     const d = el('details', 'mp-gr ' + cls), s = el('summary'), c = cuenta(enSesion(gr)), t = el('span', 'mp-gr-t'); d.dataset.b = b; d.open = abre;
-    t.append(el('b', '', tit), el('span', '', sub)); s.append(t); if (c.hoy) s.append(el('b', 'mp-n', c.hoy + ' hoy')); s.append(practicaGr(gr, tit)); d.append(s, cont); s.addEventListener('click', () => setTimeout(() => guardaPleg(k, cls === 'tj' ? d.open : !d.open), 0)); return d;
+    t.append(el('b', '', tit), el('span', '', sub)); s.append(t); if (c.hoy) s.append(el('b', 'mp-n', c.hoy + ' hoy')); if (aj) s.append(aj); s.append(practicaGr(gr, tit)); d.append(s, cont); s.addEventListener('click', () => setTimeout(() => guardaPleg(k, cls === 'tj' ? d.open : !d.open), 0)); return d;
   };
   if (pacs.length === 1 && !pacs[0]) w.append(pintaAps(pr));
-  else pacs.forEach(p => { const x = pr.filter(a => pacDe(a) === p), k = tema + '|' + p; w.append(pliega('pac', k, !!fil || !pleg.has(k), p || 'Sin PAC', plural(x.length, 'apartado', 'apartados'), x, pintaAps(x))); });
+  else pacs.forEach(p => { const x = pr.filter(a => pacDe(a) === p), k = tema + '|' + p; const ti = tituloPac(tema, p), g = pliega('pac', k, !!fil || !pleg.has(k), p || 'Sin PAC', (ti ? ti + ', ' : '') + plural(x.length, 'apartado', 'apartados'), x, pintaAps(x), p !== undefined && tema !== 'x' ? tuerca(p ? 'Ajustes de ' + p : 'Poner PAC a estos apartados', () => (p ? ajustaPac(g, tema, p) : abrePacs(tema))) : null); w.append(g); });
   if (tj.length) { const k = tema + '|tj', n = tj.reduce((s, a) => s + a.l.length, 0), otro = tj.some(a => a.l.some(x => x.tipo !== 'tj')); w.append(pliega('tj', k, pleg.has(k), otro ? 'Tarjetas y material suelto' : 'Tarjetas sueltas', n + (otro ? ' ejercicios' : n === 1 ? ' tarjeta' : ' tarjetas') + (tj.length > 1 ? ' en ' + tj.length + ' grupos' : ''), tj, (() => { const g = el('div', 'mp-lista'); tj.forEach(a => g.append(linea(a))); return g; })())); }
   if (!l.length) w.append(el('p', 'mp-vacio', fil ? 'Nada coincide con lo que has elegido en «Mostrar».' : 'Todavía no hay nada en este tema.')); return w;
 }
@@ -572,7 +587,7 @@ function cajaBusca(txt, pinta) { const i = el('input', 'mp-bus'); i.type = 'sear
 const elige = (nom, ops, v, fn) => { const l = el('label', 'mp-sel', nom + ' '), s = el('select'); ops.forEach(([t, x]) => s.append(new Option(t, x))); s.value = v; if (s.selectedIndex < 0) s.value = ''; s.addEventListener('change', () => fn(s.value)); l.append(s); return l; };
 function herramientas(aps, pinta) {                                 // una sola fila: buscar, qué mostrar y cómo verlo
   const f = el('div', 'mp-her'), esT = !/^[IVX]+$/.test(amb), pacs = esT ? pacsDe(aps).filter(Boolean) : [];
-  f.append(cajaBusca(esT ? 'Buscar en este tema' : 'Buscar en este bloque', pinta), elige('Mostrar', [['Todo', ''], ['Con repasos hoy', 'hoy'], ['Lo que me cuesta', 'flo'], ['Sin empezar', 'nue']].concat(pacs.map(p => ['Solo ' + p, 'p:' + p])), fil, v => { fil = v; pinta(); }), elige('Vista', [['Fichas', ''], ['Lista', 'l'], ['Esquema', 'e']], getPrefs().meVis || '', v => { setPref('meVis', v); pinta(); })); return f;
+  f.append(cajaBusca(esT ? 'Buscar en este tema' : 'Buscar en este bloque', pinta), elige('Mostrar', [['Todo', ''], ['Con repasos hoy', 'hoy'], ['Lo que me cuesta', 'flo'], ['Sin empezar', 'nue']].concat(pacs.map(p => { const t = tituloPac(amb, p); return ['Solo ' + p + (t ? ': ' + t : ''), 'p:' + p]; })), fil, v => { fil = v; pinta(); }), elige('Vista', [['Fichas', ''], ['Lista', 'l'], ['Esquema', 'e']], getPrefs().meVis || '', v => { setPref('meVis', v); pinta(); })); return f;
 }
 
 /* poner el PAC de todos los apartados de un tema de una vez */

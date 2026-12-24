@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261283"></script>
+<script src="puerta.js?v=20261284"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261283">
+<link rel="stylesheet" href="style.css?v=20261284">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -33,7 +33,7 @@
 
   <div role="tabpanel" id="panel-material" aria-labelledby="tab-material">
     <div class="bib-barra" id="bib-barra">
-      <input type="search" id="f-q" placeholder="Buscar por título" aria-label="Buscar documentos">
+      <input type="search" id="f-q" placeholder="Buscar por título, tipo, artículo o texto" aria-label="Buscar documentos" autocomplete="off">
       <button type="button" class="btn small" id="b-subir">Subir archivo</button>
       <button type="button" class="btn small ghost" id="b-todo">Guardar todo sin conexión</button>
     </div>
@@ -94,9 +94,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20261283"></script>
-<script src="vistas.js?v=20261283"></script>
-<script src="biblioteca.js?v=20261283"></script>
+<script src="app.js?v=20261284"></script>
+<script src="vistas.js?v=20261284"></script>
+<script src="biblioteca.js?v=20261284"></script>
 <script>
 if (/^#tarjetas/.test(location.hash)) location.replace('memorizar.html#tarjetas');   // las tarjetas viven ahora en Memorizar
 const TABS = ['material', 'notas'];
@@ -228,17 +228,41 @@ function renderMaterial() {
   $('bib-barra').classList.toggle('hide', enBloque); notaTodo();
   if (enBloque) vistaBloque(box, vista.sub); else if (q) vistaBusqueda(box, q); else vistaBloques(box);
 }
+let verTodo = 15, bTipo = 'Todos', nBus = 0;
+const avanceTexto = () => {                                       // va diciendo por dónde va la lectura de los documentos (solo la primera vez en cada dispositivo)
+  const E = TXT.estado, p = $('bib-av'); if (!p) return;
+  p.textContent = E.activo ? 'Leyendo tus documentos para buscar dentro: ' + E.hechos + ' de ' + E.total + '. Solo se hace una vez en este dispositivo.' : E.sinCopia ? plural(E.sinCopia, 'documento no está guardado en este dispositivo y solo se busca por su título', 'documentos no están guardados en este dispositivo y solo se buscan por su título') + '. Para incluirlos, pulsa «Guardar todo sin conexión».' : '';
+  p.classList.toggle('hide', !p.textContent);
+  if (!E.activo && TXT.antes) { TXT.antes = false; const c = $('bib-dentro'); if (c && c._pinta) c._pinta(); } else if (E.activo) TXT.antes = true;
+};
+function trozo(p, a, b) {                                         // unas palabras antes y después de lo encontrado
+  const s = el('span'), i = Math.max(0, p.lastIndexOf(' ', Math.max(0, a - 50)) + 1), f = b + 130 >= p.length ? p.length : Math.max(b, p.lastIndexOf(' ', b + 130));
+  s.append(document.createTextNode((i ? '… ' : '') + p.slice(i, a)), el('mark', '', p.slice(a, b)), document.createTextNode(p.slice(b, f) + (f < p.length ? ' …' : ''))); return s;
+}
+function docDentro(r) {
+  const w = el('div', 'bib-den'), ul = el('ul', 'bib-pgs'), d = r.d, u = nomPag => ['pptx', 'odp'].includes(d.ext) ? 'Diap. ' + nomPag : d.ext === 'pdf' ? 'Pág. ' + nomPag : 'Texto', l = r.h.slice().sort((x, y) => y.v - x.v || x.pag - y.pag);
+  const pon = xs => xs.forEach(h => { const li = el('li'), a = el('a'); a.href = 'visor.html?id=' + encodeURIComponent(d.id) + (d.ext === 'pdf' ? '&p=' + h.pag + '&q=' + encodeURIComponent(r.p[h.pag - 1].slice(h.a, h.b)) : ''); a.append(el('b', '', u(h.pag)), trozo(r.p[h.pag - 1], h.a, h.b)); li.append(a); ul.append(li); });
+  pon(l.slice(0, 3)); w.append(filaDoc(d), ul); const m = w.querySelector('.doc-meta'); if (m) m.prepend(el('b', '', esGeneral(d) ? 'General' : codigoTema(d.tema)));
+  if (l.length > 3) { const b = el('button', 'mini', plural(l.length - 3, 'página más', 'páginas más')); b.type = 'button'; b.addEventListener('click', () => { b.remove(); pon(l.slice(3)); }); w.append(b); } return w;
+}
 function vistaBusqueda(box, q) {
-  const docs = bibVisibles().filter(d => [d.titulo, d.tipo, d.origen, d.tema ? temaLabel(d.tema) : 'general'].join(' ').toLowerCase().includes(q));   // título, tipo, origen y tema
-  if (!docs.length) { box.append(el('p', 'vacio-msg', 'Ningún documento coincide con la búsqueda (hay ' + bibLista().length + ' en este dispositivo).')); return; }
-  const grupos = {}; docs.forEach(d => { const t = esGeneral(d) ? '' : d.tema; (grupos[t] = grupos[t] || []).push(d); });
-  const orden = Object.keys(_temario.byId);
-  Object.keys(grupos).sort((a, b) => (a ? orden.indexOf(a) + 1 || 998 : 999) - (b ? orden.indexOf(b) + 1 || 998 : 999)).forEach(t => {
-    const g = el('section', 'bib-g'); g.dataset.b = bloqueOf(t) || 'x';
-    g.append(el('h2', 'bib-gt', t ? temaLabel(t) : 'General'));
-    grupos[t].sort((a, b) => b.t - a.t).forEach(d => g.append(filaDoc(d)));
-    box.append(g);
-  });
+  const Q = leeBusqueda(q), yo = ++nBus, base = bibVisibles(), tits = base.filter(d => casaTitulo(d, Q)), porTipo = d => bTipo === 'Todos' || d.tipo === bTipo;
+  const cab = el('div'), t1 = el('div'), t2 = el('div'), av = el('p', 'fine hide'); av.id = 'bib-av'; av.setAttribute('role', 'status'); t2.id = 'bib-dentro'; box.append(av, cab, t1, t2); let dentro = null;
+  if (Q.art && Q.ley && ART_TXT.has(Q.ley.n)) { const p = el('p'), b = el('button', 'mini azul', 'Ver el artículo ' + Q.art + ' (' + Q.ley.corto + ')'); b.type = 'button'; b.addEventListener('click', () => abreArticulo(Q.ley, Q.art, b, null)); p.append(b); box.insertBefore(p, cab); }
+  const pinta = () => {
+    const todos = tits.concat((dentro || []).map(r => r.d).filter(d => !tits.includes(d))), tipos = tiposConocidos().filter(t => todos.some(d => d.tipo === t)); if (bTipo !== 'Todos' && !tipos.includes(bTipo)) bTipo = 'Todos';
+    cab.replaceChildren(); if (tipos.length > 1) { const ch = el('div', 'chips bib-filtros'); ch.append(el('span', 'rot', 'Tipo')); ['Todos', ...tipos].forEach(t => { const b = el('button', 'chip' + (bTipo === t ? ' on' : ''), t); b.type = 'button'; b.setAttribute('aria-pressed', String(bTipo === t)); if (t !== 'Todos') b.append(el('span', 'n', String(todos.filter(d => d.tipo === t).length))); b.addEventListener('click', () => { bTipo = t; verTodo = 15; pinta(); }); ch.append(b); }); cab.append(ch); }
+    t1.replaceChildren(); const lt = tits.filter(porTipo);
+    if (lt.length) {
+      const grupos = {}, orden = Object.keys(_temario.byId); lt.forEach(d => { const t = esGeneral(d) ? '' : d.tema; (grupos[t] = grupos[t] || []).push(d); });
+      Object.keys(grupos).sort((a, b) => (a ? orden.indexOf(a) + 1 || 998 : 999) - (b ? orden.indexOf(b) + 1 || 998 : 999)).forEach(t => { const g = el('section', 'bib-g'); g.dataset.b = bloqueOf(t) || 'x'; g.append(el('h2', 'bib-gt', t ? temaLabel(t) : 'General')); grupos[t].sort((a, b) => b.t - a.t).forEach(d => g.append(filaDoc(d))); t1.append(g); });
+    }
+    t2.replaceChildren(); const ld = (dentro || []).filter(r => porTipo(r.d));
+    if (ld.length) { const g = el('section', 'bib-g'); g.append(el('h2', 'bib-gt', 'Dentro de ' + plural(ld.length, 'documento', 'documentos'))); ld.slice(0, verTodo).forEach(r => g.append(docDentro(r))); if (ld.length > verTodo) { const b = el('button', 'btn small ghost', 'Ver más (' + (ld.length - verTodo) + ')'); b.type = 'button'; b.addEventListener('click', () => { verTodo += 15; pinta(); }); g.append(b); } t2.append(g); }
+    if (!lt.length && !ld.length) t2.append(el('p', 'vacio-msg', dentro ? 'Ningún documento coincide con la búsqueda (hay ' + bibLista().length + ' en este dispositivo).' : 'Buscando dentro de los documentos…'));
+  };
+  t2._pinta = async () => { try { const r = await txtBusca(base, Q); if (yo !== nBus || !t2.isConnected) return; dentro = r; } catch (e) { dentro = dentro || []; } if (yo === nBus) pinta(); };
+  pinta(); avanceTexto(); t2._pinta();
 }
 function vistaBloques(box) {
   const docs = bibVisibles();
@@ -548,7 +572,7 @@ function initMaterial() {
   $('i-origen').addEventListener('change', () => { const n = $('i-origen').value === ORIGEN_NUEVO; $('i-origen-x').classList.toggle('hide', !n); if (n) $('i-origen-x').focus(); });
   $('i-origen-x').addEventListener('input', vistaPrevia);
   ['i-tema', 'i-tipo', 'i-origen', 'i-auto'].forEach(i => $(i).addEventListener('change', vistaPrevia));
-  $('f-q').addEventListener('input', renderMaterial);
+  let tQ = 0; $('f-q').addEventListener('input', () => { clearTimeout(tQ); tQ = setTimeout(() => { verTodo = 15; bTipo = 'Todos'; try { sessionStorage.setItem('ma2_bibq', $('f-q').value); } catch (e) { /* nada */ } renderMaterial(); }, 220); });
   $('b-subir').addEventListener('click', () => abrirForm(null)); $('i-cancel').addEventListener('click', cerrarForm);
   $('b-todo').addEventListener('click', guardarTodo);
   window.addEventListener('online', notaTodo); window.addEventListener('offline', notaTodo);
@@ -743,10 +767,11 @@ async function init() {
   // enlace antiguo del temario: biblioteca.html?tema=I-2#material -> #material/I con ese tema abierto
   const pt = new URLSearchParams(location.search).get('tema');
   if (pt && _temario.byId[pt] && !leerRuta().sub) { resaltar = pt; if (new URLSearchParams(location.search).get('ej')) abierto['ej-' + pt] = true; history.replaceState(null, '', location.pathname + '#material/' + bloqueOf(pt)); }
-  ruta(false); cargaMaterial();
+  try { const nv = performance.getEntriesByType('navigation')[0]; if (!leerRuta().sub && (/visor\.html/.test(document.referrer) || (nv && nv.type === 'back_forward'))) $('f-q').value = sessionStorage.getItem('ma2_bibq') || ''; } catch (e) { /* nada */ }   // al volver del visor sigue la búsqueda
+  ruta(false); cargaMaterial().then(() => txtIndexa(avanceTexto)); window.addEventListener('ma-bib', () => txtIndexa(avanceTexto));
 }
 init();
 </script>
-<script src="temporizador.js?v=20261283"></script>
+<script src="temporizador.js?v=20261284"></script>
 </body>
 </html>
