@@ -226,7 +226,7 @@ async function txtBusca(docs, Q) {                                  // -> [{ d, 
     for (let i = 0; i < M.n.length; i++) {
       const t = M.n[i]; let v = 0, a = -1, b = -1, dentro = 0, no = false;
       if (Q.art) {
-        let mj = null; citasPag(M, i).forEach(c => { if (c.n !== Q.art) return; let w = c.cab ? 30 : c.r ? 6 : 8; const z = normaCita(M.p[i].slice(Math.max(0, c.a - 50), c.a), M.p[i].slice(c.b, c.b + 70)); if (Q.ley && z) { if (z !== Q.ley) return; w += 10; } if (!mj || w > mj.w) mj = { w: w, c: c }; });
+        let mj = null; citasPag(M, i).forEach(c => { if (c.n !== Q.art) return; let w = c.cab ? (/(?:\.\s?){6}/.test(M.p[i].slice(c.b, c.b + 220)) ? 12 : 30) : c.r ? 6 : 8; const z = normaCita(M.p[i].slice(Math.max(0, c.a - 50), c.a), M.p[i].slice(c.b, c.b + 70)); if (Q.ley && z) { if (z !== Q.ley) return; w += 10; } if (!mj || w > mj.w) mj = { w: w, c: c }; });
         if (!mj) continue; v = mj.w; a = mj.c.a; b = mj.c.b; dentro++;
       }
       for (const w of Q.ps) { const k = posPal(t, w); if (k >= 0) { dentro++; v += 1; if (a < 0) { a = k; b = k + w.length; } } else if (posPal(meta, w) < 0) { no = true; break; } }

@@ -417,7 +417,7 @@ const URG = { n: 0, d: 1 };
 const nuevosHoy = l => l.filter(x => x.st.i === hoyISO()).length;
 function armaSesion(lista, min, tope) {                             // primero lo fallado y lo dudoso; un tercio del tiempo queda para lo nuevo · tope: máximo de nuevos
   const c = cfgMe(), l0 = lista.filter(x => !c.no.includes(x.tipo));
-  const rep = l0.filter(x => tocaYa(x.st)).sort((a, b) => (URG[a.st.u] === undefined ? 2 : URG[a.st.u]) - (URG[b.st.u] === undefined ? 2 : URG[b.st.u]) || (a.st.s < b.st.s ? -1 : a.st.s > b.st.s ? 1 : 0));
+  const rep = (alAzar() ? mezcla(l0) : l0).filter(x => tocaYa(x.st)).sort((a, b) => (URG[a.st.u] === undefined ? 2 : URG[a.st.u]) - (URG[b.st.u] === undefined ? 2 : URG[b.st.u]) || (a.st.s < b.st.s ? -1 : a.st.s > b.st.s ? 1 : 0));
   let nue = l0.filter(x => !x.st.s && !x.suelta).concat(l0.filter(x => !x.st.s && x.suelta)); if (tope !== undefined) nue = nue.slice(0, Math.max(0, tope));
   const lim = min * 60, out = []; let t = 0;
   const coge = (l, h) => { while (l.length && (t + segs(l[0]) <= h || !out.length)) { t += segs(l[0]); out.push(l.shift()); } };
@@ -438,7 +438,8 @@ const veA = a => { location.hash = hrefA(a); };
 const icono = d => { const s = el('span', 'mp-ic'); s.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'); return s; };   // dibujos fijos, no vienen de datos
 const mins = l => Math.max(1, Math.round(l.reduce((s, x) => s + segs(x), 0) / 60));
 const nuevosQuedan = todo => { const n = cfgMe().nuevos; return n < 0 ? undefined : Math.max(0, n - nuevosHoy(todo)); };
-const armaLibre = l => { const p = l.filter(x => tocaYa(x.st) || !x.st.s), b = p.length ? p : mezcla(l), lim = minutos() * 60, out = []; let t = 0; for (const x of b) { t += segs(x); if (t > lim && out.length) break; out.push(x); } return out; };
+const alAzar = () => getPrefs().meAzar !== false;                    // Configurar > Al practicar: orden aleatorio (por defecto) o siempre el mismo
+const armaLibre = l0 => { const l = alAzar() ? mezcla(l0) : l0, p = l.filter(x => tocaYa(x.st) || !x.st.s), b = p.length ? p : l, lim = minutos() * 60, out = []; let t = 0; for (const x of b) { t += segs(x); if (t > lim && out.length) break; out.push(x); } return out; };
 
 /* ---------- pantallas ---------- */
 const ULT = 'ma2_meult';                                            // último apartado abierto en este dispositivo
@@ -1069,14 +1070,14 @@ document.addEventListener('keydown', e => {                          // flechas 
 
 /* ---------- configurar ---------- */
 function abreCfg() {
-  const c = cfgMe(), p = getPrefs(); $('c-min').value = String(minutos()); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-solo').checked = !c.solo;
+  const c = cfgMe(), p = getPrefs(); $('c-min').value = String(minutos()); $('c-nue').value = String(c.nuevos); $('c-rit').value = p.meRit || 'normal'; $('c-ord').value = c.orden; $('c-esc').value = c.esc ? '1' : '0'; $('c-aza').value = alAzar() ? '1' : '0'; $('c-solo').checked = !c.solo;
   const w = $('c-tip'); w.replaceChildren(); TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.checked = !c.no.includes(k); x.addEventListener('change', () => { const no = new Set(cfgMe().no); if (x.checked) no.delete(k); else no.add(k); setPref('meNo', Array.from(no)); }); l.append(x, document.createTextNode(t)); w.append(l); });
   const s = $('c-que'); s.replaceChildren(new Option('Elige qué', '')); _temario.bloques.forEach(b => { s.append(new Option('Todo el bloque ' + b.id, b.id)); temasConGeneral(b).forEach(t => s.append(new Option('\u2003' + codigoTema(t.id) + ': ' + t.corto, t.id))); }); $('c-rei').textContent = 'Reiniciar'; $('c-msg').textContent = ''; pintaPapelera();
   abreForm('c-form', 'c-min');
 }
 $('me-cfg').addEventListener('click', abreCfg);
 const repPd = confirma($('p-del'), '¿Seguro? Pulsa otra vez', () => { tira('p', proEdit.id); sal(); }), repBd = confirma($('b-del'), '¿Seguro? Pulsa otra vez', () => { tira('b', tabEdit); sal(); });
-[['c-min', 'meMin', v => +v], ['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => setPref(k, f($(i).value))));
+[['c-min', 'meMin', v => +v], ['c-nue', 'meNue', v => +v], ['c-rit', 'meRit', v => v], ['c-ord', 'meOrd', v => v], ['c-esc', 'meEsc', v => v === '1'], ['c-aza', 'meAzar', v => v === '1']].forEach(([i, k, f]) => $(i).addEventListener('change', () => setPref(k, f($(i).value))));
 $('c-solo').addEventListener('change', () => setPref('meSolo', !$('c-solo').checked));
 $('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
 let tRei = 0; $('c-que').addEventListener('change', () => { clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; });
