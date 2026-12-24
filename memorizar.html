@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261281"></script>
+<script src="puerta.js?v=20261282"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261281">
+<link rel="stylesheet" href="style.css?v=20261282">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
@@ -25,6 +25,10 @@
     <div><h1 class="titular">Memorizar</h1></div>
     <button type="button" class="btn small ghost" id="me-cfg">Configurar</button>
   </div>
+  <nav class="tabs mp-tabs" id="me-tabs" aria-label="Memorizar">
+    <a href="#hoy" id="me-tab-hoy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg>Por temas</a>
+    <a href="#tarjetas" id="me-tab-tj"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="13" height="12" rx="2.2"/><path d="M8 4.5h10.3a2.2 2.2 0 0 1 2.2 2.2V15"/><path d="M7 12h6M7 15h3.5"/></svg>Tarjetas</a>
+  </nav>
   <p class="mp-aviso hide" id="me-aviso" role="status"></p>
     <form id="o-form" class="bib-form hide" autocomplete="off">
       <h2 id="o-form-t">Nuevo apartado</h2>
@@ -166,8 +170,6 @@
   <div id="me-hoy"></div>
   <div id="me-ses" class="hide"></div>
   <div id="panel-tarjetas" class="hide">
-    <nav class="mp-migas" aria-label="Estás en"><a href="#hoy">Memorizar</a></nav>
-    <div class="pagehead"><h1 class="titular">Tarjetas</h1><p class="entradilla">Estudia, crea, busca y corrige. Son las mismas que salen en cada apartado.</p></div>
     <div id="t-stats" class="est-hs fc-stats hide"></div>
     <section class="tj-panel tj-estudiar hide" id="t-estudiar" aria-labelledby="tj-est-t">
       <h2 class="tj-t" id="tj-est-t">Estudiar</h2>
@@ -198,9 +200,9 @@
     <div id="t-lista"></div>
   </div>
 </div>
-<script src="app.js?v=20261281"></script>
-<script src="vistas.js?v=20261281"></script>
-<script src="memorizar.js?v=20261281"></script>
-<script src="temporizador.js?v=20261281"></script>
+<script src="app.js?v=20261282"></script>
+<script src="vistas.js?v=20261282"></script>
+<script src="memorizar.js?v=20261282"></script>
+<script src="temporizador.js?v=20261282"></script>
 </body>
 </html>

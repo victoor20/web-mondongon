@@ -207,6 +207,7 @@ function etiquetaAbrir() {
   const ds = document.querySelectorAll('#t-lista details.fc-tm');
   $('t-abrir').textContent = Array.prototype.some.call(ds, d => !d.open) ? 'Abrir todo' : 'Cerrar todo'; $('t-abrir').disabled = !ds.length;
 }
+function tjHoy(l) { const q = nuevosQuedan(getTarjetas().map(k => ({ st: k })).concat(Object.entries(vivos(memoRaw())).filter(([k]) => k.startsWith('e:')).map(([, v]) => ({ st: v })))); return l.filter(tocaYa).concat(l.filter(k => !k.s).slice(0, q)); }
 function renderTarjetas() {
   const box = $('t-lista'), todas = getTarjetas();
   box.replaceChildren();
@@ -220,7 +221,7 @@ function renderTarjetas() {
   const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
   ets.forEach(e => fe.append(new Option(e + ' (' + todas.filter(k => (k.et || '') === e).length + ')', e)));
   fe.value = tjEtq;
-  const vis = filtraTj(todas), pend = vis.filter(tarjetaToca).length, dif = vis.filter(esDificil).length;
+  const vis = filtraTj(todas), pend = tjHoy(vis).length, dif = vis.filter(esDificil).length;
   $('t-repasar').textContent = pend ? 'Estudiar hoy (' + pend + ')' : 'Estudiar hoy'; $('t-todas').textContent = vis.length ? 'Estudiar todas (' + vis.length + ')' : 'Estudiar todas';
   $('t-repasar').disabled = $('t-todas').disabled = !vis.length; $('t-dif').textContent = dif ? 'Difíciles (' + dif + ')' : 'Difíciles'; $('t-dif').disabled = !dif;
   const cif = $('t-stats'); cif.classList.toggle('hide', !todas.length); tjCifras(cif, [['Tarjetas', vis.length], ['Para hoy', pend], ['Dominadas', vis.filter(k => tjEstado(k) === 'dominada').length], ['Difíciles', dif]]);
@@ -289,7 +290,8 @@ function ruta() {
   const m = /^(b|t|a)\/(.+)$/.exec(h), antes = amb + '/' + apSel + '/' + tab; tab = h === 'tarjetas' ? h : 'hoy'; amb = ''; apSel = '';
   if (m && m[1] === 'a') apSel = m[2]; else if (m && (m[2] === 'x' || (m[1] === 'b' ? _temario.bloques.some(b => b.id === m[2]) : !!_temario.byId[m[2]]))) amb = m[2];
   if (hayForm()) cierraForm(); if (ses) quitaSes(); if (est) quitaEstudio();
-  $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy'); if (tab === 'tarjetas') $('me-cabeza').classList.add('hide');
+  $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy'); $('me-cabeza').classList.toggle('hide', !!(amb || apSel)); $('me-tabs').classList.toggle('hide', !!(amb || apSel));
+  [['me-tab-hoy', 'hoy'], ['me-tab-tj', 'tarjetas']].forEach(([i, t]) => { if (tab === t) $(i).setAttribute('aria-current', 'page'); else $(i).removeAttribute('aria-current'); });
   refresca(); if (antes !== amb + '/' + apSel + '/' + tab) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', ruta);
@@ -443,7 +445,7 @@ const ULT = 'ma2_meult';                                            // último a
 function renderHoy() {
   const box = $('me-hoy'), aps = arbol(); let a = null;
   if (apSel) { a = aps.find(x => x.id === apSel); if (!a) { apSel = ''; amb = ''; history.replaceState(null, '', '#hoy'); } else amb = a.tema; }
-  box.replaceChildren(); $('me-cabeza').classList.toggle('hide', !!amb);
+  box.replaceChildren(); $('me-cabeza').classList.toggle('hide', !!amb); $('me-tabs').classList.toggle('hide', !!amb);
   if (a) vistaAp(box, a); else if (amb) vistaBloque(box, aps); else vistaInicio(box, aps);
 }
 function migas(...l) { const n = el('nav', 'mp-migas'); n.setAttribute('aria-label', 'Estás en'); [['Memorizar', '#hoy']].concat(l).forEach(([t, h]) => { const x = el('a', '', t); x.href = h; n.append(x); }); return n; }
@@ -455,8 +457,6 @@ function vistaInicio(box, aps) {
   else if (!s1.length) iz.append(el('h2', 'mp-hoy-t', 'Hoy ya está todo'), el('p', 'mp-hoy-d', 'No te queda ningún repaso. Si quieres seguir, entra en cualquier apartado y practica.'));
   else iz.append(el('p', 'mp-hoy-r', 'Hoy te toca'), el('h2', 'mp-hoy-t', plural(s1.length, 'ejercicio', 'ejercicios')), el('p', 'mp-hoy-d', [rep ? plural(rep, 'repaso', 'repasos') : '', nue ? plural(nue, 'nuevo', 'nuevos') : ''].filter(Boolean).join(' y ') + ', unos ' + plural(mins(s1), 'minuto', 'minutos')), boton('btn mp-ya', 'Empezar', () => empiezaSes(s1, 'Sesión de hoy')));
   h.append(iz); if (todo.some(x => x.st.s)) h.append(semana(todo)); box.append(h);
-  const tj = getTarjetas(), hoyTj = tj.filter(tarjetaToca).length, at = el('a', 'mp-tj'); at.href = '#tarjetas'; at.append(icono(TIPOS_ME[0][3]));
-  const tt = el('span', 'mp-tj-t'); tt.append(el('b', '', 'Tarjetas'), el('span', '', tj.length ? plural(tj.length, 'tarjeta', 'tarjetas') + (hoyTj ? ', ' + hoyTj + ' para hoy' : '') : 'Crea, importa y estudia tus tarjetas')); at.append(tt, el('span', 'mp-tj-ir', 'Abrir')); box.append(at);
   let u = ''; try { u = localStorage.getItem(ULT) || ''; } catch (e) { /* sin almacenamiento */ } const ua = aps.find(a => a.id === u);
   if (ua) { const f = el('a', 'mp-sigue'); f.href = hrefAp(ua.id); f.dataset.b = bloqueOf(ua.tema) || 'x'; f.append(el('span', '', 'Lo último que abriste'), el('b', '', ua.ti), el('span', 'mp-cod', ua.tema === 'x' ? '' : codigoTema(ua.tema))); box.append(f); }
   box.append(el('h2', 'mp-h2', 'Bloques')); const g = el('div', 'mp-bloques');
@@ -902,7 +902,7 @@ const SVG = {
   de: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' };
 /* modo estudio: una tarjeta grande; se gira, se marca ✕ (no la sabía) o ✓ (la sabía) y se pasa a la siguiente */
 function estudiar(todas) {
-  const base = filtraTj(getTarjetas()), lista = todas ? base : base.filter(tarjetaToca);
+  const base = filtraTj(getTarjetas()), lista = todas ? base : tjHoy(base);
   if (!lista.length) {
     est = null; const m = $('t-rep'); m.classList.remove('hide'); $('panel-tarjetas').classList.add('en-estudio'); m.replaceChildren(el('p', 'fc-msg', 'No hay tarjetas pendientes hoy. Vuelve mañana o estudia todas a la vez.'));
     const ac = el('div', 'fc-fin-ac'), b = el('button', 'btn small', 'Estudiar todas'), c = el('button', 'btn small ghost', 'Cerrar'); b.type = 'button'; c.type = 'button';
