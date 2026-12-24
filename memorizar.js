@@ -277,7 +277,7 @@ function itemTj(k) {
 let ses = null, objEdit = null, sinNorma = new Set(), amb = '', apSel = '', tab = 'hoy', yForm = 0;   // amb: '' todo, 'III' bloque, 'III-3' tema, 'x' sin tema · apSel: apartado abierto
 const irA = t => { location.hash = '#' + t; };
 const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
-const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form'];
+const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form', 'r-form'];
 const hayForm = () => FORMS.some(f => !$(f).classList.contains('hide'));
 function abreForm(id, foco) { if (!hayForm()) yForm = window.scrollY; FORMS.forEach(f => $(f).classList.toggle('hide', f !== id)); document.body.classList.add('me-form'); window.scrollTo(0, 0); if (foco) $(foco).focus({ preventScroll: true }); }
 function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
@@ -292,10 +292,10 @@ function ruta() {
   if (hayForm()) cierraForm(); if (ses) quitaSes(); if (est) quitaEstudio();
   $('panel-tarjetas').classList.toggle('hide', tab !== 'tarjetas'); $('me-hoy').classList.toggle('hide', tab !== 'hoy'); $('me-cabeza').classList.toggle('hide', !!(amb || apSel)); $('me-tabs').classList.toggle('hide', !!(amb || apSel));
   [['me-tab-hoy', 'hoy'], ['me-tab-tj', 'tarjetas']].forEach(([i, t]) => { if (tab === t) $(i).setAttribute('aria-current', 'page'); else $(i).removeAttribute('aria-current'); });
-  refresca(); if (antes !== amb + '/' + apSel + '/' + tab) window.scrollTo(0, 0);
+  refresca(); if (antes !== amb + '/' + apSel + '/' + tab && !(bus && tab === 'hoy' && !amb && !apSel)) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', ruta);
-['o', 'b', 'c', 't', 't2', 'i', 'g', 'p'].forEach(p => { const b = $({ o: 'o-cancel', b: 'b-cancel', c: 'c-cerrar', t: 't-cancel', t2: 't-cancel2', i: 'i-cancel', g: 'g-cancel', p: 'p-cancel' }[p]); b.addEventListener('click', sal); });
+['o', 'b', 'c', 't', 't2', 'i', 'g', 'p', 'r'].forEach(p => { const b = $({ o: 'o-cancel', b: 'b-cancel', c: 'c-cerrar', t: 't-cancel', t2: 't-cancel2', i: 'i-cancel', g: 'g-cancel', p: 'p-cancel', r: 'r-cancel' }[p]); b.addEventListener('click', sal); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hayForm() && $('g-form').classList.contains('hide') && $('p-form').classList.contains('hide') && !document.body.classList.contains('art-abierto')) { e.preventDefault(); sal(); } });
 
 /* ---------- formularios de tarjetas ---------- */
@@ -459,15 +459,18 @@ function vistaInicio(box, aps) {
   h.append(iz); if (todo.some(x => x.st.s)) h.append(semana(todo)); box.append(h);
   let u = ''; try { u = localStorage.getItem(ULT) || ''; } catch (e) { /* sin almacenamiento */ } const ua = aps.find(a => a.id === u);
   if (ua) { const f = el('a', 'mp-sigue'); f.href = hrefAp(ua.id); f.dataset.b = bloqueOf(ua.tema) || 'x'; f.append(el('span', '', 'Lo último que abriste'), el('b', '', ua.ti), el('span', 'mp-cod', ua.tema === 'x' ? '' : codigoTema(ua.tema))); box.append(f); }
-  box.append(el('h2', 'mp-h2', 'Bloques')); const g = el('div', 'mp-bloques');
+  if (busAmb !== '') { bus = ''; fil = ''; busAmb = ''; }
+  const g = el('div', 'mp-bloques'), rs = el('div', 'hide'), cb = el('div', 'mp-bcab'), pinta = () => { g.classList.toggle('hide', !!bus); rs.classList.toggle('hide', !bus); rs.replaceChildren(); if (bus) rs.append(resultados(aps, bus, true)); };
+  cb.append(el('h2', 'mp-h2', 'Bloques')); if (aps.length) cb.append(cajaBusca('Buscar en todo Memorizar', pinta)); box.append(cb);
+  const dice = l => { const p = l.filter(a => a.o).length, t = l.filter(a => !a.o).reduce((s, a) => s + a.l.length, 0); return [p ? plural(p, 'apartado', 'apartados') : '', t ? plural(t, 'tarjeta suelta', 'tarjetas sueltas') : ''].filter(Boolean).join(' y '); };
   const pon = (id, num, tit, l, n) => {
     const c = cuenta(l), b = el('a', 'mp-bl'), tx = el('div', 'mp-bl-t'), d = el('p', 'mp-bl-d'); b.href = id === 'x' ? '#t/x' : '#b/' + id; b.dataset.b = id; tx.append(el('h3', '', tit));
-    if (l.length) { d.append(el('span', '', plural(n, 'apartado', 'apartados'))); if (c.hoy) d.append(el('b', '', c.hoy + ' hoy')); tx.append(barra(c), d); } else { d.append(el('span', '', 'Sin material todavía')); tx.append(d); }
+    if (l.length) { d.append(el('span', '', n)); if (c.hoy) d.append(el('b', '', c.hoy + ' hoy')); tx.append(barra(c), d); } else { d.append(el('span', '', 'Sin material todavía')); tx.append(d); }
     b.append(el('span', 'mp-rn', num), tx); g.append(b);
   };
-  _temario.bloques.forEach(b => { const x = aps.filter(a => bloqueOf(a.tema) === b.id); pon(b.id, b.id, b.titulo, enSesion(x), x.length); });
-  const x = aps.filter(a => a.tema === 'x'); if (x.length) pon('x', '?', 'Sin tema', enSesion(x), x.length);
-  box.append(g);
+  _temario.bloques.forEach(b => { const x = aps.filter(a => bloqueOf(a.tema) === b.id); pon(b.id, b.id, b.titulo, enSesion(x), dice(x)); });
+  const x = aps.filter(a => a.tema === 'x'); if (x.length) pon('x', '?', 'Sin tema', enSesion(x), dice(x));
+  box.append(g, rs); if (bus) { pinta(); cb.scrollIntoView({ block: 'start' }); }
 }
 function semana(l) {                                                // repasos de los próximos 7 días, cada tramo con el color de su bloque
   const d = el('div', 'mp-sem'), g = el('div', 'mp-sem-g'), hoy = new Date(), dias = []; g.setAttribute('role', 'img');
@@ -479,27 +482,107 @@ function semana(l) {                                                // repasos d
 function vistaBloque(box, aps) {                                    // un bloque entero, o solo uno de sus temas
   const esT = !/^[IVX]+$/.test(amb), bq = esT ? _temario.bloques.find(b => b.id === bloqueOf(amb)) : _temario.bloques.find(b => b.id === amb), mios = aps.filter(a => enAmb(a.tema, amb)), l = enSesion(mios), cab = el('header', 'mp-cab');
   cab.dataset.b = bq ? bq.id : 'x'; box.append(esT && bq ? migas(['Bloque ' + bq.id, '#b/' + bq.id]) : migas()); cab.append(el('span', 'mp-rn', bq ? bq.id : '?')); const tx = el('div', 'mp-cab-t'); tx.append(el('p', 'mp-cod', bq ? 'Bloque ' + bq.id : ''), el('h1', '', bq ? bq.titulo : 'Sin tema')); cab.append(tx); box.append(cab);
+  if (busAmb !== amb) { bus = ''; fil = ''; busAmb = amb; }
   const f = el('div', 'mp-fil');
-  if (bq) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + bq.id); s.append(new Option('Todos los temas', bq.id)); temasConGeneral(bq).forEach(t => { const n = aps.filter(a => a.tema === t.id).length; s.append(new Option(codigoTema(t.id) + ': ' + t.corto + (n ? ' (' + n + ')' : ''), t.id)); }); s.value = amb; s.addEventListener('change', () => veA(s.value)); f.append(s); }
-  const s1 = armaSesion(l, minutos(), nuevosQuedan(enSesion(aps))), ls = s1.length ? s1 : armaLibre(l); if (l.length) f.append(boton('btn', 'Practicar ' + (!bq ? 'todo' : esT ? 'el tema' : 'el bloque') + ' (' + ls.length + ')', () => empiezaSes(ls, !bq ? 'Sin tema' : esT ? temaLabel(amb) : 'Bloque ' + bq.id))); if (esT && bq) f.append(boton(l.length ? 'btn ghost' : 'btn', 'Preparar con ChatGPT', () => abreMat(null, amb))); box.append(f); if (esT && bq) box.append(comoSeHace());
+  if (bq) { const s = el('select'); s.setAttribute('aria-label', 'Tema del bloque ' + bq.id); s.append(new Option('Todos los temas', bq.id)); temasConGeneral(bq).forEach(t => { const n = aps.filter(a => a.tema === t.id && a.o).length; s.append(new Option(codigoTema(t.id) + ': ' + t.corto + (n ? ' (' + n + ')' : ''), t.id)); }); s.value = amb; s.addEventListener('change', () => veA(s.value)); f.append(s); }
+  const s1 = armaSesion(l, minutos(), nuevosQuedan(enSesion(aps))), ls = s1.length ? s1 : armaLibre(l); if (l.length) f.append(boton('btn', 'Practicar ' + (!bq ? 'todo' : esT ? 'el tema' : 'el bloque') + ' (' + ls.length + ')', () => empiezaSes(ls, !bq ? 'Sin tema' : esT ? temaLabel(amb) : 'Bloque ' + bq.id))); if (esT && bq) f.append(boton(l.length ? 'btn ghost' : 'btn', 'Preparar con ChatGPT', () => abreMat(null, amb))); box.append(f);
+  const cu = el('div'), re = el('div'), con = bq && !esT ? temasConGeneral(bq).filter(t => mios.some(a => a.tema === t.id)) : [];
+  const pinta = () => {
+    re.classList.toggle('hide', !!(bus || fil)); cu.replaceChildren(); if (bus) { cu.append(resultados(mios, bus, false)); return; }
+    if (esT) { cu.append(grupos(mios, amb)); return; }
+    let hay = false; con.forEach(t => { const x = mios.filter(a => a.tema === t.id); if (!x.some(pasaFil)) return; hay = true; const h = el('h2', 'mp-h2'), a = el('a', ''); a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), document.createTextNode(' ' + t.corto)); h.dataset.b = bq.id; h.append(a); cu.append(h, grupos(x, t.id)); }); if (!hay && fil) cu.append(el('p', 'mp-vacio', 'Nada coincide con lo que has elegido en «Mostrar».'));
+  };
+  if (esT && bq) box.append(el('h2', 'mp-h2', _temario.byId[amb].corto)); if (mios.length) box.append(herramientas(mios, pinta)); box.append(cu, re); pinta();
   if (esT) {
-    if (bq) box.append(el('h2', 'mp-h2', _temario.byId[amb].corto)); box.append(rejilla(mios, amb));
-    if (bq) { const ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); box.append(e); } const sg = el('div'); box.append(sg); sugiere(sg, amb); }
+    if (!bq) return; const ac = el('div', 'mp-ac'); ac.append(boton('btn small ghost', 'Nuevo apartado', () => abreObj(null, { tema: amb }))); if (mios.some(a => a.o)) ac.append(boton('btn small ghost', 'Ordenar por PAC', () => abrePacs(amb))); re.append(ac);
+    const ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); re.append(e); } const sg = el('div'); re.append(sg, comoSeHace()); sugiere(sg, amb);
     return;
   }
-  const con = temasConGeneral(bq).filter(t => mios.some(a => a.tema === t.id)), sin = bq.temas.filter(t => !con.includes(t));
-  con.forEach(t => { const h = el('h2', 'mp-h2'), a = el('a', ''); a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), document.createTextNode(' ' + t.corto)); h.dataset.b = bq.id; h.append(a); box.append(h, rejilla(mios.filter(x => x.tema === t.id), t.id)); });
-  if (sin.length) { const d = el('details', 'mp-sin'), s = el('summary', '', con.length ? 'Temas sin material (' + sin.length + ')' : 'Elige un tema para empezar'); d.open = !con.length; d.append(s); sin.forEach(t => { const a = el('a', 'mp-fila'); a.dataset.b = bq.id; a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), el('b', '', t.corto)); d.append(a); }); box.append(d); }
+  const sin = bq.temas.filter(t => !con.includes(t));
+  if (sin.length) { const d = el('details', 'mp-sin'), s = el('summary', '', con.length ? 'Temas sin material (' + sin.length + ')' : 'Elige un tema para empezar'); d.open = !con.length; d.append(s); sin.forEach(t => { const a = el('a', 'mp-fila'); a.dataset.b = bq.id; a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), el('b', '', t.corto)); d.append(a); }); re.append(d); }
 }
-function rejilla(aps, tema) {
-  const g = el('div', 'mp-aps');
+
+/* ---------- ordenar, buscar y cambiar de vista ----------
+   En un tema, los apartados van por PAC y, dentro, por ley y artículo. Las tarjetas que no están en ningún apartado van juntas en un solo renglón al final.
+   Vista (meVis): '' fichas, 'l' lista, 'e' esquema. Búsqueda y filtro solo duran mientras sigues en el mismo sitio. */
+let bus = '', fil = '', busAmb = '';
+const PLEG = 'ma2_mepleg', pleg = new Set();                         // PAC cerrados y renglones de tarjetas abiertos; solo en este dispositivo
+try { JSON.parse(localStorage.getItem(PLEG) || '[]').forEach(x => pleg.add(x)); } catch (e) { /* sin datos */ }
+const guardaPleg = (k, v) => { if (v) pleg.add(k); else pleg.delete(k); try { localStorage.setItem(PLEG, JSON.stringify(Array.from(pleg))); } catch (e) { /* sin espacio */ } };
+const normPac = s => { s = String(s || '').trim(); const m = /^(?:pac\s*)?0*(\d+)$/i.exec(s); return m ? 'PAC ' + m[1] : s; };
+const pacDe = a => normPac(a.o && a.o.pac);
+const subSin = a => (a.o ? subObj({ ...a.o, pac: '' }) : '');
+const ordPac = (a, b) => (!a) - (!b) || a.localeCompare(b, 'es', { numeric: true });
+const ordAp = (a, b) => { const p = x => (x.o && x.o.n ? [NORMAS.findIndex(z => z.n === x.o.n), parseInt(x.o.arts[0], 10) || 0] : [99, 0]), x = p(a), y = p(b); return x[0] - y[0] || x[1] - y[1] || a.ti.localeCompare(b.ti, 'es'); };
+const pacsDe = l => Array.from(new Set(l.filter(a => a.o).map(pacDe))).sort(ordPac);
+const pasaFil = a => { if (!fil) return true; if (fil.startsWith('p:')) return !!a.o && pacDe(a) === fil.slice(2); const c = cuenta(a.l.filter(x => x.on)); return fil === 'hoy' ? c.hoy > 0 : fil === 'flo' ? c.flo > 0 : c.nueva > 0; };
+function cuentas(a, clase) { const n1 = {}, t = el('div', clase); a.l.forEach(x => { if (x.act && (x.tipo !== 'hoja' || x.e.propio)) n1[x.tipo] = (n1[x.tipo] || 0) + 1; }); TIPOS_ME.forEach(([k, no,, d]) => { if (!n1[k]) return; const s = el('span'); s.title = no; s.append(icono(d), document.createTextNode(String(n1[k]))); s.setAttribute('aria-label', plural(n1[k], ...PLU[k])); s.setAttribute('role', 'img'); t.append(s); }); return t; }
+function ficha(a) {
+  const c = cuenta(a.l.filter(x => x.on)), n = el('a', 'mp-ap'), h = el('div', 'mp-ap-h'), s = subSin(a); n.href = hrefAp(a.id); n.dataset.b = bloqueOf(a.tema) || 'x';
+  h.append(el('h3', '', a.ti)); if (c.hoy) h.append(el('b', 'mp-n', c.hoy + ' hoy')); n.append(h); if (s) n.append(el('p', 'mp-ap-s', s)); n.append(cuentas(a, 'mp-ap-f'), barra(c)); return n;
+}
+function linea(a) {
+  const c = cuenta(a.l.filter(x => x.on)), n = el('a', 'mp-li'), t = el('span', 'mp-li-t'), s = subSin(a); n.href = hrefAp(a.id); n.dataset.b = bloqueOf(a.tema) || 'x';
+  t.append(el('b', '', a.ti)); if (s) t.append(el('span', '', s)); n.append(t, cuentas(a, 'mp-ap-f'), el('b', 'mp-n', c.hoy ? c.hoy + ' hoy' : ''), barra(c)); return n;
+}
+function esquema(a) {                                               // el apartado y, debajo, sus artículos y lo que has metido tú
+  const w = el('div', 'mp-es'), t = el('a', 'mp-es-t', a.ti), u = el('ul'); t.href = hrefAp(a.id); w.dataset.b = bloqueOf(a.tema) || 'x'; w.append(t);
+  if (a.o && a.o.n && a.o.arts.length) { const n = ARTS[a.o.n]; if (a.o.arts.length <= 20 && n && a.o.arts.some(x => n[x] && n[x].t)) a.o.arts.forEach(x => u.append(el('li', '', 'Art. ' + x + (n[x] && n[x].t ? '. ' + n[x].t : '')))); else u.append(el('li', '', subSin(a))); }
+  const pr = a.l.filter(x => x.tipo !== 'tj' && (x.e.propio || x.tipo === 'tabla')), tj = a.l.filter(x => x.tipo === 'tj').length;
+  pr.slice(0, 15).forEach(x => { const l = el('li'); l.append(icono(TIPOS_ME.find(q => q[0] === x.tipo)[3]), document.createTextNode(x.e.ti)); u.append(l); }); if (pr.length > 15) u.append(el('li', '', 'y ' + (pr.length - 15) + ' más')); if (tj) { const l = el('li'); l.append(icono(TIPOS_ME[0][3]), document.createTextNode(plural(tj, 'tarjeta', 'tarjetas'))); u.append(l); }
+  if (u.children.length) w.append(u); return w;
+}
+function pintaAps(l) { const v = getPrefs().meVis || '', g = el('div', v === 'l' ? 'mp-lista' : v === 'e' ? 'mp-esq' : 'mp-aps'); l.forEach(a => g.append((v === 'l' ? linea : v === 'e' ? esquema : ficha)(a))); return g; }
+function practicaGr(l, nom) { const x = armaLibre(enSesion(l)), b = boton('mini', 'Practicar', e => { e.preventDefault(); e.stopPropagation(); empiezaSes(x, nom); }); b.disabled = !x.length; b.setAttribute('aria-label', 'Practicar ' + nom); return b; }
+function grupos(aps, tema) {                                        // los apartados de un tema: por PAC y, al final, el renglón de las tarjetas
+  const w = el('div', 'mp-grs'), l = aps.filter(pasaFil), pr = l.filter(a => a.o).sort(ordAp), tj = l.filter(a => !a.o).sort((a, b) => /^s\|/.test(a.id) - /^s\|/.test(b.id) || a.ti.localeCompare(b.ti, 'es', { numeric: true })), pacs = pacsDe(pr), b = bloqueOf(tema) || 'x';
+  const pliega = (cls, k, abre, tit, sub, gr, cont) => {
+    const d = el('details', 'mp-gr ' + cls), s = el('summary'), c = cuenta(enSesion(gr)), t = el('span', 'mp-gr-t'); d.dataset.b = b; d.open = abre;
+    t.append(el('b', '', tit), el('span', '', sub)); s.append(t); if (c.hoy) s.append(el('b', 'mp-n', c.hoy + ' hoy')); s.append(practicaGr(gr, tit)); d.append(s, cont); s.addEventListener('click', () => setTimeout(() => guardaPleg(k, cls === 'tj' ? d.open : !d.open), 0)); return d;
+  };
+  if (pacs.length === 1 && !pacs[0]) w.append(pintaAps(pr));
+  else pacs.forEach(p => { const x = pr.filter(a => pacDe(a) === p), k = tema + '|' + p; w.append(pliega('pac', k, !!fil || !pleg.has(k), p || 'Sin PAC', plural(x.length, 'apartado', 'apartados'), x, pintaAps(x))); });
+  if (tj.length) { const k = tema + '|tj', n = tj.reduce((s, a) => s + a.l.length, 0), otro = tj.some(a => a.l.some(x => x.tipo !== 'tj')); w.append(pliega('tj', k, pleg.has(k), otro ? 'Tarjetas y material suelto' : 'Tarjetas sueltas', n + (otro ? ' ejercicios' : n === 1 ? ' tarjeta' : ' tarjetas') + (tj.length > 1 ? ' en ' + tj.length + ' grupos' : ''), tj, (() => { const g = el('div', 'mp-lista'); tj.forEach(a => g.append(linea(a))); return g; })())); }
+  if (!l.length) w.append(el('p', 'mp-vacio', fil ? 'Nada coincide con lo que has elegido en «Mostrar».' : 'Todavía no hay nada en este tema.')); return w;
+}
+
+/* buscar: apartados, tu material, tus tarjetas y el texto de los artículos de tus apartados */
+function encuentra(aps, q) {
+  const ps = plano(q).split(' ').filter(Boolean), T = s => plano(s), va = s => { const t = T(s); return ps.every(p => t.includes(p)); }, na = /^(?:art(?:[íi]culo|\.)?\s*)?(\d+(?:\s*(?:bis|ter))?)$/i.exec(q.trim()), art = na ? na[1].toLowerCase().replace(/\s+/g, ' ') : '';
+  const r = { aps: [], mat: [], tj: [], ley: [] }, vis = new Set(), esArt = s => new RegExp('(?:^|[^0-9])' + art.replace(' ', '\\s+') + '(?![0-9])').test(s); if (!ps.length) return r;
   aps.forEach(a => {
-    const l = a.l.filter(x => x.on), c = cuenta(l), n = el('a', 'mp-ap'), n1 = {}; a.l.forEach(x => { if (x.act && (x.tipo !== 'hoja' || x.e.propio)) n1[x.tipo] = (n1[x.tipo] || 0) + 1; }); n.href = hrefAp(a.id); n.dataset.b = bloqueOf(a.tema) || 'x';
-    const h = el('div', 'mp-ap-h'); h.append(el('h3', '', a.ti)); if (c.hoy) h.append(el('b', 'mp-n', c.hoy + ' hoy')); n.append(h); if (a.sub) n.append(el('p', 'mp-ap-s', a.sub));
-    const t = el('div', 'mp-ap-f'); TIPOS_ME.forEach(([k, no,, d]) => { if (!n1[k]) return; const s = el('span'); s.title = no; s.append(icono(d), document.createTextNode(String(n1[k]))); s.setAttribute('aria-label', plural(n1[k], ...PLU[k])); s.setAttribute('role', 'img'); t.append(s); }); n.append(t, barra(c)); g.append(n);
-  });
-  if (tema !== 'x') g.append(boton('mp-nuevo', 'Nuevo apartado', () => abreObj(null, { tema: tema }))); return g;
+    if (art ? !!a.o && a.o.arts.includes(art) : va(a.ti + ' ' + (a.o ? subObj(a.o) : ''))) r.aps.push(a);
+    a.l.forEach(x => { if (vis.has(x.key)) return; const e = x.e, tx = x.tipo === 'tj' ? x.st.p + ' ' + x.st.r + ' ' + (x.st.et || '') : e.propio || x.tipo === 'tabla' ? e.ti + ' ' + e.x.replace(/\[\[|\]\]/g, '') + ' ' + (e.mn || '') : ''; if (!tx) return; vis.add(x.key); if (art ? esArt(tx) : va(tx)) (x.tipo === 'tj' ? r.tj : r.mat).push({ a: a, x: x }); });
+    if (a.o && a.o.n && ARTS[a.o.n]) a.o.arts.forEach(n => { const k = a.o.n + ':' + n, y = ARTS[a.o.n][n]; if (vis.has(k) || !y) return; vis.add(k); if (art ? n === art : va('art ' + n + ' ' + y.t + ' ' + y.p.join(' '))) r.ley.push({ a: a, n: a.o.n, art: n, y: y }); });
+  }); return r;
 }
+function resultados(aps, q, todo) {
+  const w = el('div', 'mp-res'), r = encuentra(aps, q), n = r.aps.length + r.mat.length + r.tj.length + r.ley.length, ps = plano(q).split(' ').filter(Boolean);
+  w.append(el('p', 'mp-mres', n ? plural(n, 'resultado', 'resultados') + '.' : 'Nada con «' + q + '»' + (todo ? '.' : ' aquí.'))); if (!todo) w.append(boton('mini', 'Buscar en todo Memorizar', () => { bus = q; fil = ''; busAmb = ''; location.hash = '#hoy'; }));
+  const sitio = a => [a.tema === 'x' ? 'Sin tema' : codigoTema(a.tema), pacDe(a), a.ti].filter(Boolean).join(', ');
+  const sec = (t, l, f) => { if (!l.length) return; w.append(el('h3', 'mp-res-h', t + ' (' + l.length + ')')); const c = el('div'), mas = boton('btn small ghost', '', () => pon()); let i = 0; const pon = () => { l.slice(i, i + 15).forEach(x => c.append(f(x))); i += 15; mas.textContent = 'Ver más (' + (l.length - i) + ')'; mas.classList.toggle('hide', i >= l.length); }; w.append(c, mas); pon(); };
+  const fila = (tit, a, cuerpo, ac) => { const d = el('details', 'mp-re'), s = el('summary'); d.dataset.b = bloqueOf(a.tema) || 'x'; s.append(el('b', '', tit), el('span', '', sitio(a))); d.append(s); d.addEventListener('toggle', () => { if (!d.open || d.children.length > 1) return; const c = el('div', 'mp-re-c'), f = el('div', 'tj-fila'), i = el('a', 'mini', 'Ir al apartado'); i.href = hrefAp(a.id); cuerpo(c); f.append(...ac, i); c.append(f); d.append(c); }); return d; };
+  const ver = x => c => { if (x.tipo === 'tj') c.append(mdHtml(x.st.r, true, normaTj(x.st))); else if (x.tipo === 'tabla') { const t = el('div', 'mp-mtab'); t.append(vistaTabla(x.e.x)); c.append(t); } else x.e.x.replace(/\[\[|\]\]/g, '').split('\n').forEach(p => c.append(el('p', '', p))); };
+  sec('Apartados', r.aps, a => { const f = linea(a); if (!todo || a.tema !== 'x') f.querySelector('.mp-li-t').append(el('span', '', [a.tema === 'x' ? '' : codigoTema(a.tema), pacDe(a)].filter(Boolean).join(', '))); return f; });
+  sec('Tus ejercicios', r.mat, o => fila(o.x.e.ti, o.a, ver(o.x), [boton('mini', 'Practicar', () => empiezaSes([o.x], o.x.e.ti))]));
+  sec('Artículos', r.ley, o => { const b = boton('mini', 'Ver entero', () => abreArticulo(zDe(o.n), o.art, b, null)); return fila('Art. ' + o.art + ', ' + zDe(o.n).corto + (o.y.t ? '. ' + o.y.t : ''), o.a, c => { const p = o.y.p.filter(s => { const t = plano(s); return ps.every(x => t.includes(x)); }); (p.length ? p : o.y.p).slice(0, 3).forEach(s => c.append(el('p', '', s.replace(/^§\s*/, '')))); }, [b]); });
+  sec('Tarjetas', r.tj, o => fila(o.x.st.p, o.a, ver(o.x), [boton('mini', 'Editar', () => abreTj(o.x.st)), boton('mini', 'Practicar', () => empiezaSes([o.x], 'Tarjeta'))])); return w;
+}
+function cajaBusca(txt, pinta) { const i = el('input', 'mp-bus'); i.type = 'search'; i.placeholder = txt; i.autocomplete = 'off'; i.setAttribute('aria-label', txt); i.value = bus; let t = 0; i.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { bus = i.value.trim(); pinta(); }, 180); }); return i; }
+const elige = (nom, ops, v, fn) => { const l = el('label', 'mp-sel', nom + ' '), s = el('select'); ops.forEach(([t, x]) => s.append(new Option(t, x))); s.value = v; if (s.selectedIndex < 0) s.value = ''; s.addEventListener('change', () => fn(s.value)); l.append(s); return l; };
+function herramientas(aps, pinta) {                                 // una sola fila: buscar, qué mostrar y cómo verlo
+  const f = el('div', 'mp-her'), esT = !/^[IVX]+$/.test(amb), pacs = esT ? pacsDe(aps).filter(Boolean) : [];
+  f.append(cajaBusca(esT ? 'Buscar en este tema' : 'Buscar en este bloque', pinta), elige('Mostrar', [['Todo', ''], ['Con repasos hoy', 'hoy'], ['Lo que me cuesta', 'flo'], ['Sin empezar', 'nue']].concat(pacs.map(p => ['Solo ' + p, 'p:' + p])), fil, v => { fil = v; pinta(); }), elige('Vista', [['Fichas', ''], ['Lista', 'l'], ['Esquema', 'e']], getPrefs().meVis || '', v => { setPref('meVis', v); pinta(); })); return f;
+}
+
+/* poner el PAC de todos los apartados de un tema de una vez */
+let pacTema = '';
+function abrePacs(tema) {
+  const w = $('r-l'), l = arbol().filter(a => a.o && a.tema === tema).sort((a, b) => ordPac(pacDe(a), pacDe(b)) || ordAp(a, b)); w.replaceChildren(); $('r-sub').textContent = temaLabel(tema) + '. Escribe solo el número; los que compartan PAC irán juntos.';
+  l.forEach(a => { const f = el('label', 'mp-op'), t = el('span'), i = el('input'); t.append(el('b', '', a.ti), el('span', '', subSin(a))); i.type = 'text'; i.maxLength = 30; i.value = pacDe(a).replace(/^PAC (\d+)$/, '$1'); i.placeholder = 'PAC'; i.dataset.id = a.id; i.setAttribute('aria-label', 'PAC de ' + a.ti); f.append(t, i); w.append(f); });
+  abreForm('r-form', null); pacTema = tema;
+}
+$('r-form').addEventListener('submit', e => { e.preventDefault(); $('r-l').querySelectorAll('input').forEach(i => { const v = normPac(i.value), o = getObjetivos().find(x => x.id === i.dataset.id); if (o && (o.pac || '') !== v) guardaMemo('o:' + o.id, { pac: v }); }); sal(); });
 
 /* un apartado: todas las formas de estudiar lo mismo, en un solo sitio */
 const abiertos = new Set();
@@ -1034,7 +1117,7 @@ $('o-form').addEventListener('submit', e => {
   e.preventDefault(); const l = previoObj(), n = $('o-n').value, ti = $('o-ti').value.trim(); if (!l) return;
   if (n && (l.mal.length || !l.arts.length)) { $('o-msg').textContent = l.mal.length ? 'No encuentro en esta norma: ' + l.mal.join(', ') + '.' : 'Escribe al menos un artículo, por ejemplo: 114, 121 a 126. Si no va de una ley, elige «Ninguna» en Norma.'; $('o-arts').focus(); return; }
   if (!n && !ti) { $('o-msg').textContent = 'Ponle un nombre al apartado.'; $('o-ti').focus(); return; }
-  if (n) setPref('meN', n); const id = setObjetivo(objEdit, { n: n, arts: l.arts, ti: ti, pac: $('o-pac').value.trim(), tema: $('o-tema').value, ...(objMas || {}) }), h = hrefAp(id); cierraForm(); if (location.hash === h) { renderHoy(); window.scrollTo(0, 0); } else location.hash = h;
+  if (n) setPref('meN', n); const id = setObjetivo(objEdit, { n: n, arts: l.arts, ti: ti, pac: normPac($('o-pac').value), tema: $('o-tema').value, ...(objMas || {}) }), h = hrefAp(id); cierraForm(); if (location.hash === h) { renderHoy(); window.scrollTo(0, 0); } else location.hash = h;
 });
 
 /* tabla: se ven los títulos y la primera columna; el resto se descubre de una en una */
