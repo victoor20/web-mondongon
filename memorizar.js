@@ -280,7 +280,7 @@ const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'bu
 const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form', 'r-form'];
 const hayForm = () => FORMS.some(f => !$(f).classList.contains('hide'));
 function abreForm(id, foco) { if (!hayForm()) yForm = window.scrollY; FORMS.forEach(f => $(f).classList.toggle('hide', f !== id)); document.body.classList.add('me-form'); window.scrollTo(0, 0); if (foco) $(foco).focus({ preventScroll: true }); }
-function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
+function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matPac = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
 function sal() { cierraForm(); refresca(); window.scrollTo(0, yForm); }
 function refresca() { if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy(); }
 let tAv = 0;
@@ -496,11 +496,11 @@ function vistaBloque(box, aps) {                                    // un bloque
   if (esT && bq) box.append(el('h2', 'mp-h2', _temario.byId[amb].corto)); if (mios.length) box.append(herramientas(mios, pinta)); box.append(cu, re); pinta();
   if (esT) {
     if (!bq) return; const ac = el('div', 'mp-ac'); ac.append(boton('btn small ghost', 'Nuevo apartado', () => abreObj(null, { tema: amb }))); if (mios.some(a => a.o)) ac.append(boton('btn small ghost', 'Ordenar por PAC', () => abrePacs(amb))); re.append(ac);
-    const ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); re.append(e); } const sg = el('div'); re.append(sg, comoSeHace()); sugiere(sg, amb);
+    const mas = el('div', 'mp-mas'), ne = testsPend(getErr(), amb); if (ne) { const e = el('a', 'mp-fila'); e.href = 'test.html?t=errores&tema=' + encodeURIComponent(amb); e.append(el('b', '', 'Repasar tus fallos de tests de este tema'), el('span', 'fine', plural(ne, 'pregunta', 'preguntas'))); mas.append(e); } const sg = el('div'); mas.append(sg, comoSeHace()); re.append(mas); sugiere(sg, amb);
     return;
   }
   const sin = bq.temas.filter(t => !con.includes(t));
-  if (sin.length) { const d = el('details', 'mp-sin'), s = el('summary', '', con.length ? 'Temas sin material (' + sin.length + ')' : 'Elige un tema para empezar'); d.open = !con.length; d.append(s); sin.forEach(t => { const a = el('a', 'mp-fila'); a.dataset.b = bq.id; a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), el('b', '', t.corto)); d.append(a); }); re.append(d); }
+  if (sin.length) { const d = el('details', 'mp-sin'), s = el('summary', '', con.length ? 'Temas sin material (' + sin.length + ')' : 'Elige un tema para empezar'); d.open = !con.length; d.append(s); sin.forEach(t => { const a = el('a', 'mp-fila'); a.dataset.b = bq.id; a.href = '#t/' + t.id; a.append(el('span', 'mp-cod', codigoTema(t.id)), el('b', '', t.corto)); d.append(a); }); const mas = el('div', 'mp-mas'); mas.append(d); re.append(mas); }
 }
 
 /* ---------- ordenar, buscar y cambiar de vista ----------
@@ -550,15 +550,20 @@ function ajustaPac(g, tema, p) {                                    // se abre d
   g.querySelector('summary').after(f); iti.focus();
 }
 function practicaGr(l, nom) { const x = armaLibre(enSesion(l)), b = boton('mini', 'Practicar', e => { e.preventDefault(); e.stopPropagation(); empiezaSes(x, nom); }); b.disabled = !x.length; b.setAttribute('aria-label', 'Practicar ' + nom); return b; }
+function conRevision(l, tema, p, ti) {                              // los apartados de un PAC y, debajo, revisarlos todos de una vez
+  const w = el('div'); w.append(pintaAps(l)); if (!p || tema === 'x') return w;
+  const b = boton('btn small ghost mp-rev', 'Revisar todo el ' + (/^PAC /.test(p) ? p : 'grupo «' + p + '»') + ' con ChatGPT', () => abreMat(null, tema, true, { p: p, ti: ti, l: arbol().filter(a => a.o && a.tema === tema && pacDe(a) === p).sort(ordAp) }));
+  if (l.some(a => propiosDe(a).length)) w.append(b); return w;
+}
 function grupos(aps, tema) {                                        // los apartados de un tema: por PAC y, al final, el renglón de las tarjetas
   const w = el('div', 'mp-grs'), l = aps.filter(pasaFil), pr = l.filter(a => a.o).sort(ordAp), tj = l.filter(a => !a.o).sort((a, b) => /^s\|/.test(a.id) - /^s\|/.test(b.id) || a.ti.localeCompare(b.ti, 'es', { numeric: true })), pacs = pacsDe(pr), b = bloqueOf(tema) || 'x';
-  const pliega = (cls, k, abre, tit, sub, gr, cont, aj) => {
+  const pliega = (cls, k, abre, tit, nom, sub, gr, cont, aj) => {
     const d = el('details', 'mp-gr ' + cls), s = el('summary'), c = cuenta(enSesion(gr)), t = el('span', 'mp-gr-t'); d.dataset.b = b; d.open = abre;
-    t.append(el('b', '', tit), el('span', '', sub)); s.append(t); if (c.hoy) s.append(el('b', 'mp-n', c.hoy + ' hoy')); if (aj) s.append(aj); s.append(practicaGr(gr, tit)); d.append(s, cont); s.addEventListener('click', () => setTimeout(() => guardaPleg(k, cls === 'tj' ? d.open : !d.open), 0)); return d;
+    const q = el('span', 'mp-gr-n'); if (cls === 'pac') t.append(el('b', 'mp-gr-p', tit)); if (nom) q.append(el('b', '', nom)); q.append(el('span', '', sub)); t.append(q); s.append(t); if (c.hoy) s.append(el('b', 'mp-n', c.hoy + ' hoy')); if (aj) s.append(aj); s.append(practicaGr(gr, tit)); d.append(s, cont); s.addEventListener('click', () => setTimeout(() => guardaPleg(k, cls === 'tj' ? d.open : !d.open), 0)); return d;
   };
   if (pacs.length === 1 && !pacs[0]) w.append(pintaAps(pr));
-  else pacs.forEach(p => { const x = pr.filter(a => pacDe(a) === p), k = tema + '|' + p; const ti = tituloPac(tema, p), g = pliega('pac', k, !!fil || !pleg.has(k), p || 'Sin PAC', (ti ? ti + ', ' : '') + plural(x.length, 'apartado', 'apartados'), x, pintaAps(x), p !== undefined && tema !== 'x' ? tuerca(p ? 'Ajustes de ' + p : 'Poner PAC a estos apartados', () => (p ? ajustaPac(g, tema, p) : abrePacs(tema))) : null); w.append(g); });
-  if (tj.length) { const k = tema + '|tj', n = tj.reduce((s, a) => s + a.l.length, 0), otro = tj.some(a => a.l.some(x => x.tipo !== 'tj')); w.append(pliega('tj', k, pleg.has(k), otro ? 'Tarjetas y material suelto' : 'Tarjetas sueltas', n + (otro ? ' ejercicios' : n === 1 ? ' tarjeta' : ' tarjetas') + (tj.length > 1 ? ' en ' + tj.length + ' grupos' : ''), tj, (() => { const g = el('div', 'mp-lista'); tj.forEach(a => g.append(linea(a))); return g; })())); }
+  else pacs.forEach(p => { const x = pr.filter(a => pacDe(a) === p), k = tema + '|' + p; const ti = tituloPac(tema, p), g = pliega('pac', k, !!fil || !pleg.has(k), p || 'Sin PAC', ti, plural(x.length, 'apartado', 'apartados'), x, conRevision(x, tema, p, ti), p !== undefined && tema !== 'x' ? tuerca(p ? 'Ajustes de ' + p : 'Poner PAC a estos apartados', () => (p ? ajustaPac(g, tema, p) : abrePacs(tema))) : null); w.append(g); });
+  if (tj.length) { const k = tema + '|tj', n = tj.reduce((s, a) => s + a.l.length, 0), otro = tj.some(a => a.l.some(x => x.tipo !== 'tj')); w.append(pliega('tj', k, pleg.has(k), 'Tarjetas sueltas', otro ? 'Tarjetas y material suelto' : 'Tarjetas sueltas', n + (otro ? ' ejercicios' : n === 1 ? ' tarjeta' : ' tarjetas') + (tj.length > 1 ? ' en ' + tj.length + ' grupos' : ''), tj, (() => { const g = el('div', 'mp-lista'); tj.forEach(a => g.append(linea(a))); return g; })())); }
   if (!l.length) w.append(el('p', 'mp-vacio', fil ? 'Nada coincide con lo que has elegido en «Mostrar».' : 'Todavía no hay nada en este tema.')); return w;
 }
 
@@ -616,7 +621,7 @@ function vistaAp(box, a) {
     const f = el('section', 'mp-modo'), r = el('div', 'mp-modo-r'), tt = el('div', 'mp-modo-t'), ck = a.id + '|' + k, det = el('div', 'mp-det hide'), hoy = x.filter(y => tocaYa(y.st)).length;
     tt.append(el('h2', '', t), el('p', 'fine', d)); r.append(icono(ic), tt, el('span', 'mp-cu', String(x.length) + (hoy ? ' (' + hoy + ' hoy)' : '')));
     const ver = boton('btn small ghost', '', () => { if (abiertos.has(ck)) abiertos.delete(ck); else abiertos.add(ck); pinta(); }), pinta = () => { const on = abiertos.has(ck); ver.textContent = on ? 'Ocultar' : 'Ver'; ver.setAttribute('aria-expanded', String(on)); ver.setAttribute('aria-label', (on ? 'Ocultar ' : 'Ver ') + t.toLowerCase()); det.classList.toggle('hide', !on); det.replaceChildren(); if (on) detalle(det, a, k, todos); };
-    const ac = el('div', 'mp-modo-b'), pr = boton('btn small', 'Practicar', () => empiezaSes(armaLibre(x), a.ti + ': ' + t.toLowerCase())); pr.disabled = !x.length; pr.setAttribute('aria-label', 'Practicar ' + t.toLowerCase()); ac.append(ver, pr); r.append(ac); f.append(r, det); w.append(f); pinta();
+    const ac = el('div', 'mp-modo-b'), pr = boton('btn small', 'Practicar', () => empiezaSes(armaLibre(x), a.ti + ': ' + t.toLowerCase())); pr.disabled = !x.length; pr.setAttribute('aria-label', 'Practicar ' + t.toLowerCase()); ac.append(ver, pr); r.append(ac); r.addEventListener('click', e => { if (!e.target.closest('button')) ver.click(); }); f.append(r, det); w.append(f); pinta();
   });
   box.append(w); if (!hay) w.append(el('p', 'mp-vacio', 'Este apartado está vacío. Pulsa «Preparar con ChatGPT», añade tú el material o edítalo para indicar sus artículos: la web saca de ellos los huecos y las listas.'));
   const cot = panelCoteja(a); if (cot) box.append(cot);
@@ -631,7 +636,7 @@ function vistaAp(box, a) {
     const bB = boton('ko', 'Quitar este apartado', () => {}); confirma(bB, '¿Seguro? Tus tarjetas no se borran', () => { const t = a.tema; tira('o', a.id); veA(t); }); ops.push(bB);
     const m = menu('Configurar apartado', ops); m.open = cfgAb; pie.append(m);
   } else if (a.et) pie.append(boton('btn small ghost', 'Cambiar nombre o añadir artículos', () => abreObj(null, { ti: a.ti, tema: a.tema === 'x' ? '' : a.tema, ets: [a.et] })));
-  box.append(pie, comoSeHace());
+  const mas = el('div', 'mp-mas'); mas.append(comoSeHace()); box.append(pie, mas);
 }
 let cfgAb = false;                                                  // al marcar una casilla se repinta la pantalla: el menú sigue abierto
 document.addEventListener('click', e => { document.querySelectorAll('.mp-menu[open]').forEach(d => { if (!d.contains(e.target) && e.target.isConnected) d.open = false; }); });
@@ -653,7 +658,7 @@ function detalle(det, a, k, l) {
 }
 /* partes de las leyes de este tema, para crear un apartado con un toque */
 const NORMAS_TEMA = {}; NORMAS.filter(z => ART_TXT.has(z.n)).forEach(z => { (NORMAS_TEMA[z.bloque] = NORMAS_TEMA[z.bloque] || []).push(z.n); });
-let sugAb = false;
+let sugAb = false; const leyAb = new Set();
 async function sugiere(box, tema) {
   const ns = NORMAS_TEMA[bloqueOf(tema)] || [], extra = tema === 'I-8' ? ['lrjsp'] : [], out = [];
   for (const n of ns.concat(extra)) { try { const e = await cargaEstr(n); await cargaNorma(n); const ts = e.titulos.filter(t => temaDeArt(n, t.desde) === tema); if (ts.length) out.push([n, ts]); } catch (e) { /* sin conexión */ } }
@@ -661,13 +666,13 @@ async function sugiere(box, tema) {
   const mis = {}; getObjetivos().forEach(o => o.arts.forEach(a => { mis[o.n + ':' + a] = 1; }));
   const D = el('details', 'mp-sin'); D.open = sugAb; D.addEventListener('toggle', () => { sugAb = D.open; }); D.append(el('summary', '', 'Crear un apartado desde una ley'), el('p', 'fine', 'La web saca de cada parte las listas y los plazos. Elige solo lo que tengas que saberte.')); box.append(D);
   out.forEach(([n, ts]) => {
-    D.append(el('h3', 'mp-ley', zDe(n).corto));
+    const L = el('details', 'mp-lb'), parte = s => { const m = /^((?:T[íi]tulo|Cap[íi]tulo|Secci[óo]n)\s+\S+?)\.\s+(.+)$/.exec(s); return m ? [m[1], m[2]] : ['', s]; }; L.open = out.length === 1 || leyAb.has(tema + n); L.addEventListener('toggle', () => { if (L.open) leyAb.add(tema + n); else leyAb.delete(tema + n); }); L.append(el('summary', 'mp-ley', zDe(n).corto)); D.append(L);
     ts.forEach(t => {
-      if (t.grupos && t.grupos.length) D.append(el('p', 'me-ley-t', t.titulo));
+      const G = el('div', 'mp-lg'), con = t.grupos && t.grupos.length; if (con) { const h = el('h4', 'mp-lt'), p = parte(t.titulo); if (p[0]) h.append(el('span', '', p[0])); h.append(document.createTextNode(p[1])); L.append(h); G.classList.add('sub'); } L.append(G);
       (t.grupos && t.grupos.length ? t.grupos : [t]).forEach(g => {
         const arts = leeArts(g.desde === g.hasta ? String(g.desde) : g.desde + ' a ' + g.hasta, Object.keys(ARTS[n])).arts, ya = arts.length && arts.every(a => mis[n + ':' + a]), f = el('div', 'me-fila');
-        f.append(el('b', '', g.titulo), el('span', 'fine', arts.length === 1 ? 'Art. ' + arts[0] : 'Arts. ' + g.desde + ' a ' + g.hasta));
-        if (ya) f.append(el('span', 'fc-st fc-st-dominada', 'Añadido')); else f.append(boton('mini', 'Elegir', () => abreObj(null, { n: n, arts: arts, tema: tema, ti: g.titulo.replace(/^(?:T[íi]tulo|Cap[íi]tulo|Secci[óo]n)\s+\S+?\.\s+/, '') }))); D.append(f);
+        const p = parte(g.titulo), nb = el('b', '', p[1]); if (p[0]) nb.prepend(el('span', '', p[0])); f.append(nb, el('span', 'fine', arts.length === 1 ? 'Art. ' + arts[0] : 'Arts. ' + g.desde + ' a ' + g.hasta));
+        if (ya) f.append(el('span', 'fc-st fc-st-dominada', 'Añadido')); else f.append(boton('mini', 'Elegir', () => abreObj(null, { n: n, arts: arts, tema: tema, ti: g.titulo.replace(/^(?:T[íi]tulo|Cap[íi]tulo|Secci[óo]n)\s+\S+?\.\s+/, '') }))); G.append(f);
       });
     });
   });
@@ -774,7 +779,7 @@ function textoMat(i) {                                              // el ejerci
 }
 
 /* ---------- preparar con ChatGPT: copiar el prompt y pegar el resultado ---------- */
-let mat = null, matA = null, matTema = '', tMat = 0, nMat = 0;
+let mat = null, matA = null, matPac = null, matTema = '', tMat = 0, nMat = 0;
 const FORMATO = {
   tj: ['TARJETA, para definiciones, órganos y conceptos que se responden en una o dos frases:', '[TARJETA]\nP: ¿Quién resuelve el recurso de alzada?\nR: El órgano superior jerárquico del que dictó el acto (art. 121.1 Ley 39/2015).\nPISTA: No es el mismo órgano.'],
   huecos: ['HUECOS, para plazos, mayorías, órganos, sentido del silencio y excepciones. Copia el fragmento literal de la ley, de 600 caracteres como máximo, y pon entre [[ ]] solo el dato que se pregunta en el examen, de 1 a 5 por texto:', '[HUECOS] Plazo del recurso de reposición (art. 124 Ley 39/2015)\nEl plazo para la interposición del recurso de reposición será de [[un mes]], si el acto fuera expreso.\nPISTA: Es el mismo que el del recurso de alzada.'],
@@ -783,42 +788,47 @@ const FORMATO = {
   hoja: ['HOJA, para desarrollar de memoria un esquema completo. El texto es la respuesta correcta, y entre [[ ]] van los datos que no pueden faltar. Una como máximo:', '[HOJA] Desarrolla el silencio en procedimientos iniciados de oficio (art. 25 Ley 39/2015)\nSi pueden derivarse derechos o situaciones favorables: [[desestimación]] por silencio.\nSi son sancionadores o de intervención: [[caducidad]] y archivo.\nPISTA: Distingue entre lo que favorece y lo que perjudica.'] };
 const ANTI = '- Antes de responder, comprueba cada ejercicio con el TEXTO DE BASE: el dato, el caso al que se aplica y su excepción. En los huecos, copia el texto palabra por palabra, sin cambiar ni recortar. Si algo no está literalmente en el texto, no lo incluyas.';
 let matRev = false;
-const zPrompt = () => (matA ? (matA.o && matA.o.n ? zDe(matA.o.n) : null) : zDe($('g-z').value) || null);
+const zPrompt = () => (matPac ? null : matA ? (matA.o && matA.o.n ? zDe(matA.o.n) : null) : zDe($('g-z').value) || null);
 function artsPrompt(z) { if (!z || !ARTS[z.n]) return { arts: [], mal: [] }; return matA ? { arts: matA.o.arts, mal: [] } : leeArts($('g-za').value, Object.keys(ARTS[z.n])); }
 const textoLey = (z, arts) => [z.corto].concat(...arts.map(x => { const q = ARTS[z.n][x]; return q ? ['', 'Artículo ' + x + (q.t ? '. ' + q.t : ''), ...q.p.map(p => p.replace(/^§\s*/, ''))] : []; }));
+const leyesPac = () => { const r = {}; matPac.l.forEach(a => { if (a.o.n) r[a.o.n] = (r[a.o.n] || []).concat(a.o.arts.filter(x => !(r[a.o.n] || []).includes(x))); }); return Object.entries(r).map(([n, arts]) => [zDe(n), arts.sort((x, y) => x.localeCompare(y, 'es', { numeric: true }))]); };   // cada artículo una sola vez
+const deLaLey = a => a.l.filter(x => x.act && x.e && !x.e.propio && !x.e.mia && (x.tipo === 'huecos' || x.tipo === 'lista')).map(x => (x.tipo === 'lista' ? 'lista' : 'huecos') + ' del art. ' + x.e.art + (x.e.ap ? '.' + x.e.ap : ''));
 function miMaterial(a) {                                            // lo tuyo de un apartado, en el formato de pegar, con lo que más fallas
   return propiosDe(a).slice(0, 80).map(q => textoMat(q.i) + (q.st && q.st.f ? '\n(Lo he fallado ' + plural(q.st.f, 'vez', 'veces') + ')' : ''));
 }
 function promptMat() {
   const a = matA, f = TIPOS_ME.map(t => t[0]).filter(k => $('g-f-' + k).checked), L = [], n = $('g-n').value, ind = $('g-ind').value.trim(), base = $('g-base').value.trim(), z = zPrompt(), al = artsPrompt(z), pac = $('g-zp').value.trim();
-  const tem = a ? (a.tema !== 'x' ? a.tema : '') : matTema, temTx = tem ? _temario.byId[tem].corto : '';
-  L.push('Soy opositor al Cuerpo General Administrativo de la Administración del Estado (C1, tipo test). ' + (matRev ? 'Revisa mi material de estudio de «' + a.ti + '»' : a ? 'Prepárame material para memorizar «' + a.ti + '»' : 'Prepárame material para memorizar') + (a && a.sub ? ' (' + a.sub + ')' : '') + (temTx ? ', del tema «' + temTx + '»' : '') + '. Lo voy a pegar en mi web de estudio, así que respeta el formato al pie de la letra.', '', 'REGLAS', '- Usa solo el TEXTO DE BASE del final. No inventes ni completes de memoria. Si algo no está, no lo pongas.', '- Copia los plazos, órganos y números exactamente como aparecen.', ANTI, '- Elige tú la forma que mejor funcione para cada contenido y no repitas el mismo dato en dos ejercicios.', '- Como máximo ' + n + (matRev ? ' ejercicios nuevos o corregidos.' : ' ejercicios en total. Primero lo que más se pregunta en los test.'), '- Cita el artículo con su ley entre paréntesis en la respuesta o en el título: (art. 24.1 Ley 39/2015).', '- Añade a cada ejercicio de 1 a 3 líneas PISTA, de menos a más ayuda. Una pista orienta, pero nunca contiene la respuesta ni la da a entender del todo.');
+  const tem = a ? (a.tema !== 'x' ? a.tema : '') : matTema, P = matPac, nomP = P ? P.p + (P.ti ? ', ' + P.ti : '') : '', temTx = tem ? _temario.byId[tem].corto : '';
+  L.push('Soy opositor al Cuerpo General Administrativo de la Administración del Estado (C1, tipo test). ' + (matRev ? 'Revisa mi material de estudio de «' + (P ? nomP : a.ti) + '»' + (P ? ', que tiene ' + plural(P.l.length, 'apartado', 'apartados') : '') : a ? 'Prepárame material para memorizar «' + a.ti + '»' : 'Prepárame material para memorizar') + (a && a.sub ? ' (' + a.sub + ')' : '') + (temTx ? ', del tema «' + temTx + '»' : '') + '. Lo voy a pegar en mi web de estudio, así que respeta el formato al pie de la letra.', '', 'REGLAS', '- Usa solo el TEXTO DE BASE del final. No inventes ni completes de memoria. Si algo no está, no lo pongas.', '- Copia los plazos, órganos y números exactamente como aparecen.', ANTI, '- Elige tú la forma que mejor funcione para cada contenido y no repitas el mismo dato en dos ejercicios.', '- Como máximo ' + n + (matRev ? ' ejercicios nuevos o corregidos.' : ' ejercicios en total. Primero lo que más se pregunta en los test.'), '- Cita el artículo con su ley entre paréntesis en la respuesta o en el título: (art. 24.1 Ley 39/2015).', '- Añade a cada ejercicio de 1 a 3 líneas PISTA, de menos a más ayuda. Una pista orienta, pero nunca contiene la respuesta ni la da a entender del todo.');
   if (ind) L.push('', 'LO QUE NECESITO EN CONCRETO', ind);
-  if (!a) {
+  if (P) L.push('', 'APARTADOS', 'Pon delante de los ejercicios nuevos o corregidos de cada apartado estas dos líneas, con el nombre exacto que te doy:', 'APARTADO: nombre del apartado', ...(tem ? ['TEMA: ' + tem] : []), '', 'Los apartados son:', ...P.l.map(x => '- ' + nomObj(x.o)));
+  else if (!a) {
     const ya = getObjetivos().filter(o => (o.tema || '') === tem).map(o => '- ' + nomObj(o));
     L.push('', 'APARTADOS', 'Divide el material en apartados que se estudien cada uno de una sentada (de 1 a 5). Cada apartado empieza con estas líneas y debajo van sus ejercicios:', 'APARTADO: nombre corto', ...(tem ? ['TEMA: ' + tem] : []), 'LEY: ' + (z ? z.corto : 'la ley del texto'), 'ARTÍCULOS: los artículos de ese apartado, por ejemplo 121 a 124', ...(pac ? ['PAC: ' + pac] : []));
     if (ya.length) L.push('', 'Ya tengo estos apartados en el tema; si algo encaja en uno, usa su mismo nombre:', ...ya);
   }
   L.push('', 'FORMAS Y FORMATO', 'Cada ejercicio empieza por su nombre entre corchetes y termina donde empieza el siguiente. Estas son las que puedes usar, con un ejemplo de cada una (los ejemplos son solo para el formato, no los copies):'); f.forEach(k => L.push('', FORMATO[k][0], FORMATO[k][1]));
-  if (matRev) L.push('', 'MI MATERIAL', ...miMaterial(a).map(s => '\n' + s));
+  if (P) { L.push('', 'MI MATERIAL'); P.l.forEach(x => { const m = miMaterial(x), d = deLaLey(x), s = subSin(x); L.push('', '=== ' + nomObj(x.o) + (s ? ' (' + s + ')' : '') + ' ==='); if (d.length) L.push('Mi web ya me pregunta esto con el texto de la ley, no lo propongas como falta: ' + d.join(', ') + '.'); L.push(...(m.length ? m.map(q => '\n' + q) : ['(sin ejercicios míos)'])); }); }
+  else if (matRev) L.push('', 'MI MATERIAL', ...miMaterial(a).map(s => '\n' + s));
   else if (a) { const ya = a.l.map(x => (x.tipo === 'tj' ? x.st.p : x.e.propio || x.e.mia ? x.e.ti : '')).filter(Boolean).slice(0, 60); if (ya.length) L.push('', 'YA TENGO ESTO, NO LO REPITAS', ...ya.map(s => '- ' + s.replace(/\s+/g, ' ').slice(0, 140))); }
-  if (matRev) L.push('', 'RESPUESTA', 'Primero, en texto normal y breve: 1) ERRÓNEO O DUDOSO: cada ejercicio que no coincida con el texto de base, citando el artículo y por qué. 2) SOBRA: lo repetido o poco preguntado. 3) FALTA: lo importante que no tengo. Si un apartado está bien, dilo.', 'Después, solo los ejercicios nuevos o corregidos, todos dentro de un único bloque de código.', '', 'TEXTO DE BASE');
+  if (matRev) L.push('', 'RESPUESTA', 'Primero, en texto normal y breve: 1) ERRÓNEO O DUDOSO: cada ejercicio que no coincida con el texto de base, citando el artículo y por qué. 2) SOBRA: lo repetido o poco preguntado. 3) FALTA: lo importante que no tengo. ' + (P ? 'Hazlo apartado por apartado, sin saltarte ninguno, y avisa si algo está repetido en dos apartados. ' : '') + 'Si un apartado está bien, dilo.', 'Después, solo los ejercicios nuevos o corregidos, todos dentro de un único bloque de código.', '', 'TEXTO DE BASE');
   else L.push('', 'RESPUESTA', 'Devuelve únicamente ' + (a ? 'los ejercicios' : 'los apartados con sus ejercicios') + ', todos dentro de un solo bloque de código, sin saludo, explicaciones ni comentarios.', '', 'TEXTO DE BASE');
   const conLey = z && al.arts.length;
+  if (P) leyesPac().forEach(([y, arts], i) => { if (ARTS[y.n]) L.push(...(i ? [''] : []), ...textoLey(y, arts)); });
   if (conLey) L.push(...textoLey(z, al.arts));
-  if (base) L.push('', base); if (!base && !conLey) L.push('[PEGA AQUÍ TU TEMARIO O TUS APUNTES]'); return L.join('\n');
+  if (base) L.push('', base); if (!base && !conLey && !(P && leyesPac().length)) L.push('[PEGA AQUÍ TU TEMARIO O TUS APUNTES]'); return L.join('\n');
 }
 function pintaPrompt() {
   const z = zPrompt(), al = artsPrompt(z), t = promptMat(); $('g-pr').value = t;
-  $('g-lar').textContent = al.mal.length ? 'No encuentro en ' + z.corto + ': ' + al.mal.join(', ') + '.' : t.length > 45000 ? 'El texto de la ley es muy largo y ChatGPT puede dejarse cosas. Elige menos artículos.' : !(z && al.arts.length) && !$('g-base').value.trim() ? (z ? 'Escribe los artículos, o pega tu texto.' : 'Sin ley elegida: pega tu texto para que ChatGPT no trabaje de memoria.') : '';
+  $('g-lar').textContent = al.mal.length ? 'No encuentro en ' + z.corto + ': ' + al.mal.join(', ') + '.' : t.length > 45000 ? 'El texto de la ley es muy largo y ChatGPT puede dejarse cosas. ' + (matPac ? 'Si ves que se salta algo, revisa ese apartado por separado.' : 'Elige menos artículos.') : matPac ? '' : !(z && al.arts.length) && !$('g-base').value.trim() ? (z ? 'Escribe los artículos, o pega tu texto.' : 'Sin ley elegida: pega tu texto para que ChatGPT no trabaje de memoria.') : '';
 }
-async function cargaZ() { const n = zPrompt(); if (n) { try { await cargaNorma(n.n); } catch (e) { $('g-lar').textContent = 'No he podido cargar esta ley. Comprueba la conexión.'; return; } } pintaPrompt(); }
-function abreMat(a, tema, rev) {                                    // a: apartado; sin él, para un tema entero · rev: revisar lo que ya hay
-  matA = a || null; matRev = !!rev; matTema = a ? (a.tema === 'x' ? '' : a.tema) : tema || ''; mat = null; $('g-x').value = ''; $('g-prev').replaceChildren(); $('g-msg').textContent = ''; $('g-ok').classList.add('hide');
-  $('g-t').textContent = rev ? 'Revisar con ChatGPT' : 'Preparar con ChatGPT'; $('g-sub').textContent = rev ? 'Para «' + a.ti + '». Te dirá qué falta, qué sobra y qué está mal. Lo erróneo o lo que sobre, bórralo tú (va a la papelera); aquí solo se añade.' : a ? 'Para «' + a.ti + '».' : 'Para un tema entero: ChatGPT lo divide en apartados con su nombre, ley y artículos.';
-  $('g-ley').classList.toggle('hide', !!a); $('g-dos').textContent = '2. Pega lo que te responda';
+async function cargaZ() { const n = zPrompt(), ns = matPac ? leyesPac().map(x => x[0]) : n ? [n] : []; for (const y of ns) { try { await cargaNorma(y.n); } catch (e) { $('g-lar').textContent = 'No he podido cargar esta ley. Comprueba la conexión.'; return; } } pintaPrompt(); }
+function abreMat(a, tema, rev, pac) {                               // a: apartado; sin él, para un tema entero · rev: revisar lo que ya hay · pac: { p, ti, l } para revisar un PAC entero
+  matA = a || null; matPac = pac || null; matRev = !!rev; matTema = a ? (a.tema === 'x' ? '' : a.tema) : tema || ''; mat = null; $('g-x').value = ''; $('g-prev').replaceChildren(); $('g-msg').textContent = ''; $('g-ok').classList.add('hide');
+  $('g-t').textContent = rev ? 'Revisar con ChatGPT' : 'Preparar con ChatGPT'; $('g-sub').textContent = rev ? 'Para «' + (pac ? pac.p + (pac.ti ? ', ' + pac.ti : '') : a.ti) + '»' + (pac ? ', con ' + (pac.l.length === 1 ? 'su apartado' : 'sus ' + pac.l.length + ' apartados') : '') + '. Te dirá qué falta, qué sobra y qué está mal. Lo erróneo o lo que sobre, bórralo tú (va a la papelera); aquí solo se añade.' : a ? 'Para «' + a.ti + '».' : 'Para un tema entero: ChatGPT lo divide en apartados con su nombre, ley y artículos.';
+  $('g-ley').classList.toggle('hide', !!a || !!pac); $('g-dos').textContent = '2. Pega lo que te responda';
   $('g-ind').value = ''; $('g-base').value = ''; $('g-zp').value = ''; $('g-za').value = ''; $('g-z').value = a ? '' : (NORMAS_TEMA[bloqueOf(matTema)] || [''])[0]; $('g-base-c').open = !!(a && !(a.o && a.o.n)); $('g-cop').textContent = 'Copiar prompt'; $('g-ver').open = false;
-  const A = matA, T = matTema, R = matRev; abreForm('g-form', 'g-cop'); matA = A; matTema = T; matRev = R; cargaZ();
+  const A = matA, T = matTema, R = matRev, P = matPac; abreForm('g-form', 'g-cop'); matA = A; matTema = T; matRev = R; matPac = P; cargaZ();
 }
 TIPOS_ME.forEach(([k, t]) => { const l = el('label', 'fc-op'), x = el('input'); x.type = 'checkbox'; x.id = 'g-f-' + k; x.checked = true; x.addEventListener('change', () => { if (!TIPOS_ME.some(q => $('g-f-' + q[0]).checked)) x.checked = true; pintaPrompt(); }); l.append(x, document.createTextNode(t)); $('g-f').append(l); });
 ['g-ind', 'g-base', 'g-n', 'g-za', 'g-zp'].forEach(i => $(i).addEventListener('input', () => { $('g-cop').textContent = 'Copiar prompt'; pintaPrompt(); }));
@@ -836,7 +846,7 @@ async function miraMat() {
   gs = gs.filter(g => g.it.length); const ns = new Set();
   gs.forEach(g => { const z = matA ? (matA.o && matA.o.n ? zDe(matA.o.n) : null) : normaDeTexto(g.ley) || normaDeTexto(g.arts); g.n = z ? z.n : ''; g.te = matA ? matTema : temaDeTx(g.tema) || matTema; if (g.n) ns.add(g.n); g.it.forEach(i => citasTj({ p: i.p || i.ti, r: i.r || i.x, et: z ? z.corto : '' }).forEach(c => ns.add(c.split(':')[0]))); });
   for (const n of ns) { try { await cargaNorma(n); } catch (e) { /* sin conexión: esa norma no se comprueba */ } } if (v !== nMat || !$('g-x').value.trim()) return;
-  gs.forEach(g => { const r = matA ? { arts: matA.o ? matA.o.arts : [], mal: [] } : g.n && ARTS[g.n] && g.arts ? leeArts(g.arts, Object.keys(ARTS[g.n])) : { arts: [], mal: [] }; g.al = r.arts; g.mal = r.mal; g.des = matA ? '' : g.ap ? destinoMat(g) : ''; });
+  gs.forEach(g => { const r = matA ? { arts: matA.o ? matA.o.arts : [], mal: [] } : g.n && ARTS[g.n] && g.arts ? leeArts(g.arts, Object.keys(ARTS[g.n])) : { arts: [], mal: [] }; g.al = r.arts; g.mal = r.mal; g.des = matA ? '' : g.ap ? destinoMat(g) : ''; if (matPac) { const a = matPac.l.find(x => x.id === g.des); if (a && a.o.n && ARTS[a.o.n]) { g.n = a.o.n; g.al = a.o.arts; } else if (g.des === 'n' && !g.pac) g.pac = matPac.p; } });
   mat = gs; const ya = new Set(getTarjetas().map(k => plano(k.p)).concat(getPropios(memoRaw()).map(e => e.tipo + plano(e.ti + e.x)), getTablas().map(t => 'tabla' + plano(t.ti + t.x)))); gs.forEach(g => g.it.forEach(i => { revisaMat(g, i, ya); i.on = !i.er && !i.dup && i.ver !== 'duda'; })); pintaMat();
 }
 const huellaMat = i => (i.tipo === 'tj' ? plano(i.p) : i.tipo + plano(i.ti + i.x));
@@ -980,7 +990,7 @@ function panelCoteja(a) {
 /* ---------- cómo se hace ---------- */
 function comoSeHace() {
   const d = el('details', 'mp-sin mp-como'), o = el('ol'); d.append(el('summary', '', 'Cómo se hace'), o);
-  [['Preparar', 'En el tema, pulsa «Preparar con ChatGPT», elige la ley y los artículos y copia el prompt.'], ['ChatGPT', 'Pégalo y copia todo lo que te responda.'], ['Pegar y revisar', 'Pégalo en «Pega lo que te responda». Mira lo marcado como «Revisar» o «Sin comprobar» y compáralo con la ley.'], ['Guardar y practicar', 'Guarda, entra en el apartado y pulsa «Practicar».'], ['A los pocos días', 'En el apartado, «Revisar con ChatGPT»: te dice qué falta, qué sobra y qué está mal.']].forEach(([t, x]) => { const li = el('li'); li.append(el('b', '', t + '. '), document.createTextNode(x)); o.append(li); });
+  [['Preparar', 'En el tema, pulsa «Preparar con ChatGPT», elige la ley y los artículos y copia el prompt.'], ['ChatGPT', 'Pégalo y copia todo lo que te responda.'], ['Pegar y revisar', 'Pégalo en «Pega lo que te responda». Mira lo marcado como «Revisar» o «Sin comprobar» y compáralo con la ley.'], ['Guardar y practicar', 'Guarda, entra en el apartado y pulsa «Practicar».'], ['A los pocos días', '«Revisar con ChatGPT», en el apartado o debajo de un PAC entero: te dice qué falta, qué sobra y qué está mal.']].forEach(([t, x]) => { const li = el('li'); li.append(el('b', '', t + '. '), document.createTextNode(x)); o.append(li); });
   return d;
 }
 
