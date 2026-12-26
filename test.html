@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261287"></script>
+<script src="puerta.js?v=20261288"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261287">
+<link rel="stylesheet" href="style.css?v=20261288">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -50,6 +50,7 @@
         <label class="modo"><input type="radio" name="modo" value="estudio"><b>Estudio</b><span>Ves si has acertado, y por qué, nada más responder. Úsalo para aprender un tema nuevo o repasar errores.</span></label>
       </div>
       <div class="opcion-n hide" id="o-ambito-box"><label for="o-ambito">Qué repasar</label><select id="o-ambito"></select><small id="o-ambito-h"></small></div>
+      <div class="opcion-n hide" id="o-k-box"><label for="o-k">Cuántas</label><select id="o-k"></select><input type="number" id="o-k-n" class="hide" min="1" step="1" inputmode="numeric" aria-label="Cuántas preguntas"><small id="o-k-h"></small></div>
       <div class="opcion-n hide" id="o-n-box"><label for="o-n">Número de preguntas</label><select id="o-n"></select><small>Se eligen al azar entre todos tus tests (o del tema elegido).</small></div>
       <label class="opcion"><input type="checkbox" id="o-cuenta" checked><span>Contar este intento en mis estadísticas<small id="o-cuenta-h"></small></span></label>
       <label class="opcion"><input type="checkbox" id="o-fb"><span>Mostrar la respuesta correcta y la explicación al responder<small id="o-fb-h"></small></span></label>
@@ -161,8 +162,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261287"></script>
-<script src="descarga.js?v=20261287"></script>
+<script src="app.js?v=20261288"></script>
+<script src="descarga.js?v=20261288"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -268,6 +269,7 @@ function pintaAmbito() {
   const box = $('o-ambito-box'), sel = $('o-ambito');
   if (!ES_BANCO || !poolAll.length) { box.classList.add('hide'); return; }
   if (!ambitoBase) ambitoBase = meta.titulo;
+  pintaCuantas();
   const porTema = {}; poolAll.forEach(q => { porTema[q.tema] = (porTema[q.tema] || 0) + 1; });
   const temas = Object.keys(porTema);
   if (temas.length < 2) { box.classList.add('hide'); return; }                 // con un solo tema no hay nada que elegir
@@ -292,7 +294,29 @@ function aplicaAmbito() {
   meta.titulo = nom ? `${ambitoBase}. ${nom}` : ambitoBase; $('w-title').textContent = meta.titulo; $('w-n').textContent = pool.length;
   $('o-ambito-h').textContent = v === 'todas' ? 'Repasas todo lo pendiente a la vez, de cualquier bloque y tema.' : `${plural(pool.length, 'pregunta pendiente', 'preguntas pendientes')} de este ámbito. Lo demás sigue en tu lista.`;
 }
-$('o-ambito').addEventListener('change', aplicaAmbito);
+/* cuántas de las pendientes: salen al azar y el resto sigue en la lista */
+function nRepaso() {
+  if (!ES_BANCO) return pool.length;
+  const v = $('o-k').value, n = v === 'otra' ? parseInt($('o-k-n').value, 10) : parseInt(v, 10);
+  return n >= 1 ? Math.min(n, pool.length) : pool.length;            // «todas» o sin número: todas
+}
+function pintaCuantas() {
+  const sel = $('o-k'), antes = sel.value || 'todas', t = pool.length;
+  $('o-k-box').classList.toggle('hide', !ES_BANCO || t < 2);
+  sel.replaceChildren(new Option(`Todas (${t})`, 'todas'));
+  [10, 20, 30, 50, 100].filter(x => x < t).forEach(x => sel.append(new Option(String(x), String(x))));
+  sel.append(new Option('Otra cantidad…', 'otra'));
+  sel.value = [...sel.options].some(o => o.value === antes) ? antes : 'todas';
+  aplicaCuantas();
+}
+function aplicaCuantas() {
+  const otra = $('o-k').value === 'otra'; $('o-k-n').classList.toggle('hide', !otra); $('o-k-n').max = pool.length;
+  const n = nRepaso(); $('w-n').textContent = n;
+  $('o-k-h').textContent = n < pool.length ? `${plural(n, 'pregunta', 'preguntas')} al azar de ${pool.length}. El resto sigue pendiente.` : '';
+}
+$('o-k').addEventListener('change', () => { aplicaCuantas(); if ($('o-k').value === 'otra') $('o-k-n').focus(); });
+$('o-k-n').addEventListener('input', aplicaCuantas);
+$('o-ambito').addEventListener('change', () => { aplicaAmbito(); pintaCuantas(); });
 
 /* ---------- inicio ---------- */
 function refreshCuentaHint() {
@@ -657,7 +681,7 @@ function startExam() {
     pool = shuffle(mixtoAll).slice(0, nMixto());
     try { const u = new URL(location.href); u.searchParams.set('n', String(pool.length)); history.replaceState(null, '', u); } catch (e) { /* nada */ }   // «otro test» conserva el número elegido
   }
-  exam = shuffle(pool).map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
+  exam = shuffle(pool).slice(0, nRepaso()).map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
   elapsed = 0; startAt = Date.now();
   beginExam();
 }

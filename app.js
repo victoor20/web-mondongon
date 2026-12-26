@@ -222,9 +222,21 @@ const bloqueInfo = id => _temario.bloques.find(b => b.id === id) || null;
 /* desplegable de destino con el bloque como opción elegible (valor «IV-0») y sus temas debajo, sangrados */
 function llenaTemasPlanos(sel) {
   _temario.bloques.forEach(b => {
-    const ob = new Option(`Bloque ${b.id}: ${b.titulo} (tests globales)`, b.id + '-0'); ob.className = 'opt-bq'; sel.append(ob);
-    b.temas.forEach(t => { const o = new Option(`\u2003${codigoTema(t.id)}: ${t.corto}`, t.id); o.className = 'opt-tm'; sel.append(o); });
+    const g = document.createElement('optgroup'); g.label = `Bloque ${b.id}: ${b.titulo}`;          // el grupo sale en negrita y sus opciones, sangradas
+    g.append(new Option(`Bloque ${b.id} entero (tests globales)`, b.id + '-0'));
+    b.temas.forEach(t => g.append(new Option(`${codigoTema(t.id)}: ${t.corto}`, t.id)));
+    sel.append(g);
   });
+}
+/* filtro por tema: solo los temas que se pasan, agrupados por bloque */
+function temasPorBloque(sel, ids) {
+  const bloque = id => (/-0$/.test(id) ? id.split('-')[0] : bloqueOf(id));
+  _temario.bloques.forEach(b => {
+    const l = ids.filter(t => bloque(t) === b.id); if (!l.length) return;
+    const g = document.createElement('optgroup'); g.label = `Bloque ${b.id}: ${b.titulo}`;
+    l.forEach(t => g.append(new Option(/-0$/.test(t) ? `Bloque ${b.id} entero` : temaLabel(t), t))); sel.append(g);
+  });
+  ids.filter(t => !bloque(t) || !bloqueInfo(bloque(t))).forEach(t => sel.append(new Option(t === 'General' ? 'En general' : temaLabel(t), t)));
 }
 const temasConGeneral = b => [_temario.byId[b.id + '-0'], ...b.temas].filter(Boolean);   // «General del bloque» + sus temas (para los desplegables de destino)
 

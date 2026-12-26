@@ -218,7 +218,7 @@ function renderTarjetas() {
   todas.forEach(k => tjTemas(k).forEach(t => { if (temas.indexOf(t) < 0) temas.push(t); }));
   const orden = Object.keys(_temario.byId); temas.sort((a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999));
   sel.replaceChildren(new Option('Todos los temas', ''));
-  temas.forEach(t => sel.append(new Option(t === 'General' ? 'En general' : temaLabel(t), t)));
+  temasPorBloque(sel, temas);
   sel.value = temas.indexOf(prev) >= 0 ? prev : '';
   const ets = tjEtiquetas(); if (tjEtq && ets.indexOf(tjEtq) < 0) tjEtq = '';
   const fe = $('t-etq'); fe.replaceChildren(new Option('Todas las etiquetas', '')); fe.classList.toggle('hide', !ets.length);
@@ -718,12 +718,20 @@ function guardaPistas(x, l) {
   if (x.tipo === 'tj') { const raw = tarjetasRaw(); if (raw[x.key]) { raw[x.key] = { ...raw[x.key], pi: l, t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync(); } }
   else if (x.e.propio) { guardaMemo('p:' + x.e.id, { pi: l }); x.e.pi = l; } else if (x.e.mia) { guardaMemo('b:' + x.e.id, { pi: l }); x.e.pi = l; } else guardaMemo('e:' + x.key, { pi: l, mn: '' });
 }
-function cajaPistas(x) {                                            // botón «Pista» antes de responder; después, añadirlas o cambiarlas
+const ICO_BOMBILLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 21h4M8.6 14.2a6 6 0 1 1 6.8 0c-.6.5-.9 1-.9 1.8h-5c0-.8-.3-1.3-.9-1.8z"/></svg>';
+function cajaPistas(x) {                                            // bombilla (la coloca quien llama, abajo a la derecha) y un panel que enseña las pistas de una en una; después de responder, añadirlas o cambiarlas
   const w = el('div', 'mp-pis'); x.pis = 0;
   const l = () => (x.e && x.e.mn ? ['Mnemotecnia: ' + x.e.mn] : []).concat(pistasPropias(x, estadoDe(x) || {}));
-  const ls = l(); if (ls.length) { const o = el('div'); o.setAttribute('aria-live', 'polite'); const b = boton('btn small ghost mp-pi-b', '', () => { o.append(el('p', 'mp-pi', ls[x.pis++])); pinta(); }), pinta = () => { b.textContent = x.pis ? 'Otra pista (quedan ' + (ls.length - x.pis) + ')' : 'Pista' + (ls.length > 1 ? ' (hay ' + ls.length + ')' : ''); b.classList.toggle('hide', x.pis >= ls.length); }; pinta(); w.append(o, b); }
+  const ls = l(); if (ls.length) {
+    const p = el('div', 'mp-pi hide'), cab = el('p', 'mp-pi-n'), tx = el('p', 'mp-pi-t'), ac = el('div', 'mp-pi-ac'); let i = 0;
+    const pinta = () => { x.pis = Math.max(x.pis, i + 1); cab.textContent = 'Pista ' + (i + 1) + ' de ' + ls.length; tx.textContent = ls[i]; ant.classList.toggle('hide', !i); sig.classList.toggle('hide', i >= ls.length - 1); };
+    const ant = boton('mini', '‹ Anterior', () => { i--; pinta(); }), sig = boton('mini azul', 'Siguiente pista ›', () => { i++; pinta(); });
+    tx.setAttribute('aria-live', 'polite'); ac.append(ant, sig); p.append(cab, tx, ac); w.append(p);
+    const b = boton('mp-bombilla', '', ev => { ev.stopPropagation(); const abre = p.classList.contains('hide'); p.classList.toggle('hide', !abre); b.classList.toggle('on', abre); b.setAttribute('aria-expanded', String(abre)); if (abre) { pinta(); p.scrollIntoView({ block: 'nearest' }); } });
+    b.innerHTML = ICO_BOMBILLA; b.title = 'Pista'; b.setAttribute('aria-label', ls.length > 1 ? 'Pista (hay ' + ls.length + ')' : 'Pista'); b.setAttribute('aria-expanded', 'false'); w.bombilla = b;
+  }
   w.fin = () => {
-    w.querySelectorAll('.mp-pi-b').forEach(b => b.remove()); if (w.querySelector('.mp-pi-e')) return;
+    if (w.bombilla) { const cj = w.bombilla.closest('.con-bombilla'); if (cj) cj.classList.remove('con-bombilla'); w.bombilla.remove(); } const pa = w.querySelector('.mp-pi'); if (pa) pa.classList.add('hide'); if (w.querySelector('.mp-pi-e')) return;
     const b = boton('mini mp-pi-e', pistasPropias(x, estadoDe(x) || {}).length ? 'Cambiar pistas' : 'Añadir una pista', () => {
       const f = el('form', 'me-corr'), t = el('textarea'), a = el('div', 'tj-fila'), g = el('button', 'btn small', 'Guardar'); g.type = 'submit'; t.rows = 3; t.value = pistasPropias(x, estadoDe(x) || {}).join('\n'); t.placeholder = 'Una por línea, hasta ' + MAXPI + '. La primera, la que menos ayude.'; t.setAttribute('aria-label', 'Pistas, una por línea');
       a.append(g, boton('btn small ghost', 'Cancelar', () => { f.replaceWith(b); })); f.append(t, a); f.addEventListener('submit', e => { e.preventDefault(); const n = limpiaPi(t.value.split('\n')); guardaPistas(x, n); b.textContent = n.length ? 'Cambiar pistas' : 'Añadir una pista'; f.replaceWith(b); }); b.replaceWith(f); t.focus();
@@ -1075,7 +1083,8 @@ function pintaEst() {
   si.innerHTML = SVG.ok; si.append(el('span', '', 'La sabía'), el('b', 'fc-n', String(cuenta('s')))); si.addEventListener('click', () => marca('s'));
   ctl.append(iz, no, du, si, de);
   const pis = $('t-inv').checked ? null : cajaPistas({ tipo: 'tj', key: id }); if (pis) pis.classList.add('fc-pis');
-  m.append(top, barra, c, ...(pis && pis.childElementCount ? [pis] : []), ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
+  let tarjeta = c; if (pis && pis.bombilla) { tarjeta = el('div', 'fc-con-pista'); tarjeta.append(c, pis.bombilla); }       // la bombilla va encima de la tarjeta, no dentro: pulsarla no la gira
+  m.append(top, barra, tarjeta, ...(pis && pis.childElementCount ? [pis] : []), ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
   c.focus({ preventScroll: true });
 }
 function pintaFin(m) {
@@ -1177,18 +1186,19 @@ function sesTabla(c, pie, x) {
   const tr = el('tr'); t.d.cab.forEach(h => tr.append(el('th', '', h))); const th = el('thead'); th.append(tr); tb.append(th); const bo = el('tbody'); let hecho = false;
   const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
   t.d.filas.forEach(f => { const r = el('tr'); t.d.cab.forEach((h, i) => { const v = f[i] || '', d = el(i ? 'td' : 'th'); d.dataset.h = h; if (!i || !v || v === '—') d.append(document.createTextNode(v)); else { const b = boton('me-h', '?', () => { const on = b.classList.toggle('on'); b.textContent = on ? v : '?'; b.setAttribute('aria-label', f[0] + ', ' + h + (on ? ': ' + v + '. Volver a tapar' : ': descubrir')); fin(); }); b.setAttribute('aria-label', f[0] + ', ' + h + ': descubrir'); bs.push(b); d.append(b); } r.append(d); }); bo.append(r); });
-  tb.append(bo); w.append(tb); c.append(w); pie.append(boton('btn me-ver', 'Descubrir todo', () => bs.forEach(b => { if (!b.classList.contains('on')) b.click(); })));
+  tb.append(bo); w.append(tb); const ext = el('div', 'tj-fila me-extra'); ext.append(boton('mini', 'Editar tabla', () => editaSes(x))); c.append(w, ext); pie.append(boton('btn me-ver', 'Descubrir todo', () => bs.forEach(b => { if (!b.classList.contains('on')) b.click(); })));
 }
 /* hoja en blanco: escribes el artículo entero y se compara con el BOE, señalando los datos clave que has puesto y los que no */
 function sesHoja(c, pie, x) {
-  const e = x.e, ta = el('textarea', 'me-ta'), t = artT(e), q0 = el('div', 'me-q', e.propio ? '' : 'Artículo ' + e.art + (t ? '. ' + t : '')); if (e.propio) q0.append(mdHtml(e.ti, true)); c.dataset.b = bqDe(x); c.append(cabEj(x, 'Hoja en blanco'), q0); ta.rows = 10; ta.placeholder = 'Escribe todo lo que recuerdes, con tus palabras. No hace falta que sea literal.'; ta.setAttribute('aria-label', 'Escribe el artículo de memoria'); c.append(ta);
+  const e = x.e, ta = el('textarea', 'me-ta'), t = artT(e), q0 = el('div', 'me-q', e.propio ? '' : 'Artículo ' + e.art + (t ? '. ' + t : '')); if (e.propio) q0.append(mdHtml(e.ti, true)); c.dataset.b = bqDe(x); c.append(cabEj(x, 'Hoja en blanco'), q0); const exh = el('div', 'tj-fila me-extra'); extras(exh, x); ta.rows = 10; ta.placeholder = 'Escribe todo lo que recuerdes, con tus palabras. No hace falta que sea literal.'; ta.setAttribute('aria-label', 'Escribe el artículo de memoria'); c.append(ta);
   const er = el('p', 'bib-msg'); er.setAttribute('role', 'alert'); c.append(er); ta.addEventListener('input', () => { er.textContent = ''; });
   const ver = nada => {
     const suyo = ta.value.trim(); if (!suyo && !nada) { er.textContent = 'Escribe algo o pulsa «No me acuerdo».'; ta.focus(); return; } ta.remove(); er.remove(); pie.replaceChildren();
     const pl = plazosDe(suyo), nb = normaBusca(suyo), v = el('div', 'me-comp'), a = el('div', 'me-mia'), b = el('div', 'me-ofi'); let n = 0, ok = 0; a.append(el('b', '', 'Lo que has escrito'), el('p', '', suyo || 'Nada')); b.append(el('b', '', e.propio ? 'Respuesta correcta' : 'Texto del BOE'));
     const suyos = e.hs && e.hs.some(h => h.length); e.ps.forEach((p, ip) => { const q = el('p', 'me-txt'); let pos = 0; (suyos ? e.hs[ip] : huecosAuto(p.t)).forEach(h => { const s = p.t.slice(h[0], h[1]), pz = Object.keys(plazosDe(s))[0], si = pz ? !!pl[pz] : nb.includes(normaBusca(s).slice(0, Math.max(5, s.length - 2))); n++; if (si) ok++; q.append(document.createTextNode(p.t.slice(pos, h[0])), el('mark', si ? 'me-m-si' : 'me-m-no', s)); pos = h[1]; }); q.append(document.createTextNode(p.t.slice(pos))); b.append(q); });
-    c.append(el('p', 'me-cu', n ? 'Datos clave: ' + ok + ' de ' + n + '.' : 'Compara los dos textos.'), v); v.append(a, b); if (n) v.before(el('p', 'fine', 'En verde, los que has puesto. En rojo, los que faltan o has escrito de otra forma.')); pie.append(notas(x, n ? (ok === n ? 's' : ok >= n * .6 ? 'd' : 'n') : ''));
+    c.append(el('p', 'me-cu', n ? 'Datos clave: ' + ok + ' de ' + n + '.' : 'Compara los dos textos.'), v, exh); v.append(a, b); if (n) v.before(el('p', 'fine', 'En verde, los que has puesto. En rojo, los que faltan o has escrito de otra forma.')); pie.append(notas(x, n ? (ok === n ? 's' : ok >= n * .6 ? 'd' : 'n') : ''));
   };
+  c.append(exh);
   pie.append(boton('btn me-ver', e.propio ? 'Comparar' : 'Comparar con el BOE', () => ver(false)), boton('btn ghost', 'No me acuerdo', () => ver(true)));
 }
 const porPalabra = (t, l) => [].concat(...l.map(([a, b]) => Array.from(t.slice(a, b).matchAll(/\S+/g), m => [a + m.index, a + m.index + m[0].length])));   // al practicar, un hueco por palabra
@@ -1225,14 +1235,58 @@ function pintaSes() {
   const top = el('div', 'fc-top'), barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round(ses.i / ses.cola.length * 100) + '%'; barra.append(bi);
   const ant = boton('mini', '‹ Anterior', () => { ses.i--; pintaSes(); }), ya = ses.h[ses.i]; ant.disabled = !ses.i;
   top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), ant, boton('mini', ya ? 'Siguiente ›' : 'Saltar ›', () => { ses.i++; pintaSes(); }));
-  const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra); if (ya) m.append(el('p', 'mp-ya-r', 'Ya contestaste «' + NOTAS.find(n => n[0] === ya.v)[1] + '». Si contestas otra vez, cuenta la nueva.')); m.append(c, cajaPistas(x), pie);
-  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra); if (ya) m.append(el('p', 'mp-ya-r', 'Ya contestaste «' + NOTAS.find(n => n[0] === ya.v)[1] + '». Si contestas otra vez, cuenta la nueva.')); const pis = cajaPistas(x); m.append(c, pis, pie);
+  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); if (pis.bombilla && !ses.h[ses.i]) { c.classList.add('con-bombilla'); c.append(pis.bombilla); } c.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 function cabEj(x, txt) {                                            // norma y artículo, con acceso al texto completo
   if (x.e.propio) { const h = el('div', 'me-cab'); h.append(el('span', '', x.e.tema && _temario.byId[x.e.tema] ? temaLabel(x.e.tema) : 'Material tuyo'), el('span', 'me-tipo', txt)); return h; }
   const h = el('div', 'me-cab'), z = zDe(x.e.n); h.append(el('span', '', z.corto + ', art. ' + x.e.art + (x.e.ap ? '.' + x.e.ap : ''))); h.append(el('span', 'me-tipo', txt)); return h;
 }
-const verArt = x => { if (x.e.propio) return boton('mini', 'Salir y corregir', () => { const e = x.e; cierraSes(); abrePropio(e); }); const b = boton('mini', 'Ver el artículo', () => abreArticulo(zDe(x.e.n), x.e.art, b, x.e.ap ? { ap: x.e.ap, letra: '' } : null)); return b; };
+const verArt = x => { const b = boton('mini', 'Ver el artículo', () => abreArticulo(zDe(x.e.n), x.e.art, b, x.e.ap ? { ap: x.e.ap, letra: '' } : null)); return b; };
+/* botones de cada ejercicio: ver la ley, elegir los huecos y editar el texto, todo sin salir de la práctica */
+function extras(ex, x) {
+  if (!x.e.propio) ex.append(verArt(x));
+  if (x.tipo === 'huecos') ex.append(boton('mini', 'Elegir huecos', () => abreAjuste(x.e, ok => { if (ok && x.e.propio) releeEj(x); pintaSes(); })));
+  ex.append(boton('mini', 'Editar texto', () => editaSes(x)));
+}
+function releeEj(x, key) {                                         // vuelve a leer lo guardado y lo pone en todas las veces que ese ejercicio está en la sesión
+  const k = key || x.key, e = k.startsWith('tabla:') ? getTablas().find(t => t.key === k) : getPropios(memoRaw()).find(p => p.key === k), vieja = x.key;
+  if (!e) return;
+  ses.cola.forEach(q => { if (q.key === vieja) { q.e = e; q.key = k; } });
+  if (k !== vieja && vieja in ses.res) { ses.res[k] = ses.res[vieja]; delete ses.res[vieja]; }
+}
+function textoCon(e, hs) { return e.ps.map((p, i) => (hs[i] || []).slice().reverse().reduce((s, [A, B]) => s.slice(0, A) + '[[' + s.slice(A, B) + ']]' + s.slice(B), p.t)).join('\n'); }
+function editaSes(x) {
+  const c = $('me-ses').querySelector('.me-ej'), e = x.e, tabla = x.tipo === 'tabla', st = estadoDe(x) || {}, ley = !tabla && !e.propio;
+  const f = el('form', 'me-corr me-edita'), campo = (txt, n) => { const l = el('label', 'bf-f', txt); l.append(n); f.append(l); return n; };
+  const ti = campo(x.tipo === 'lista' && !tabla ? 'Título o pregunta' : 'Título', el('input')); ti.type = 'text'; ti.maxLength = 160;
+  const tx = campo(tabla ? 'Tabla: columnas separadas por |' : x.tipo === 'lista' ? 'Un elemento por línea' : 'Texto. Lo que va entre [[ ]] se tapa', el('textarea')); tx.rows = 8;
+  if (ley) {
+    const nom = e.tipo === 'lista' && e.lead ? e.lead : artT(e) || 'Artículo ' + e.art;
+    ti.value = nom.slice(0, 110) + ' (art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')';
+    tx.value = e.tipo === 'lista' ? e.items.map(i => i.l + (/\d/.test(i.l) ? '. ' : ') ') + i.t.replace(/\n/g, ' ')).join('\n') : textoCon(e, e.tipo === 'huecos' ? huecosDe(e, st) : []);
+  } else { ti.value = e.ti; tx.value = e.x; }
+  if (!tabla && x.tipo !== 'lista') f.append(boton('btn small ghost', 'Tapar lo seleccionado', () => { const a = tx.selectionStart, q = tx.value.slice(a, tx.selectionEnd).trim(); if (!q) { msg.textContent = 'Selecciona antes en el texto lo que quieras tapar.'; tx.focus(); return; } msg.textContent = ''; const i = tx.value.indexOf(q, a); tx.setRangeText('[[' + q.replace(/\[\[|\]\]/g, '') + ']]', i, i + q.length, 'end'); tx.focus(); }));
+  const pi = campo('Pistas: una por línea, hasta tres', el('textarea')); pi.rows = 3; pi.value = (tabla ? e.pi || st.pi || [] : pistasPropias(x, st)).join('\n');
+  const msg = el('p', 'bib-msg'); msg.setAttribute('role', 'alert'); const ac = el('div', 'tj-fila'), g = el('button', 'btn small', 'Guardar'); g.type = 'submit';
+  ac.append(g, boton('btn small ghost', 'Cancelar', () => pintaSes())); f.append(msg, ac);
+  if (ley) f.append(el('p', 'fine', 'Se guarda tu versión; la que sale de la ley queda desmarcada.'));
+  f.addEventListener('submit', ev => {
+    ev.preventDefault(); const t = ti.value.trim(), v = tx.value.trim(), p = limpiaPi(pi.value.split('\n'));
+    if (tabla) {
+      if (!t || !leeTabla(v)) { msg.textContent = t ? 'Necesito una fila de títulos y al menos otra fila, con dos columnas o más.' : 'Ponle un nombre a la tabla.'; return; }
+      guardaMemo('b:' + e.id, { ti: t, x: v, tema: e.tema || '', ap: e.ap || '', pi: p }); releeEj(x); return pintaSes();
+    }
+    const it = { tipo: x.tipo, ti: t, x: v, mn: e.mn || '', pi: p }, er = fallaMat(it); if (er) { msg.textContent = er; return; }
+    if (!ley) { guardaMemo('p:' + e.id, { ti: t, x: v, pi: p }); releeEj(x); return pintaSes(); }
+    const id = nuevoId(), o = stEj(memoRaw(), x.key), a = getObjetivos().find(y => y.n === e.n && y.arts.includes(e.art)), pr = {};
+    guardaMemo('p:' + id, { k: x.tipo, ti: t, x: v, mn: e.mn || '', pi: p, tema: a ? a.tema || '' : temaDeArt(e.n, e.art), ap: a ? a.id : '', cr: nowT(), de: x.key, dx: o.x === undefined ? null : o.x });
+    PROG.forEach(q => { if (o[q] !== undefined) pr[q] = o[q]; }); if (Object.keys(pr).length) guardaMemo('e:propio:' + id + ':T', pr);
+    guardaMemo('e:' + x.key, { x: 1 }); releeEj(x, 'propio:' + id + ':T'); pintaSes();
+  });
+  [...c.children].forEach(n => n.classList.add('hide')); $('me-ses').querySelector('.me-pie').classList.add('hide'); $('me-ses').querySelector('.mp-pis').classList.add('hide');
+  c.append(f); tx.focus({ preventScroll: true }); c.scrollIntoView({ block: 'start' });
+}
 function sesTj(c, pie, x, k) {
   const cab = el('div', 'me-cab'), def = normaTj(k); c.dataset.b = bloqueOf(k.tema) || 'x';
   cab.append(el('span', '', (k.tema && _temario.byId[k.tema] ? temaLabel(k.tema) : 'General') + tambien(k)), el('span', 'me-tipo', k.et || 'Tarjeta'));
@@ -1274,7 +1328,7 @@ function sesLista(c, pie, x, st) {
     const pinta = () => { const k = ok.filter(Boolean).length; cu.textContent = k === n ? 'Completa: ' + n + ' de ' + n + '.' : k + ' de ' + n + '. Te ' + (n - k === 1 ? 'falta 1.' : 'faltan ' + (n - k) + '.'); x.fl = e.items.filter((_, i) => !ok[i]).map(i => i.l); np.replaceChildren(notas(x, k === n ? 's' : k >= n * .6 ? 'd' : 'n')); };
     e.items.forEach((it, i) => { const l = el('label', 'me-it' + (ok[i] ? ' si' : '')), q = el('input'); q.type = 'checkbox'; q.checked = ok[i]; q.addEventListener('change', () => { ok[i] = q.checked; l.classList.toggle('si', q.checked); guardaFl(); pinta(); }); l.append(q, el('span', '', it.l + (/\d/.test(it.l) ? '. ' : ') ') + it.t)); ul.append(l); });
     const guardaFl = () => guardaMemo('e:' + x.key, { fl: e.items.filter((_, i) => !ok[i]).map(i => i.l).filter(l => l.length === 1).join('') });
-    const ex = el('div', 'tj-fila me-extra'); ex.append(verArt(x)); c.append(el('p', 'fine', 'He marcado los que me parece que has puesto. Compara la redacción y corrige las marcas.'), ex); pie.append(np); guardaFl(); pinta(); cu.scrollIntoView({ block: 'nearest' });
+    const ex = el('div', 'tj-fila me-extra'); extras(ex, x); c.append(el('p', 'fine', 'He marcado los que me parece que has puesto. Compara la redacción y corrige las marcas.'), ex); pie.append(np); guardaFl(); pinta(); cu.scrollIntoView({ block: 'nearest' });
   };
   pie.append(boton('btn me-ver', 'Comprobar', () => ver(false)), boton('btn ghost', 'No me sale ninguno', () => ver(true)));
 }
@@ -1287,7 +1341,7 @@ function sesHuecos(c, pie, x, st) {
     q.append(document.createTextNode(p.t.slice(pos))); c.append(q);
   });
   if (!esc) c.append(el('p', 'fine', 'Toca un hueco descubierto para volver a taparlo.'));
-  const ex = el('div', 'tj-fila me-extra'); ex.append(verArt(x)); if (!e.propio) ex.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => pintaSes()))); c.append(ex);
+  const ex = el('div', 'tj-fila me-extra'); extras(ex, x); c.append(ex);
   if (!bs.length) { pie.append(el('p', 'fine', 'Este texto no tiene huecos. Pulsa «Elegir huecos» para marcarlos.')); return; }
   if (esc) {
     pie.append(boton('btn me-ver', 'Comprobar', () => { let ok = 0; bs.forEach(h => { const v = h.value.trim(), si = !!v && igualHueco(v, h._s), r = el('span', 'me-h on' + (si ? '' : ' mal'), h._s); if (si) ok++; else if (v) r.title = 'Has escrito: ' + v; h.replaceWith(r); if (!si && v) r.before(el('del', 'me-mal', v), document.createTextNode(' ')); }); pie.replaceChildren(notas(x, ok === bs.length ? 's' : ok >= bs.length * .6 ? 'd' : 'n')); })); setTimeout(() => { if (bs[0].isConnected) bs[0].focus({ preventScroll: true }); }, 0); return;
@@ -1305,6 +1359,7 @@ document.addEventListener('keydown', e => {                          // en la se
   if (!ses || tab !== 'hoy' || e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('art-abierto')) return;
   if (e.target.closest && e.target.closest('input,textarea,select,form')) return;
   const p = $('me-ses'), i = ['1', '2', '3'].indexOf(e.key);
+  if (p.querySelector('.me-edita')) return;
   if (e.key === 'ArrowLeft' && ses.i > 0) { e.preventDefault(); ses.i--; pintaSes(); }
   else if (e.key === 'ArrowRight' && ses.i < ses.cola.length) { e.preventDefault(); ses.i++; pintaSes(); }
   else if (i >= 0) { const b = p.querySelectorAll('.me-nota')[i]; if (b) { e.preventDefault(); b.click(); } }
@@ -1315,7 +1370,7 @@ document.addEventListener('keydown', e => {                          // en la se
 function abreAjuste(e, fin) {
   const ov = el('div', 'art-ov'), box = el('div', 'art-box'), cab = el('div', 'art-cab'), tit = el('div', 'art-tit'), cu = el('div', 'art-cuerpo md'), pie = el('div', 'art-pie'), ret = document.activeElement, st = stEj(memoRaw(), e.key), hs = huecosDe(e, st), ps = [];
   box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Elegir huecos'); box.tabIndex = -1;
-  tit.append(el('span', 'art-norma', zDe(e.n).corto + ', art. ' + e.art), el('h2', 'art-h', 'Toca las palabras que quieres ocultar'));
+  tit.append(el('span', 'art-norma', e.propio ? 'Tu texto' : zDe(e.n).corto + ', art. ' + e.art), el('h2', 'art-h', 'Toca las palabras que quieres ocultar'));
   const cierra = ok => { document.removeEventListener('keydown', tecla, true); ov.remove(); document.body.classList.remove('art-abierto'); if (ret && ret.isConnected) ret.focus(); fin(ok); };
   const tecla = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); cierra(false); } else if (ev.key === 'Tab') { const f = box.querySelectorAll('button'), a = f[0], u = f[f.length - 1]; if (!box.contains(document.activeElement) || (!ev.shiftKey && document.activeElement === u)) { ev.preventDefault(); a.focus(); } else if (ev.shiftKey && document.activeElement === a) { ev.preventDefault(); u.focus(); } } };
   e.ps.forEach((p, i) => {
@@ -1326,10 +1381,13 @@ function abreAjuste(e, fin) {
   const av = el('span', 'me-av'); av.setAttribute('role', 'alert');
   const guarda = () => {
     const h = {}; let n = 0; ps.forEach(p => { const l = []; p.ws.forEach((w, j) => { if (!w.on) return; if (j && p.ws[j - 1].on && l.length) l[l.length - 1][1] = w.b; else l.push([w.a, w.b]); }); if (l.length) { h[p.i] = l; n += l.length; } });
-    if (!n) { av.textContent = 'Marca al menos una palabra.'; return; } guardaMemo('e:' + e.key, { h: h, ln: e.ln, x: 0 }); cierra(true);
+    if (!n) { av.textContent = 'Marca al menos una palabra.'; return; }
+    if (e.propio) { guardaMemo('p:' + e.id, { x: textoCon(e, e.ps.map(p => h[p.i] || [])) }); cierra(true); return; }
+    guardaMemo('e:' + e.key, { h: h, ln: e.ln, x: 0 }); cierra(true);
   };
   const x = boton('art-x', '×', () => cierra(false)); x.setAttribute('aria-label', 'Cerrar sin guardar'); cab.append(tit, x);
-  pie.append(boton('mini', 'Volver a los automáticos', () => { const r = { ...stEj(memoRaw(), e.key) }; guardaMemo('e:' + e.key, { h: null, ln: 0, x: e.auto ? 0 : 1 }); cierra(!!e.auto || !!r.x); }), av, boton('mini azul', 'Guardar', guarda));
+  if (!e.propio) pie.append(boton('mini', 'Volver a los automáticos', () => { const r = { ...stEj(memoRaw(), e.key) }; guardaMemo('e:' + e.key, { h: null, ln: 0, x: e.auto ? 0 : 1 }); cierra(!!e.auto || !!r.x); }));
+  pie.append(av, boton('mini azul', 'Guardar', guarda));
   box.append(cab, cu, pie); ov.append(box); ov.addEventListener('click', ev => { if (ev.target === ov) cierra(false); }); document.body.append(ov); document.body.classList.add('art-abierto'); document.addEventListener('keydown', tecla, true); box.focus();
 }
 
@@ -1407,7 +1465,7 @@ let pisNue = [];
 const sinPista = () => getTarjetas().filter(k => !(k.pi || []).length && (!$('h-tema').value || tjTemas(k).includes($('h-tema').value)));
 function cuentaPis() { const t = getTarjetas(), n = t.filter(k => !(k.pi || []).length).length, q = sinPista().length; $('h-sub').textContent = plural(n, 'tarjeta sin pista', 'tarjetas sin pista') + ' de ' + t.length + '.'; $('h-desc').disabled = !q; $('h-desc').textContent = q ? 'Descargar .txt (' + Math.min(q, +$('h-n').value) + ')' : 'No queda ninguna'; }
 $('t-pis').addEventListener('click', () => {
-  const s = $('h-tema'), temas = new Set(); getTarjetas().forEach(k => tjTemas(k).forEach(t => temas.add(t))); s.replaceChildren(new Option('Todos los temas', '')); Object.keys(_temario.byId).filter(t => temas.has(t)).forEach(t => s.append(new Option(temaLabel(t), t)));
+  const s = $('h-tema'), temas = new Set(); getTarjetas().forEach(k => tjTemas(k).forEach(t => temas.add(t))); s.replaceChildren(new Option('Todos los temas', '')); temasPorBloque(s, Object.keys(_temario.byId).filter(t => temas.has(t)));
   $('h-file').value = ''; $('h-x').value = ''; miraPis(); cuentaPis(); abreForm('h-form', 'h-tema');
 });
 $('h-tema').addEventListener('change', cuentaPis); $('h-n').addEventListener('change', cuentaPis);
