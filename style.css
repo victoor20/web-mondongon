@@ -1853,6 +1853,11 @@ html.anim-hoja .textLayer{visibility:hidden}
 .mp-mtab{max-width:100%;overflow-x:auto}
 .mp-mh{padding:.05rem .3rem;border-radius:4px;background:var(--azul-t);color:var(--azul);font-weight:600}
 .mp-pis{margin:.9rem 0 0}
+.fc-pis{text-align:center}
+.fc-pis .mp-pi{text-align:left}
+.mp-tm-c{margin:0 0 1rem}
+.mp-tm-b{margin:.9rem 0 .35rem;font:700 .9rem/1.3 var(--display);color:var(--muted)}
+.mp-tm{padding:.3rem 0}
 .mp-pi{margin:0 0 .6rem;padding:.65rem .9rem;border-radius:10px;background:var(--aviso-bg);color:var(--aviso);line-height:1.45}
 .me-mne{margin:0 0 .8rem;font:800 1.5rem/1.2 var(--display);letter-spacing:.08em;color:var(--bc,var(--tinta))}
 .mp-tuyo{color:var(--muted);font-size:.8rem}

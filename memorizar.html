@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261286"></script>
+<script src="puerta.js?v=20261287"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Memorizar - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261286">
+<link rel="stylesheet" href="style.css?v=20261287">
 </head>
 <body data-pagina="memorizar">
 <div class="wrap">
@@ -141,9 +141,25 @@
         <label class="bf-f">Apartado <select id="t-ap"></select></label>
         <label class="bf-f">Etiqueta <input type="text" id="t-et" maxlength="40" list="t-et-dl" placeholder="Elige de la lista o escribe una nueva"><datalist id="t-et-dl"></datalist></label>
       </div>
+      <details class="mp-sin mp-tm-c" id="t-tm-c"><summary id="t-tm-n">También en otros temas</summary><p class="fine">La tarjeta es una sola: sale en todos los temas que marques y, si la cambias, cambia en todos.</p><div id="t-tm"></div></details>
       <label class="bf-f">Pistas (opcional): una por línea, hasta tres <textarea id="t-pi" rows="2"></textarea></label>
       <p class="bib-msg" id="t-msg" role="alert"></p>
       <div class="bf-ac"><button type="submit" class="btn">Guardar tarjeta</button><button type="button" class="btn ghost" id="t-cancel">Cancelar</button></div>
+    </form>
+    <form id="h-form" class="bib-form hide" autocomplete="off">
+      <h2>Pistas en bloque</h2>
+      <p class="fine mp-fd" id="h-sub"></p>
+      <div class="mp-paso"><h3>1. Descarga las tarjetas sin pista</h3>
+        <div class="bf-fila"><label class="bf-f">Tema <select id="h-tema"></select></label><label class="bf-f">Cuántas <select id="h-n"><option>50</option><option selected>100</option><option>150</option></select></label></div>
+        <p><button type="button" class="btn small" id="h-desc">Descargar .txt</button></p>
+      </div>
+      <div class="mp-paso"><h3>2. Sube el .txt con las pistas</h3>
+        <label class="bf-f">Archivo <input type="file" id="h-file" accept=".txt,text/plain"></label>
+        <label class="bf-f">O pega aquí el texto <textarea id="h-x" rows="5" placeholder="[código]&#10;PISTA: …"></textarea></label>
+        <p class="bib-msg" id="h-msg" role="alert"></p>
+        <div id="h-prev"></div>
+      </div>
+      <div class="bf-ac"><button type="submit" class="btn hide" id="h-ok">Añadir pistas</button><button type="button" class="btn ghost" id="h-cancel">Cerrar</button></div>
     </form>
     <form id="t-form2" class="bib-form hide" autocomplete="off">
       <h2>Pegar varias tarjetas</h2>
@@ -196,6 +212,7 @@
       <button type="button" class="btn small ghost" id="t-imp">Importar archivo</button>
       <button type="button" class="btn small ghost" id="t-varias">Pegar varias</button>
       <button type="button" class="btn small ghost" id="t-exp">Exportar CSV</button>
+      <button type="button" class="btn small ghost" id="t-pis">Pistas en bloque</button>
     </div>
     <div class="bib-barra">
       <input type="search" id="t-q" placeholder="Buscar en las tarjetas" aria-label="Buscar en las tarjetas" autocomplete="off">
@@ -207,9 +224,9 @@
     <div id="t-lista"></div>
   </div>
 </div>
-<script src="app.js?v=20261286"></script>
-<script src="vistas.js?v=20261286"></script>
-<script src="memorizar.js?v=20261286"></script>
-<script src="temporizador.js?v=20261286"></script>
+<script src="app.js?v=20261287"></script>
+<script src="vistas.js?v=20261287"></script>
+<script src="memorizar.js?v=20261287"></script>
+<script src="temporizador.js?v=20261287"></script>
 </body>
 </html>

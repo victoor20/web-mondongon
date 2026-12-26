@@ -169,13 +169,16 @@ const fechaCorta = f => new Date(f + 'T12:00:00').toLocaleDateString('es-ES', { 
 const ETQ_BASE = ['Definición', 'Plazo o número', 'Órgano o competencia', 'Lista'];
 const ESTADO_TX = { nueva: 'Nueva', aprendiendo: 'Aprendiendo', dominada: 'Dominada' };
 const tjTema = k => (k.tema && _temario.byId[k.tema] ? k.tema : 'General');
+const tjMas = k => (k.tm || []).filter(t => _temario.byId[t] && t !== k.tema);        // otros temas en los que también sale («También en»)
+const tjTemas = k => [tjTema(k)].concat(tjMas(k));
+const tambien = k => (tjMas(k).length ? ', también en ' + tjMas(k).map(codigoTema).join(', ') : '');
 const tjEstado = k => (!k.s ? 'nueva' : (k.c || 0) >= 4 ? 'dominada' : 'aprendiendo');
 const tjEtiquetas = () => { const s = []; getTarjetas().forEach(k => { if (k.et && s.indexOf(k.et) < 0) s.push(k.et); }); return s.sort((a, b) => a.localeCompare(b, 'es')); };
 const etqTodas = () => { const t = ETQ_BASE.slice(); tjEtiquetas().forEach(e => { if (!t.some(x => x.toLowerCase() === e.toLowerCase())) t.push(e); }); return t; };
 const normEt = v => { v = v.trim(); return etqTodas().find(x => x.toLowerCase() === v.toLowerCase()) || v; };
 const filtraTj = lista => {
   const t = $('t-filtro').value, e = $('t-est').value, q = normaBusca($('t-q').value.trim());
-  return lista.filter(k => (!t || tjTema(k) === t) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : e === 'acertada' ? !!(k.fa || (k.c || 0) > 0) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
+  return lista.filter(k => (!t || tjTemas(k).includes(t)) && (!tjEtq || (k.et || '') === tjEtq) && (!e || (e === 'dificil' ? esDificil(k) : e === 'fallada' ? (k.f || 0) > 0 : e === 'acertada' ? !!(k.fa || (k.c || 0) > 0) : tjEstado(k) === e)) && (!q || normaBusca(k.p + ' ' + k.r + ' ' + (k.et || '')).indexOf(q) >= 0));
 };
 const mezcla = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
 const tjCifras = (cont, pares) => { cont.replaceChildren(); pares.forEach(([n, v]) => { const c = el('div', 'est-h'); c.append(el('b', '', String(v)), el('span', '', n)); cont.append(c); }); };
@@ -212,7 +215,7 @@ function renderTarjetas() {
   const box = $('t-lista'), todas = getTarjetas();
   box.replaceChildren();
   const sel = $('t-filtro'), prev = sel.value, temas = [];
-  todas.forEach(k => { const t = tjTema(k); if (temas.indexOf(t) < 0) temas.push(t); });
+  todas.forEach(k => tjTemas(k).forEach(t => { if (temas.indexOf(t) < 0) temas.push(t); }));
   const orden = Object.keys(_temario.byId); temas.sort((a, b) => (orden.indexOf(a) + 1 || 999) - (orden.indexOf(b) + 1 || 999));
   sel.replaceChildren(new Option('Todos los temas', ''));
   temas.forEach(t => sel.append(new Option(t === 'General' ? 'En general' : temaLabel(t), t)));
@@ -232,7 +235,7 @@ function renderTarjetas() {
   }
   if (!vis.length) { const v = el('div', 'vacio-card'); v.append(el('h2', '', 'Ninguna tarjeta coincide'), el('p', '', 'Cambia la búsqueda, el tema, la etiqueta o el estado para ver más.')); box.append(v); etiquetaAbrir(); return; }
   const activo = tjActivo(), porB = {}, ordenT = Object.keys(_temario.byId);
-  vis.forEach(k => { const t = tjTema(k), bq = bloqueOf(t) || 'x'; porB[bq] = porB[bq] || {}; (porB[bq][t] = porB[bq][t] || []).push(k); });
+  vis.forEach(k => tjTemas(k).filter(t => !sel.value || t === sel.value).forEach(t => { const bq = bloqueOf(t) || 'x'; porB[bq] = porB[bq] || {}; (porB[bq][t] = porB[bq][t] || []).push(k); }));
   const resumen = l => { const h = l.filter(tocaYa).length; return l.length + (l.length === 1 ? ' tarjeta' : ' tarjetas') + (h ? ' · ' + h + ' hoy' : ''); };
   const prog = l => { const p = el('span', 'fc-prog'), i = el('i'); i.style.width = Math.round(l.filter(k => tjEstado(k) === 'dominada').length / l.length * 100) + '%'; p.title = 'Dominadas'; p.setAttribute('aria-hidden', 'true'); p.append(i); return p; };
   const grupoTema = (t, l, bq) => {
@@ -245,7 +248,7 @@ function renderTarjetas() {
     g.append(h, gr); return g;
   };
   _temario.bloques.filter(bq => porB[bq.id]).forEach(bq => {
-    const temas = Object.keys(porB[bq.id]).sort((x, y) => ordenT.indexOf(x) - ordenT.indexOf(y)), todas = [].concat.apply([], temas.map(t => porB[bq.id][t]));
+    const temas = Object.keys(porB[bq.id]).sort((x, y) => ordenT.indexOf(x) - ordenT.indexOf(y)), todas = Array.from(new Set([].concat.apply([], temas.map(t => porB[bq.id][t]))));
     const B = el('details', 'fc-bq'), s = el('summary', 'fc-bq-sum'), cu = el('div', 'fc-bq-cuerpo');
     B.dataset.b = bq.id; B.dataset.bq = bq.id; B.open = activo || !tjCe.has(bq.id);
     s.append(el('span', 'fc-bq-cod', 'Bloque ' + bq.id), el('span', 'fc-bq-nom', bq.titulo));
@@ -263,6 +266,7 @@ function itemTj(k) {
   m.append(el('span', 'fc-st fc-st-' + e, ESTADO_TX[e]), el('span', '', e === 'nueva' ? 'Sin repasar' : tarjetaToca(k) ? 'Toca hoy' : 'Próximo repaso: ' + fechaCorta(k.s)));
   if (esDificil(k)) m.append(el('span', 'fc-st fc-st-dificil', 'Difícil' + (k.f ? ' · ' + k.f + (k.f === 1 ? ' fallo' : ' fallos') + (k.ff ? ' · último ' + fechaCorta(k.ff) : '') : ''))); else if (k.f) m.append(el('span', 'fc-meta-f', 'Fallos: ' + k.f + (k.ff ? ' · último ' + fechaCorta(k.ff) : '')));
   if (k.fa) m.append(el('span', 'fc-meta-f', 'Aciertos: ' + (k.ac || 1) + ' · último ' + fechaCorta(k.fa)));
+  if (tjMas(k).length) m.append(el('span', 'fc-st fc-st-nueva', 'En ' + tjTemas(k).map(t => (t === 'General' ? 'General' : codigoTema(t))).join(', ')));
   const ac = el('div', 'fc-ac'), bE = el('button', 'mini', 'Editar'), bB = el('button', 'mini err', 'Borrar'), bD = el('button', 'mini', esDificil(k) ? 'Quitar de difíciles' : 'Marcar difícil');
   bD.type = 'button'; bD.addEventListener('click', () => { marcaDificil(k.id, !esDificil(k)); refresca(); });
   bE.type = 'button'; bB.type = 'button';
@@ -277,10 +281,10 @@ function itemTj(k) {
 let ses = null, objEdit = null, sinNorma = new Set(), amb = '', apSel = '', tab = 'hoy', yForm = 0;   // amb: '' todo, 'III' bloque, 'III-3' tema, 'x' sin tema · apSel: apartado abierto
 const irA = t => { location.hash = '#' + t; };
 const boton = (cls, txt, fn) => { const b = el('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
-const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form', 'r-form'];
+const FORMS = ['o-form', 'b-form', 'c-form', 't-form', 't-form2', 'i-form', 'g-form', 'p-form', 'r-form', 'h-form'];
 const hayForm = () => FORMS.some(f => !$(f).classList.contains('hide'));
 function abreForm(id, foco) { if (!hayForm()) yForm = window.scrollY; FORMS.forEach(f => $(f).classList.toggle('hide', f !== id)); document.body.classList.add('me-form'); window.scrollTo(0, 0); if (foco) $(foco).focus({ preventScroll: true }); }
-function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matPac = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
+function cierraForm() { FORMS.forEach(f => $(f).classList.add('hide')); document.body.classList.remove('me-form'); tjEdit = null; objEdit = null; objMas = null; tabEdit = null; tabAp = ''; proDe = null; imp = null; $('i-prev').replaceChildren(); mat = null; matA = null; matPac = null; matRev = false; proEdit = null; $('g-prev').replaceChildren(); }
 function sal() { cierraForm(); refresca(); window.scrollTo(0, yForm); }
 function refresca() { if (tab === 'tarjetas') renderTarjetas(); else if (!ses) renderHoy(); }
 let tAv = 0;
@@ -295,7 +299,7 @@ function ruta() {
   refresca(); if (antes !== amb + '/' + apSel + '/' + tab && !(bus && tab === 'hoy' && !amb && !apSel)) window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', ruta);
-['o', 'b', 'c', 't', 't2', 'i', 'g', 'p', 'r'].forEach(p => { const b = $({ o: 'o-cancel', b: 'b-cancel', c: 'c-cerrar', t: 't-cancel', t2: 't-cancel2', i: 'i-cancel', g: 'g-cancel', p: 'p-cancel', r: 'r-cancel' }[p]); b.addEventListener('click', sal); });
+['o', 'b', 'c', 't', 't2', 'i', 'g', 'p', 'r', 'h'].forEach(p => { const b = $({ o: 'o-cancel', b: 'b-cancel', c: 'c-cerrar', t: 't-cancel', t2: 't-cancel2', i: 'i-cancel', g: 'g-cancel', p: 'p-cancel', r: 'r-cancel', h: 'h-cancel' }[p]); b.addEventListener('click', sal); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && hayForm() && $('g-form').classList.contains('hide') && $('p-form').classList.contains('hide') && !document.body.classList.contains('art-abierto')) { e.preventDefault(); sal(); } });
 
 /* ---------- formularios de tarjetas ---------- */
@@ -304,17 +308,22 @@ function opcionesAp(sel, tema, v) {                                 // apartados
 }
 function pintaChipsEt() { const dl = $('t-et-dl'); dl.replaceChildren(); etqTodas().forEach(e => dl.append(new Option(e))); }
 $('t-et').addEventListener('input', pintaChipsEt);
+function pintaTm(marcados) {                                        // casillas de «También en», por bloques
+  const w = $('t-tm'), s = new Set(marcados), n = () => { const c = w.querySelectorAll('input:checked').length; $('t-tm-n').textContent = 'También en otros temas' + (c ? ' (' + c + ')' : ''); }; w.replaceChildren();
+  _temario.bloques.forEach(b => { w.append(el('p', 'mp-tm-b', 'Bloque ' + b.id)); temasConGeneral(b).forEach(t => { const l = el('label', 'mp-ej mp-tm'), x = el('input'); x.type = 'checkbox'; x.value = t.id; x.checked = s.has(t.id); x.addEventListener('change', n); l.append(x, el('span', '', codigoTema(t.id) + ': ' + t.corto)); w.append(l); }); });
+  n(); $('t-tm-c').open = false;
+}
 function abreTj(k, a) {                                             // a: apartado desde el que se crea
   tjEdit = k ? k.id : null; const id = tjEdit; $('t-form-t').textContent = k ? 'Editar tarjeta' : 'Nueva tarjeta';
   $('t-p').value = k ? k.p : ''; $('t-r').value = k ? k.r : ''; $('t-et').value = k ? k.et || '' : a && a.et ? a.et : ''; pintaChipsEt(); $('t-p')._fmt(); $('t-r')._fmt();
-  const te = k ? k.tema : a ? a.tema : amb; $('t-tema').value = te && _temario.byId[te] ? te : ''; opcionesAp($('t-ap'), $('t-tema').value, k ? k.ap : a && a.o ? a.id : ''); $('t-pi').value = k && k.pi ? k.pi.join('\n') : ''; $('t-msg').textContent = '';
+  const te = k ? k.tema : a ? a.tema : amb; $('t-tema').value = te && _temario.byId[te] ? te : ''; opcionesAp($('t-ap'), $('t-tema').value, k ? k.ap : a && a.o ? a.id : ''); $('t-pi').value = k && k.pi ? k.pi.join('\n') : ''; $('t-msg').textContent = ''; pintaTm(k && k.tm ? k.tm : []);
   abreForm('t-form', 't-p'); tjEdit = id;
 }
 $('t-tema').addEventListener('change', () => opcionesAp($('t-ap'), $('t-tema').value, ''));
 $('t-form').addEventListener('submit', e => {
   e.preventDefault();
   if (!$('t-p').value.trim() || !$('t-r').value.trim()) { $('t-msg').textContent = 'Escribe la pregunta y la respuesta.'; ($('t-p').value.trim() ? $('t-r') : $('t-p')).focus(); return; }
-  setTarjeta(tjEdit, { p: $('t-p').value, r: $('t-r').value, tema: $('t-tema').value, et: normEt($('t-et').value), ap: $('t-ap').value, pi: limpiaPi($('t-pi').value.split('\n')) }); sal();
+  setTarjeta(tjEdit, { p: $('t-p').value, r: $('t-r').value, tema: $('t-tema').value, et: normEt($('t-et').value), ap: $('t-ap').value, pi: limpiaPi($('t-pi').value.split('\n')), tm: Array.from($('t-tm').querySelectorAll('input:checked'), x => x.value) }); sal();
 });
 function abreLote(a) { $('t-msg2').textContent = ''; const te = a ? a.tema : amb; $('t-tema2').value = _temario.byId[te] ? te : ''; $('t-et2').value = a && a.et ? a.et : ''; opcionesAp($('t-ap2'), $('t-tema2').value, a && a.o ? a.id : ''); abreForm('t-form2', 't-lote'); }
 $('t-tema2').addEventListener('change', () => opcionesAp($('t-ap2'), $('t-tema2').value, ''));
@@ -371,7 +380,8 @@ function leeTabla(x) {                                              // -> { cab,
   return l.length > 1 && l[0].length > 1 ? { cab: l[0], filas: l.slice(1) } : null;
 }
 function getTablas() {
-  const raw = memoRaw(), l = TABLAS.concat(Object.entries(vivos(raw)).filter(([k]) => k.startsWith('b:')).map(([k, v]) => ({ ...v, id: k.slice(2), mia: true })));
+  const raw = memoRaw(), vv = vivos(raw), serie = TABLAS.map(t => (vv['b:' + t.id] ? { ...t, ...vv['b:' + t.id], id: t.id, mia: true, serie: true } : { ...t, serie: true }));   // una de serie que hayas editado se sustituye por tu versión
+  const l = serie.concat(Object.entries(vv).filter(([k]) => k.startsWith('b:') && !TABLAS.some(t => 'b:' + t.id === k)).map(([k, v]) => ({ ...v, id: k.slice(2), mia: true })));
   return l.map(t => { const d = leeTabla(t.x); return d && { ...t, tipo: 'tabla', d: d, n0: t.n, n: d.filas.reduce((s, f) => s + f.slice(1).filter(c => c && c !== '—').length, 0), key: 'tabla:' + t.id + ':T' }; }).filter(Boolean);
 }
 /* Apartados: los tuyos (LS.memo «o:<id>») y, para lo que no está en ninguno, uno por etiqueta y otro de «Tarjetas sueltas» en cada tema.
@@ -399,6 +409,7 @@ function arbol() {
     l.forEach((k, j) => mete(todo || des[j] || auto('et|' + g, et, tema, et), k));
   });
   libres.forEach(k => { const t = T(k.tema); mete(mejor(citasTj(k), t) || auto('s|' + t, 'Tarjetas sueltas', t), k); });
+  getTarjetas().forEach(k => tjMas(k).forEach(t => { const a = mejor(citasTj(k), t) || auto('s|' + t, 'Tarjetas sueltas', t); if (!a.l.some(x => x.key === k.id)) mete(a, k); }));   // «También en»: la misma tarjeta y el mismo progreso
   getTablas().forEach(t => {
     const st = stEj(raw, t.key), tema = T(t.tema), a = (t.ap && por.get(t.ap)) || mejor((t.arts || []).map(x => t.n0 + ':' + x), tema, (t.arts || []).length / 2) || (t.mia || st.s ? auto('s|' + tema, 'Tarjetas sueltas', tema) : null); if (!a) return;
     a.l.push({ tipo: 'tabla', key: t.key, e: t, st: st, tema: a.tema, act: st.x !== 1, on: st.x !== 1 && !(a.o && (a.o.no || []).includes('tabla')) });
@@ -644,7 +655,7 @@ const corta = s => (s.length > 85 ? s.slice(0, 85).replace(/\s+\S*$/, '') + '…
 const NIV = { nueva: ['Sin empezar', 'nueva'], practicada: ['Practicado', 'aprendiendo'], recordada: ['Recordado', 'dominada'] };
 function detalle(det, a, k, l) {
   if (k === 'tj') { const g = el('div', 'fc-grid'); let n = 0; const mas = boton('btn small ghost', '', () => pon()), pon = () => { l.slice(n, n + 12).forEach(x => g.append(itemTj(x.st))); n += 12; mas.textContent = 'Ver más (' + (l.length - n) + ')'; mas.classList.toggle('hide', n >= l.length); }; det.append(g, mas); pon(); return; }
-  if (k === 'tabla') { l.forEach(x => { const f = el('div', 'me-fila'), nv = NIV[nivel(x.st)]; f.append(el('b', '', x.e.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); if (x.e.mia) f.append(boton('mini', 'Editar', () => abreTabla(x.e))); det.append(f); }); return; }
+  if (k === 'tabla') { l.forEach(x => { const f = el('div', 'me-fila'), nv = NIV[nivel(x.st)]; f.append(el('b', '', x.e.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); f.append(boton('mini', 'Editar', () => abreTabla(x.e))); det.append(f); }); return; }
   const pr = l.filter(x => x.e.propio); l = l.filter(x => !x.e.propio);
   pr.forEach(x => { const f = el('div', 'me-fila'), q = el('label', 'mp-ej'), i = el('input'), nv = NIV[nivel(x.st)], tx = el('span', '', x.e.ti); i.type = 'checkbox'; i.checked = x.act; i.addEventListener('change', () => { guardaMemo('e:' + x.key, { x: i.checked ? 0 : 1 }); renderHoy(); }); tx.append(el('span', 'mp-tuyo', ' (tuyo)')); q.append(i, tx); f.append(q); if (x.st.s) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0])); f.append(boton('mini', 'Editar', () => abrePropio(x.e)), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); det.append(f); });
   if (l.length) det.append(el('p', 'fine', k === 'huecos' ? 'Lo marcado entra al practicar. Con «Elegir huecos» decides tú qué palabras se tapan.' : 'Lo marcado entra al practicar.'));
@@ -653,7 +664,7 @@ function detalle(det, a, k, l) {
     i.addEventListener('change', () => { guardaMemo('e:' + e.key, { x: i.checked ? 0 : 1 }); if (i.checked && k === 'huecos' && !huecosDe(e, stEj(memoRaw(), e.key)).some(h => h.length)) { abreAjuste(e, ok => { if (!ok) guardaMemo('e:' + e.key, { x: 1 }); renderHoy(); }); return; } renderHoy(); });
     q.append(i, el('span', '', 'Art. ' + e.art + (e.ap ? '.' + e.ap : '') + (k === 'lista' ? ', ' + e.items.length + ' elementos' : '') + (k === 'huecos' ? ': «' + corta(e.ps[0].t.replace(RE_APART, '')) + '»' : t ? '. ' + t : ''))); f.append(q);
     if (x.act && st.s) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0])); if (st.fl) f.append(el('span', 'fine', 'Te faltó: ' + st.fl.split('').join(', ')));
-    if (k === 'huecos') f.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => renderHoy()))); if (k !== 'huecos' || huecosDe(e, st).some(h => h.length)) f.append(boton('mini', 'Practicar', () => empiezaSes([x], 'Artículo ' + e.art))); det.append(f);
+    if (k === 'huecos') f.append(boton('mini', 'Elegir huecos', () => abreAjuste(e, () => renderHoy()))); f.append(boton('mini', 'Editar', () => editaLey(x, a))); if (k !== 'huecos' || huecosDe(e, st).some(h => h.length)) f.append(boton('mini', 'Practicar', () => empiezaSes([x], 'Artículo ' + e.art))); det.append(f);
   });
 }
 /* partes de las leyes de este tema, para crear un apartado con un toque */
@@ -722,10 +733,18 @@ function cajaPistas(x) {                                            // botón «
 }
 
 /* escribir o corregir a mano un ejercicio propio */
-let proEdit = null, proAp = '';
+let proEdit = null, proAp = '', proDe = null;                       // proDe: ejercicio sacado de la ley del que estás haciendo tu versión
+function editaLey(x, a) {                                          // copia editable de un ejercicio de la ley; al guardar, el original deja de salir
+  const e = x.e, st = x.st, cita = '(art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')', nom = e.tipo === 'lista' && e.lead ? e.lead : artT(e) || 'Artículo ' + e.art; let tx;
+  if (e.tipo === 'lista') tx = e.items.map(i => i.l + (/\d/.test(i.l) ? '. ' : ') ') + i.t.replace(/\n/g, ' ')).join('\n');
+  else { const hs = e.tipo === 'huecos' ? huecosDe(e, st) : []; tx = e.ps.map((p, i) => (hs[i] || []).slice().reverse().reduce((s, [A, B]) => s.slice(0, A) + '[[' + s.slice(A, B) + ']]' + s.slice(B), p.t)).join('\n'); }
+  abrePropio(null, a); $('p-form-t').textContent = 'Editar ejercicio'; $('p-k').value = e.tipo; $('p-ti').value = nom.slice(0, 110) + ' ' + cita; $('p-x').value = tx; $('p-pi').value = pistasPropias(x, st).join('\n'); pintaPro(); proDe = { key: e.key };
+  $('p-ay').textContent += ' Al guardar se crea tu versión y la que sale de la ley queda desmarcada.';
+}
 const AYP = { huecos: 'Escribe el texto y pon entre [[ ]] lo que quieras tapar. También puedes seleccionarlo y pulsar «Tapar lo seleccionado».', lista: 'Un elemento por línea. Si usas mnemotecnia, pon delante la letra: «G: Miembros y órganos del Gobierno».', hoja: 'El texto con el que compararás lo que escribas de memoria. Si pones algo entre [[ ]], la web comprobará si lo has incluido.' };
 function pintaPro() { const k = $('p-k').value; $('p-ay').textContent = AYP[k]; $('p-mn-c').classList.toggle('hide', k !== 'lista'); $('p-tapa').classList.toggle('hide', k === 'lista'); }
 function abrePropio(e, a) {
+  proDe = null;
   $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); repPd(); pintaPro();
   abreForm('p-form', 'p-ti'); proEdit = e || null; proAp = e ? e.apId : a && a.o ? a.id : ''; $('p-form').dataset.tema = e ? e.tema : a && a.tema !== 'x' ? a.tema : '';
 }
@@ -733,7 +752,10 @@ $('p-k').addEventListener('change', pintaPro);
 $('p-tapa').addEventListener('click', () => { const t = $('p-x'), a = t.selectionStart, b = t.selectionEnd, s = t.value.slice(a, b), q = s.trim(); if (!q) { $('p-msg').textContent = 'Selecciona antes en el texto lo que quieras tapar.'; t.focus(); return; } $('p-msg').textContent = ''; const i = a + s.indexOf(q); t.setRangeText('[[' + q.replace(/\[\[|\]\]/g, '') + ']]', i, i + q.length, 'end'); t.focus(); });
 $('p-form').addEventListener('submit', ev => {
   ev.preventDefault(); const it = { tipo: $('p-k').value, ti: $('p-ti').value.trim(), x: $('p-x').value.trim(), mn: $('p-k').value === 'lista' ? $('p-mn').value.trim() : '', pi: limpiaPi($('p-pi').value.split('\n')) }, er = fallaMat(it); if (er) { $('p-msg').textContent = er; return; }
-  guardaMemo('p:' + (proEdit ? proEdit.id : nuevoId()), { k: it.tipo, ti: it.ti, x: it.x, mn: it.mn, pi: it.pi, tema: $('p-form').dataset.tema, ap: proAp, ...(proEdit ? {} : { cr: nowT() }) }); sal();
+  const id = proEdit ? proEdit.id : nuevoId(), o = proDe ? stEj(memoRaw(), proDe.key) : null;
+  guardaMemo('p:' + id, { k: it.tipo, ti: it.ti, x: it.x, mn: it.mn, pi: it.pi, tema: $('p-form').dataset.tema, ap: proAp, ...(proEdit ? {} : { cr: nowT() }), ...(proDe ? { de: proDe.key, dx: o.x === undefined ? null : o.x } : {}) });
+  if (proDe) { const pr = {}; PROG.forEach(q => { if (o[q] !== undefined) pr[q] = o[q]; }); if (Object.keys(pr).length) guardaMemo('e:propio:' + id + ':T', pr); guardaMemo('e:' + proDe.key, { x: 1 }); }   // tu versión hereda el progreso
+  sal();
 });
 const nuevoId = () => nowT().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -888,20 +910,22 @@ $('g-form').addEventListener('submit', e => {
 
 /* ---------- papelera: lo borrado se guarda 30 días en LS.memo («x:<tipo>:<id>») y se puede recuperar con su progreso ---------- */
 const PAPN = { tj: 'Tarjeta', p: 'Ejercicio tuyo', b: 'Tabla', o: 'Apartado' };
-const clavesDe = (tipo, id) => (tipo === 'p' ? ['p:' + id, 'e:propio:' + id + ':T'] : tipo === 'b' ? ['b:' + id, 'e:tabla:' + id + ':T'] : ['o:' + id]);
+const clavesDe = (tipo, id) => (tipo === 'b' && TABLAS.some(t => t.id === id) ? ['b:' + id] : tipo === 'p' ? ['p:' + id, 'e:propio:' + id + ':T'] : tipo === 'b' ? ['b:' + id, 'e:tabla:' + id + ':T'] : ['o:' + id]);
 function tira(tipo, id) {                                           // borra y deja una copia en la papelera
   const tj = tipo === 'tj', raw = tj ? tarjetasRaw() : memoRaw(), ks = tj ? [id] : clavesDe(tipo, id), v = raw[ks[0]]; if (!v || v.del) return;
   const me = memoRaw(), t = nowT(), nom = tj ? v.p : tipo === 'o' ? nomObj(v) : v.ti;
   me['x:' + tipo + ':' + id] = { tipo: tipo, id: id, nom: String(nom || '').slice(0, 140), d: v, pr: tj || !raw[ks[1]] || raw[ks[1]].del ? null : raw[ks[1]], f: hoyISO(), t: t };
   jset(localStorage, LS.memo, me);
   if (tj) delTarjeta(id); else if (tipo === 'o') delObjetivo(id); else { const r = memoRaw(); ks.forEach(k => { r[k] = { del: true, t: t }; }); jset(localStorage, LS.memo, r); scheduleSync(); }
-  avisa(PAPN[tipo] + (tipo === 'o' ? ' quitado' : tipo === 'p' ? ' borrado' : ' borrada') + '. Está en la papelera.', () => { recupera(tipo, id); refresca(); });
+  if (tipo === 'p' && v.de) guardaMemo('e:' + v.de, { x: v.dx === undefined ? null : v.dx });   // si borras tu versión, vuelve la de la ley
+  const orig = tipo === 'b' && TABLAS.some(t => t.id === id);
+  avisa(orig ? 'Has vuelto a la tabla original. Tu versión está en la papelera.' : PAPN[tipo] + (tipo === 'o' ? ' quitado' : tipo === 'p' ? ' borrado' : ' borrada') + '. Está en la papelera.', () => { recupera(tipo, id); refresca(); });
 }
 function recupera(tipo, id) {
   const me = memoRaw(), x = me['x:' + tipo + ':' + id]; if (!x || x.del) return;
   const t = nowT();
   if (tipo === 'tj') { const raw = tarjetasRaw(); raw[id] = { ...x.d, t: t }; jset(localStorage, LS.tarjetas, raw); } else { const ks = clavesDe(tipo, id); me[ks[0]] = { ...x.d, t: t }; if (x.pr) me[ks[1]] = { ...x.pr, t: t }; }
-  me['x:' + tipo + ':' + id] = { del: true, t: t }; jset(localStorage, LS.memo, me); scheduleSync(); $('me-aviso').classList.add('hide');
+  me['x:' + tipo + ':' + id] = { del: true, t: t }; jset(localStorage, LS.memo, me); if (tipo === 'p' && x.d.de) guardaMemo('e:' + x.d.de, { x: 1 }); scheduleSync(); $('me-aviso').classList.add('hide');
 }
 function papelera() {                                               // de paso, limpia lo de hace más de 30 días
   const me = memoRaw(), l = new Date(); l.setDate(l.getDate() - 30); const lim = hoyISO(l), out = []; let toca = false;
@@ -917,9 +941,9 @@ function pintaPapelera() {
 }
 /* borrar pide dos toques separados: un doble clic no basta */
 function confirma(b, pregunta, fn) {
-  const orig = b.textContent; let t0 = 0, tm = 0;
-  const repon = () => { clearTimeout(tm); t0 = 0; b.textContent = orig; };
-  b.addEventListener('click', () => { if (!t0) { t0 = Date.now(); b.textContent = pregunta; tm = setTimeout(repon, 4000); } else if (Date.now() - t0 > 600) { repon(); fn(); } });
+  let orig = '', t0 = 0, tm = 0;
+  const repon = () => { clearTimeout(tm); if (t0) b.textContent = orig; t0 = 0; };
+  b.addEventListener('click', () => { if (!t0) { t0 = Date.now(); orig = b.textContent; b.textContent = pregunta; tm = setTimeout(repon, 4000); } else if (Date.now() - t0 > 600) { repon(); fn(); } });
   return repon;
 }
 
@@ -1036,7 +1060,7 @@ function pintaEst() {
   const n = est.ids.length, cuenta = v => Object.keys(est.res).filter(x => est.res[x] === v).length;
   const top = el('div', 'fc-top'), salir = el('button', 'btn small ghost', 'Salir'), ed = el('button', 'mini', 'Editar'), t = tjTema(k);
   salir.type = 'button'; ed.type = 'button'; salir.addEventListener('click', cierraEst); ed.addEventListener('click', () => abreTj(k));
-  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', t === 'General' ? 'En general' : temaLabel(t)), ed);
+  top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', (t === 'General' ? 'En general' : temaLabel(t)) + tambien(k)), ed);
   const barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round((est.i + 1) / n * 100) + '%'; barra.append(bi);
   const c = carta(k, true), ley = el('div'); const fr = fragmentos({ tipo: 'tj', p: k.p, r: k.r }, parrafos(citasTj(k))); if (fr.length) ley.append(cajaLey(fr));
   let x0 = null;                                                    // deslizar con el dedo: izquierda = siguiente, derecha = anterior
@@ -1050,7 +1074,8 @@ function pintaEst() {
   du.append(el('span', '', 'Con dudas'), el('b', 'fc-n', String(cuenta('d')))); du.addEventListener('click', () => marca('d'));
   si.innerHTML = SVG.ok; si.append(el('span', '', 'La sabía'), el('b', 'fc-n', String(cuenta('s')))); si.addEventListener('click', () => marca('s'));
   ctl.append(iz, no, du, si, de);
-  m.append(top, barra, c, ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
+  const pis = $('t-inv').checked ? null : cajaPistas({ tipo: 'tj', key: id }); if (pis) pis.classList.add('fc-pis');
+  m.append(top, barra, c, ...(pis && pis.childElementCount ? [pis] : []), ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
   c.focus({ preventScroll: true });
 }
 function pintaFin(m) {
@@ -1092,7 +1117,7 @@ $('c-solo').addEventListener('change', () => setPref('meSolo', !$('c-solo').chec
 $('c-form').addEventListener('submit', e => e.preventDefault()); $('c-copia').addEventListener('click', () => exportProgress());
 let tRei = 0; $('c-que').addEventListener('change', () => { clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; });
 $('c-rei').addEventListener('click', () => {                        // borra solo el progreso; artículos, tarjetas y huecos propios se quedan
-  const a = $('c-que').value, l = a ? todoLoMio().filter(x => enAmb(x.tema, a) && x.st.s) : []; if (!l.length) { $('c-msg').textContent = a ? 'Ahí no hay progreso que reiniciar.' : 'Elige un bloque o un tema.'; return; }
+  const a = $('c-que').value, l = a ? enSesion(arbol().filter(p => enAmb(p.tema, a))).filter(x => x.st.s) : []; if (!l.length) { $('c-msg').textContent = a ? 'Ahí no hay progreso que reiniciar.' : 'Elige un bloque o un tema.'; return; }
   if (!tRei) { $('c-rei').textContent = '¿Seguro? Se pierde el progreso de ' + l.length; tRei = setTimeout(() => { tRei = 0; $('c-rei').textContent = 'Reiniciar'; }, 5000); return; }
   clearTimeout(tRei); tRei = 0; $('c-rei').textContent = 'Reiniciar'; const tj = tarjetasRaw(), me = memoRaw(), t = nowT();
   l.forEach(x => { const r = x.tipo === 'tj' ? tj : me, k = x.tipo === 'tj' ? x.key : 'e:' + x.key; if (r[k]) r[k] = { ...r[k], c: 0, s: '', u: '', i: '', d: 0, fl: '', t: t }; }); jset(localStorage, LS.tarjetas, tj); jset(localStorage, LS.memo, me); scheduleSync(); $('c-msg').textContent = 'Reiniciado: ' + plural(l.length, 'elemento', 'elementos') + '.'; renderHoy();
@@ -1100,7 +1125,7 @@ $('c-rei').addEventListener('click', () => {                        // borra sol
 
 /* ---------- tablas propias ---------- */
 let tabEdit = null, tabAp = '';
-function abreTabla(t, a) { $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-pi').value = t && t.pi ? t.pi.join('\n') : ''; const te = t ? t.tema : a ? a.tema : amb; $('b-tema').value = _temario.byId[te] ? te : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t); repBd(); abreForm('b-form', 'b-ti'); tabEdit = t ? t.id : null; tabAp = t ? t.ap || '' : a && a.o ? a.id : ''; prevTabla(); }
+function abreTabla(t, a) { $('b-form-t').textContent = t ? 'Editar tabla' : 'Nueva tabla'; $('b-ti').value = t ? t.ti : ''; $('b-x').value = t ? t.x : ''; $('b-pi').value = t ? (t.pi || stEj(memoRaw(), t.key).pi || []).join('\n') : ''; const te = t ? t.tema : a ? a.tema : amb; $('b-tema').value = _temario.byId[te] ? te : ''; $('b-msg').textContent = ''; $('b-del').classList.toggle('hide', !t || (t.serie && !t.mia)); repBd(); $('b-del').textContent = t && t.serie ? 'Volver a la original' : 'Borrar tabla'; abreForm('b-form', 'b-ti'); tabEdit = t ? t.id : null; tabAp = t ? t.ap || '' : a && a.o ? a.id : ''; prevTabla(); }
 const vistaTabla = x => { const d = leeTabla(x); return mdHtml('| ' + [d.cab, d.cab.map(() => '---')].concat(d.filas).map(f => f.map(c => c.replace(/\|/g, '/')).join(' | ')).join(' |\n| ') + ' |', true); };
 function prevTabla() { $('b-prev').replaceChildren(); if (leeTabla($('b-x').value)) $('b-prev').append(vistaTabla($('b-x').value)); }
 $('b-x').addEventListener('input', prevTabla);
@@ -1166,8 +1191,10 @@ function sesHoja(c, pie, x) {
   };
   pie.append(boton('btn me-ver', e.propio ? 'Comparar' : 'Comparar con el BOE', () => ver(false)), boton('btn ghost', 'No me acuerdo', () => ver(true)));
 }
+const porPalabra = (t, l) => [].concat(...l.map(([a, b]) => Array.from(t.slice(a, b).matchAll(/\S+/g), m => [a + m.index, a + m.index + m[0].length])));   // al practicar, un hueco por palabra
+const NUMP = { un: '1', uno: '1', una: '1', dos: '2', tres: '3', cuatro: '4', cinco: '5', seis: '6', siete: '7', ocho: '8', nueve: '9', diez: '10', once: '11', doce: '12', quince: '15', veinte: '20', treinta: '30' };
 /* huecos escribiendo: vale la cifra o la palabra («3 meses» o «tres meses») */
-function igualHueco(a, b) { const p = Object.keys(plazosDe(a))[0], q = Object.keys(plazosDe(b))[0]; return q ? p === q && /natural/i.test(a) === /natural/i.test(b) : plano(a) === plano(b); }
+function igualHueco(a, b) { const p = Object.keys(plazosDe(a))[0], q = Object.keys(plazosDe(b))[0]; return q ? p === q && /natural/i.test(a) === /natural/i.test(b) : (NUMP[plano(a)] || plano(a)) === (NUMP[plano(b)] || plano(b)); }
 /* ---------- la sesión ---------- */
 function empiezaSes(lista, nom) { if (!lista.length) return; cierraForm(); $('me-aviso').classList.add('hide'); ses = { cola: lista.map(x => ({ tipo: x.tipo, key: x.key, e: x.e })), i: 0, res: {}, vez: {}, nom: nom, h: [] }; $('me-hoy').classList.add('hide'); $('me-ses').classList.remove('hide'); document.body.classList.add('me-en'); pintaSes(); }
 function quitaSes() { ses = null; $('me-ses').classList.add('hide'); $('me-ses').replaceChildren(); $('me-hoy').classList.remove('hide'); document.body.classList.remove('me-en', 'me-ancho'); }
@@ -1208,7 +1235,7 @@ function cabEj(x, txt) {                                            // norma y a
 const verArt = x => { if (x.e.propio) return boton('mini', 'Salir y corregir', () => { const e = x.e; cierraSes(); abrePropio(e); }); const b = boton('mini', 'Ver el artículo', () => abreArticulo(zDe(x.e.n), x.e.art, b, x.e.ap ? { ap: x.e.ap, letra: '' } : null)); return b; };
 function sesTj(c, pie, x, k) {
   const cab = el('div', 'me-cab'), def = normaTj(k); c.dataset.b = bloqueOf(k.tema) || 'x';
-  cab.append(el('span', '', k.tema && _temario.byId[k.tema] ? temaLabel(k.tema) : 'General'), el('span', 'me-tipo', k.et || 'Tarjeta'));
+  cab.append(el('span', '', (k.tema && _temario.byId[k.tema] ? temaLabel(k.tema) : 'General') + tambien(k)), el('span', 'me-tipo', k.et || 'Tarjeta'));
   const q = el('div', 'me-q'); q.append(mdHtml(k.p, true, def)); const ta = el('textarea', 'me-ta'); ta.rows = 3; ta.placeholder = 'Dila en voz alta o escríbela aquí'; ta.setAttribute('aria-label', 'Tu respuesta (opcional)');
   c.append(cab, q, ta);
   const ver = boton('btn me-ver', 'Ver la respuesta', () => {
@@ -1222,7 +1249,7 @@ function corrige(k) {                                               // correcci�
   const c = $('me-ses').querySelector('.me-ej'), f = el('form', 'me-corr'), p = el('textarea'), r = el('textarea'); p.value = k.p; r.value = k.r; p.rows = 2; r.rows = 4; p.setAttribute('aria-label', 'Pregunta'); r.setAttribute('aria-label', 'Respuesta');
   const ac = el('div', 'tj-fila'), g = el('button', 'btn small', 'Guardar'); g.type = 'submit'; ac.append(g, boton('btn small ghost', 'Cancelar', () => f.remove())); f.append(p, r, ac);
   f.addEventListener('submit', e => { e.preventDefault(); if (!p.value.trim() || !r.value.trim()) return; setTarjeta(k.id, { p: p.value, r: r.value, tema: k.tema, et: k.et }); const n = getTarjetas().find(y => y.id === k.id); f.remove(); c.querySelector('.me-q').replaceChildren(mdHtml(n.p, true, normaTj(n))); c.querySelector('.me-r').replaceChildren(mdHtml(n.r, true, normaTj(n))); });
-  const viejo = c.querySelector('.me-corr'); if (viejo) viejo.remove(); c.append(f); p.focus();
+  const viejo = c.querySelector('.me-corr'); if (viejo) viejo.remove(); c.append(f); p.id = 'me-cp'; r.id = 'me-cr'; montaFormato('me-cp'); montaFormato('me-cr'); f.querySelectorAll('.f-vp').forEach(b => b.click()); p.focus();
 }
 /* qué elementos de la lista has puesto: por palabras propias de cada uno. Solo es una propuesta; decides tú. */
 function casa(items, txt) {
@@ -1256,7 +1283,7 @@ function sesHuecos(c, pie, x, st) {
   const esc = cfgMe().esc; let hecho = false; const fin = () => { if (hecho || bs.some(b => !b.classList.contains('on'))) return; hecho = true; pie.replaceChildren(notas(x)); };
   e.ps.forEach((p, i) => {
     const q = el('p', 'me-txt'); let pos = 0;
-    hs[i].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b); if (esc) { const h = el('input', 'me-hi'); h.type = 'text'; h.autocomplete = 'off'; h.size = Math.max(6, Math.min(26, s.length)); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1)); h._s = s; h.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const i = bs.indexOf(h); if (bs[i + 1]) bs[i + 1].focus(); else pie.querySelector('.me-ver').click(); } }); bs.push(h); q.append(h); pos = b; return; } const num = bs.length + 1, h = boton('me-h', '?', () => { const on = h.classList.toggle('on'); h.textContent = on ? s : '?'; h.setAttribute('aria-label', 'Hueco ' + num + (on ? ': ' + s + '. Volver a tapar' : ': descubrir')); fin(); }); h.setAttribute('aria-label', 'Hueco ' + num + ': descubrir'); bs.push(h); q.append(h); pos = b; });
+    porPalabra(p.t, hs[i]).forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a))); const s = p.t.slice(a, b); if (esc) { const h = el('input', 'me-hi'); h.type = 'text'; h.autocomplete = 'off'; h.size = Math.max(6, Math.min(26, s.length)); h.setAttribute('aria-label', 'Hueco ' + (bs.length + 1)); h._s = s; h.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); const i = bs.indexOf(h); if (bs[i + 1]) bs[i + 1].focus(); else pie.querySelector('.me-ver').click(); } }); bs.push(h); q.append(h); pos = b; return; } const num = bs.length + 1, h = boton('me-h', '?', () => { const on = h.classList.toggle('on'); h.textContent = on ? s : '?'; h.setAttribute('aria-label', 'Hueco ' + num + (on ? ': ' + s + '. Volver a tapar' : ': descubrir')); fin(); }); h.setAttribute('aria-label', 'Hueco ' + num + ': descubrir'); bs.push(h); q.append(h); pos = b; });
     q.append(document.createTextNode(p.t.slice(pos))); c.append(q);
   });
   if (!esc) c.append(el('p', 'fine', 'Toca un hueco descubierto para volver a taparlo.'));
@@ -1373,6 +1400,38 @@ $('i-form').addEventListener('submit', e => {
 $('t-exp').addEventListener('click', () => {                        // las que se ven con los filtros puestos; se puede abrir en Excel o importar en Anki
   const l = filtraTj(getTarjetas()), q = s => '"' + String(s || '').replace(/"/g, '""') + '"'; if (!l.length) return;
   const a = el('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + l.map(k => [k.p, k.r, k.et].map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'tarjetas-' + hoyISO() + '.csv'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+/* pistas en bloque: se descargan las tarjetas sin pista con su código, y el fichero que vuelve se reparte por código. Nunca pisa una pista que ya exista */
+let pisNue = [];
+const sinPista = () => getTarjetas().filter(k => !(k.pi || []).length && (!$('h-tema').value || tjTemas(k).includes($('h-tema').value)));
+function cuentaPis() { const t = getTarjetas(), n = t.filter(k => !(k.pi || []).length).length, q = sinPista().length; $('h-sub').textContent = plural(n, 'tarjeta sin pista', 'tarjetas sin pista') + ' de ' + t.length + '.'; $('h-desc').disabled = !q; $('h-desc').textContent = q ? 'Descargar .txt (' + Math.min(q, +$('h-n').value) + ')' : 'No queda ninguna'; }
+$('t-pis').addEventListener('click', () => {
+  const s = $('h-tema'), temas = new Set(); getTarjetas().forEach(k => tjTemas(k).forEach(t => temas.add(t))); s.replaceChildren(new Option('Todos los temas', '')); Object.keys(_temario.byId).filter(t => temas.has(t)).forEach(t => s.append(new Option(temaLabel(t), t)));
+  $('h-file').value = ''; $('h-x').value = ''; miraPis(); cuentaPis(); abreForm('h-form', 'h-tema');
+});
+$('h-tema').addEventListener('change', cuentaPis); $('h-n').addEventListener('change', cuentaPis);
+$('h-desc').addEventListener('click', () => {
+  const l = sinPista().slice(0, +$('h-n').value); if (!l.length) return;
+  const txt = ['# Mi Academia: ' + l.length + ' tarjetas sin pista.', '# Para cada tarjeta devuelve su código entre corchetes y de 1 a 3 líneas «PISTA: …», de menos a más ayuda, sin decir la respuesta.', ''].concat(...l.map(k => ['[' + k.id + ']', 'TEMA: ' + tjTemas(k).map(t => (t === 'General' ? 'General' : codigoTema(t))).join(', ') + (k.et ? ' · ' + k.et : ''), 'P: ' + k.p, 'R: ' + k.r, ''])).join('\n');
+  const a = el('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + txt], { type: 'text/plain;charset=utf-8' })); a.download = 'pistas-pendientes-' + hoyISO() + '.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+function miraPis() {
+  const tx = $('h-x').value, por = new Map(); let id = '';
+  tx.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(s => { const h = s.replace(/\*\*|__|`/g, '').replace(/^[#>\s]+/, '').trim(); let m; if ((m = /^\[\s*([\w-]+)\s*\]$/.exec(h))) id = m[1]; else if (id && (m = /^(?:[-*•]\s*)?PISTA\s*\d*\s*:\s*(.+)$/i.exec(h))) { if (!por.has(id)) por.set(id, []); por.get(id).push(m[1].trim()); } });
+  const tj = new Map(getTarjetas().map(k => [k.id, k])); let ya = 0, no = 0; pisNue = [];
+  por.forEach((l, i) => { const k = tj.get(i); if (!k) no++; else if ((k.pi || []).length) ya++; else pisNue.push({ id: i, p: k.p, pi: limpiaPi(l), on: true }); });
+  const w = $('h-prev'); w.replaceChildren(); $('h-msg').textContent = tx.trim() && !por.size ? 'No encuentro ninguna pista. Cada tarjeta lleva su código entre corchetes y debajo las líneas «PISTA: …».' : '';
+  if (por.size) w.append(el('p', 'mp-mres', [plural(pisNue.length, 'tarjeta con pistas nuevas', 'tarjetas con pistas nuevas'), ya ? ya + ' ya tenían (no se tocan)' : '', no ? plural(no, 'código que no existe', 'códigos que no existen') : ''].filter(Boolean).join(', ') + '.'));
+  const c = el('div', 'mp-ml'); pisNue.forEach(q => { const f = el('label', 'me-if'), x = el('input'), t = el('div', 'me-ix'); x.type = 'checkbox'; x.checked = true; x.addEventListener('change', () => { q.on = x.checked; f.classList.toggle('no', !q.on); botonPis(); }); t.append(el('p', 'me-ip', q.p)); q.pi.forEach(p => t.append(el('p', 'me-ir', p))); f.append(x, t); c.append(f); }); if (pisNue.length) w.append(c); botonPis();
+}
+function botonPis() { const n = pisNue.filter(q => q.on).length, b = $('h-ok'); b.classList.toggle('hide', !n); b.textContent = 'Añadir pistas a ' + plural(n, 'tarjeta', 'tarjetas'); }
+$('h-x').addEventListener('input', miraPis);
+$('h-file').addEventListener('change', async () => { const f = $('h-file').files[0]; if (!f) return; $('h-x').value = await f.text(); miraPis(); });
+$('h-form').addEventListener('submit', e => {
+  e.preventDefault(); const raw = tarjetasRaw(), t = nowT(); let n = 0;
+  pisNue.filter(q => q.on).forEach(q => { const k = raw[q.id]; if (k && !k.del && !(k.pi || []).length) { raw[q.id] = { ...k, pi: q.pi, t: t }; n++; } });
+  if (!n) return; jset(localStorage, LS.tarjetas, raw); scheduleSync(); sal(); avisa('Pistas añadidas a ' + plural(n, 'tarjeta', 'tarjetas') + '.');
 });
 
 async function init() {

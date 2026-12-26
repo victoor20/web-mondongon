@@ -618,7 +618,7 @@ const tarjetaToca = k => !k.s || k.s <= hoyISO();
 function setTarjeta(id, d) {
   const raw = tarjetasRaw(), ant = id && raw[id] && !raw[id].del ? raw[id] : {};
   id = id || ('k' + nowT().toString(36) + Math.random().toString(36).slice(2, 5));
-  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), ...((d.ap === undefined ? ant.ap : d.ap) ? { ap: d.ap === undefined ? ant.ap : d.ap } : {}), ...((d.pi || ant.pi || []).length ? { pi: d.pi || ant.pi } : {}), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), ...(ant.i ? { i: ant.i } : {}), t: nowT() };
+  raw[id] = { p: (d.p || '').trim(), r: (d.r || '').trim(), tema: d.tema || '', et: (d.et || '').trim(), ...((d.ap === undefined ? ant.ap : d.ap) ? { ap: d.ap === undefined ? ant.ap : d.ap } : {}), ...((d.pi || ant.pi || []).length ? { pi: d.pi || ant.pi } : {}), ...((d.tm || ant.tm || []).some(x => x !== (d.tema || '')) ? { tm: (d.tm || ant.tm).filter(x => x !== (d.tema || '')) } : {}), c: ant.c || 0, s: ant.s || '', f: ant.f || 0, d: ant.d || 0, ...(ant.ff ? { ff: ant.ff } : {}), ...(ant.fa ? { fa: ant.fa, ac: ant.ac || 1 } : {}), ...(ant.u ? { u: ant.u } : {}), ...(ant.i ? { i: ant.i } : {}), t: nowT() };
   jset(localStorage, LS.tarjetas, raw); scheduleSync(); return id;
 }
 function delTarjeta(id) {
