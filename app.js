@@ -1135,7 +1135,7 @@ const ICO = {
   biblioteca: '<path d="M4 5.8A1.8 1.8 0 0 1 5.8 4H11v16H5.8A1.8 1.8 0 0 1 4 18.2z"/><path d="M20 5.8A1.8 1.8 0 0 0 18.2 4H13v16h5.2a1.8 1.8 0 0 0 1.8-1.8z"/>',
   memorizar: '<rect x="4" y="8" width="12.5" height="12" rx="2.2"/><path d="M8 8V6.2A2.2 2.2 0 0 1 10.2 4h7.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2h-1.3"/><path d="m7.6 14.2 1.9 1.9 3.5-3.9"/>',
   ajustes: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-  refrescar: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'
+  refrescar: '<path d="M19.5 9.5A8 8 0 0 0 5 8.2"/><path d="M4.6 3.8v4.6h4.6"/><path d="M4.5 14.5A8 8 0 0 0 19 15.8"/><path d="M19.4 20.2v-4.6h-4.6"/>'
 };
 const NAV = [['inicio', 'Inicio', 'index.html'], ['temario', 'Temario', 'temario.html'], ['memorizar', 'Memorizar', 'memorizar.html'], ['tests', 'Tests', 'tests.html'], ['biblioteca', 'Biblioteca', 'biblioteca.html']];
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;   // iconos fijos, no vienen de datos

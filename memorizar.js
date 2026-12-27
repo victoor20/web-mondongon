@@ -190,14 +190,16 @@ function carta(k, grande) {
   const cara = (cls, lado, txt, pista) => {
     const f = el('div', 'fc-cara ' + cls), cab = el('div', 'fc-cab');
     cab.append(el('span', 'fc-lado', lado)); if (k.et) cab.append(el('span', 'fc-et', k.et));
-    const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true, normaTj(k))); f.append(cab, tx); if (pista) f.append(el('span', 'fc-pista', pista)); return f;
+    const tx = el('div', 'fc-txt'); tx.append(mdHtml(txt, true, normaTj(k))); f.append(cab, tx);
+    if (grande) { const pie = el('div', 'fc-pie'); if (pista) pie.append(el('span', 'fc-pista', pista)); f.append(pie); } else if (pista) f.append(el('span', 'fc-pista', pista));
+    return f;
   };
   const a = cara('fc-frente', inv ? 'Respuesta' : 'Pregunta', inv ? k.r : k.p, grande ? 'Toca la tarjeta o pulsa espacio para girarla' : 'Toca para girar');
   const b = cara('fc-dorso', inv ? 'Pregunta' : 'Respuesta', inv ? k.p : k.r, ''), int = el('div', 'fc-int');
   b.setAttribute('aria-hidden', 'true'); int.append(a, b); c.append(int);
   const gira = () => { const v = c.classList.toggle('vuelta'); c.setAttribute('aria-pressed', v ? 'true' : 'false'); a.setAttribute('aria-hidden', v ? 'true' : 'false'); b.setAttribute('aria-hidden', v ? 'false' : 'true'); };
   c.addEventListener('click', gira);
-  c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); gira(); } });
+  c.addEventListener('keydown', e => { if (e.target === c && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); gira(); } });   // los botones de dentro se pulsan sin girar
   c.gira = gira; return c;
 }
 
@@ -718,6 +720,7 @@ function guardaPistas(x, l) {
   if (x.tipo === 'tj') { const raw = tarjetasRaw(); if (raw[x.key]) { raw[x.key] = { ...raw[x.key], pi: l, t: nowT() }; jset(localStorage, LS.tarjetas, raw); scheduleSync(); } }
   else if (x.e.propio) { guardaMemo('p:' + x.e.id, { pi: l }); x.e.pi = l; } else if (x.e.mia) { guardaMemo('b:' + x.e.id, { pi: l }); x.e.pi = l; } else guardaMemo('e:' + x.key, { pi: l, mn: '' });
 }
+const ICO_LEY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.200 4.700 4 5v13c3.200-.3 6 0 8 1.500 2-1.500 4.800-1.800 8-1.500V5c-3.200-.3-6 0-8 1.500zM12 6.500v13"/></svg>';
 const ICO_BOMBILLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5h6M10 21h4M8.6 14.2a6 6 0 1 1 6.8 0c-.6.5-.9 1-.9 1.8h-5c0-.8-.3-1.3-.9-1.8z"/></svg>';
 function cajaPistas(x) {                                            // bombilla (la coloca quien llama, abajo a la derecha) y un panel que enseña las pistas de una en una; después de responder, añadirlas o cambiarlas
   const w = el('div', 'mp-pis'); x.pis = 0;
@@ -1070,7 +1073,12 @@ function pintaEst() {
   salir.type = 'button'; ed.type = 'button'; salir.addEventListener('click', cierraEst); ed.addEventListener('click', () => abreTj(k));
   top.append(salir, el('span', 'fc-pos', (est.i + 1) + ' / ' + n), el('span', 'fc-tema', (t === 'General' ? 'En general' : temaLabel(t)) + tambien(k)), ed);
   const barra = el('div', 'fc-barra'), bi = el('i'); bi.style.width = Math.round((est.i + 1) / n * 100) + '%'; barra.append(bi);
-  const c = carta(k, true), ley = el('div'); const fr = fragmentos({ tipo: 'tj', p: k.p, r: k.r }, parrafos(citasTj(k))); if (fr.length) ley.append(cajaLey(fr));
+  const c = carta(k, true), fr = fragmentos({ tipo: 'tj', p: k.p, r: k.r }, parrafos(citasTj(k))); let ley = null;
+  if (fr.length) {                                                  // «Ver la ley»: botón en el reverso; el texto sale debajo solo con la tarjeta girada
+    ley = el('div', 'fc-ley hide'); ley.append(el('p', 'fc-ley-t', 'Lo que dice la ley'), ...Array.from(cajaLey(fr).children).slice(1));
+    const b = boton('fc-verley', '', ev => { ev.stopPropagation(); const abre = ley.classList.contains('hide'); ley.classList.toggle('hide', !abre); b.classList.toggle('on', abre); b.setAttribute('aria-expanded', String(abre)); if (abre) ley.scrollIntoView({ block: 'nearest' }); });
+    b.innerHTML = ICO_LEY; b.append(el('span', '', 'Ver la ley')); b.setAttribute('aria-expanded', 'false'); c.querySelector('.fc-dorso .fc-pie').append(b);
+  }
   let x0 = null;                                                    // deslizar con el dedo: izquierda = siguiente, derecha = anterior
   c.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
   c.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70) { if (dx < 0) { est.i++; pintaEst(); } else if (est.i > 0) { est.i--; pintaEst(); } } }, { passive: true });
@@ -1083,8 +1091,8 @@ function pintaEst() {
   si.innerHTML = SVG.ok; si.append(el('span', '', 'La sabía'), el('b', 'fc-n', String(cuenta('s')))); si.addEventListener('click', () => marca('s'));
   ctl.append(iz, no, du, si, de);
   const pis = $('t-inv').checked ? null : cajaPistas({ tipo: 'tj', key: id }); if (pis) pis.classList.add('fc-pis');
-  let tarjeta = c; if (pis && pis.bombilla) { tarjeta = el('div', 'fc-con-pista'); tarjeta.append(c, pis.bombilla); }       // la bombilla va encima de la tarjeta, no dentro: pulsarla no la gira
-  m.append(top, barra, tarjeta, ...(pis && pis.childElementCount ? [pis] : []), ctl, ley, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
+  if (pis && pis.bombilla) c.querySelector('.fc-frente .fc-pie').append(pis.bombilla);   // dentro de la cara de delante: gira con la tarjeta
+  m.append(top, barra, c, ...(pis && pis.childElementCount ? [pis] : []), ...(ley ? [ley] : []), ctl, el('p', 'fc-ayuda', 'Espacio: girar. Flechas: moverte. Las que marques como no sabidas volverán antes.'));
   c.focus({ preventScroll: true });
 }
 function pintaFin(m) {
