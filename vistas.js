@@ -17,11 +17,12 @@ function opcionesTema(sel) {
   sel.append(new Option('General (sin tema)', ''));
   llenaTemasPlanos(sel);
 }
-function montaFormato(id) {
+function montaFormato(id, enLinea) {                             // enLinea: listas (un elemento por línea), solo formato de texto
   const ta = $(id), bar = el('div', 'fmt'), prev = el('div', 'fmt-prev');
   bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Formato del texto'); prev.setAttribute('aria-live', 'polite');
   const refresca = () => {                                            // la vista previa está abierta por defecto: se escribe con símbolos y se ve el resultado
     if (prev.classList.contains('hide')) return;
+    if (enLinea) { const d = el('div', 'md'); ta.value.split('\n').filter(l => l.trim()).forEach(l => d.append(mdInline(el('p'), l))); prev.replaceChildren(el('p', 'fmt-cap', 'Así se verá. Los símbolos (como ** o *) solo marcan el formato.'), d); return; }
     prev.replaceChildren(el('p', 'fmt-cap', 'Así se verá. Los símbolos del texto (como ** o *) solo marcan el formato.'), ta.value.trim() ? mdHtml(ta.value, true, normaDeTexto(($('n-ti') || {}).value)) : el('p', 'fine', 'Escribe arriba y verás aquí el resultado.'));
   };
   const inserta = (s, e, txt) => {
@@ -31,6 +32,10 @@ function montaFormato(id) {
   };
   const inline = (a, b) => {
     const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd, t = v.slice(s, e);
+    if (enLinea && t.includes('\n')) {                              // varias líneas: cada una por separado, sin meter la letra «a)» dentro de la marca
+      const u = t.split('\n').map(l => { const m = /^(\s*(?:[-•]\s+)?(?:(?:\p{L}|\d{1,2})[).:]\s+)?)(.*?)(\s*)$/u.exec(l); return m[2] ? m[1] + a + m[2] + b + m[3] : l; }).join('\n');
+      inserta(s, e, u); ta.setSelectionRange(s, s + u.length); refresca(); return;
+    }
     if (t && v.slice(s - a.length, s) === a && v.slice(e, e + b.length) === b) { inserta(s - a.length, e + b.length, t); ta.setSelectionRange(s - a.length, s - a.length + t.length); }
     else if (t.length >= a.length + b.length && t.startsWith(a) && t.endsWith(b)) { const u = t.slice(a.length, t.length - b.length); inserta(s, e, u); ta.setSelectionRange(s, s + u.length); }
     else { const x = t || 'texto'; inserta(s, e, a + x + b); ta.setSelectionRange(s + a.length, s + a.length + x.length); }
@@ -59,13 +64,15 @@ function montaFormato(id) {
   btn('ab', 'Resaltar', () => inline('==', '=='), 'f-hl'); sep();
   [['r', 'rojo'], ['a', 'azul'], ['v', 'verde'], ['n', 'naranja']].forEach(([k, n]) => btn('', 'Texto ' + n, () => inline('{' + k + '|', '}'), 'col col-' + k)); sep();
   btn('A+', 'Texto más grande', () => inline('{g|', '}'), 'f-g'); btn('A−', 'Texto más pequeño', () => inline('{p|', '}'), 'f-p'); sep();
+  if (!enLinea) {
   btn('T1', 'Título grande', () => prefija('# ', /^\s{0,3}#{1,3}\s+/)); btn('T2', 'Subtítulo', () => prefija('## ', /^\s{0,3}#{1,3}\s+/)); btn('T3', 'Apartado', () => prefija('### ', /^\s{0,3}#{1,3}\s+/)); sep();
   btn('•', 'Lista con viñetas', () => prefija('- ', /^\s*([-*•]|\d+[.)])\s+/)); btn('1.', 'Lista numerada', numera); btn('❝', 'Cita o destacado', () => prefija('> ', /^\s*>\s?/));
   btn('—', 'Línea separadora', () => bloque('---')); btn('▦', 'Tabla', () => bloque('| Concepto | Detalle |\n|---|---|\n| | |')); sep();
+  }
   btn('Limpiar', 'Quitar el formato de lo seleccionado', limpia, 'f-txt');
   const vp = btn('Vista previa', 'Ver cómo queda el texto', () => { const on = prev.classList.toggle('hide') === false; vp.setAttribute('aria-pressed', String(on)); refresca(); }, 'f-txt f-vp'); vp.setAttribute('aria-pressed', 'true');
   ta.before(bar); ta.after(prev); refresca();
-  ta.addEventListener('input', refresca); ta._fmt = refresca;
+  ta.addEventListener('input', refresca); ta._fmt = refresca; ta._bar = bar; ta._prev = prev;
   ta.addEventListener('keydown', ev => {
     if (!(ev.ctrlKey || ev.metaKey) || ev.altKey || ev.shiftKey) return;
     const k = ev.key.toLowerCase(), a = k === 'b' ? '**' : k === 'i' ? '*' : k === 'u' ? '++' : '';

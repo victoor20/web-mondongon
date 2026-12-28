@@ -9,6 +9,7 @@
    ===================================================================== */
 const plano = s => normaBusca(s).replace(/[^a-z0-9.]+/g, ' ').trim();
 const zDe = n => NORMAS.find(z => z.n === n);
+const sinFmt = s => String(s || '').replace(/\{[ravngp]\|(.+?)\}/g, '$1').replace(/\*\*(.+?)\*\*/g, '$1').replace(/==(.+?)==/g, '$1').replace(/\+\+(.+?)\+\+/g, '$1').replace(/~~(.+?)~~/g, '$1').replace(/\*([^*\s](?:[^*]*[^*\s])?)\*/g, '$1');   // texto sin las marcas de formato
 const LETRA = '(?<![\\p{L}\\d])', FINL = '(?![\\p{L}\\d])';
 const NUM = '(?:un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieciséis|dieciocho|veinte|veinticuatro|veinticinco|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|ciento|doscientos|trescientos|cuatrocientos|quinientos|\\d+(?:[.,]\\d+)*)(?:\\s+y\\s+(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))?';
 const FUERTE = new RegExp(LETRA + '(?:' + [
@@ -597,7 +598,7 @@ function resultados(aps, q, todo) {
   const sitio = a => [a.tema === 'x' ? 'Sin tema' : codigoTema(a.tema), pacDe(a), a.ti].filter(Boolean).join(', ');
   const sec = (t, l, f) => { if (!l.length) return; w.append(el('h3', 'mp-res-h', t + ' (' + l.length + ')')); const c = el('div'), mas = boton('btn small ghost', '', () => pon()); let i = 0; const pon = () => { l.slice(i, i + 15).forEach(x => c.append(f(x))); i += 15; mas.textContent = 'Ver más (' + (l.length - i) + ')'; mas.classList.toggle('hide', i >= l.length); }; w.append(c, mas); pon(); };
   const fila = (tit, a, cuerpo, ac) => { const d = el('details', 'mp-re'), s = el('summary'); d.dataset.b = bloqueOf(a.tema) || 'x'; s.append(el('b', '', tit), el('span', '', sitio(a))); d.append(s); d.addEventListener('toggle', () => { if (!d.open || d.children.length > 1) return; const c = el('div', 'mp-re-c'), f = el('div', 'tj-fila'), i = el('a', 'mini', 'Ir al apartado'); i.href = hrefAp(a.id); cuerpo(c); f.append(...ac, i); c.append(f); d.append(c); }); return d; };
-  const ver = x => c => { if (x.tipo === 'tj') c.append(mdHtml(x.st.r, true, normaTj(x.st))); else if (x.tipo === 'tabla') { const t = el('div', 'mp-mtab'); t.append(vistaTabla(x.e.x)); c.append(t); } else x.e.x.replace(/\[\[|\]\]/g, '').split('\n').forEach(p => c.append(el('p', '', p))); };
+  const ver = x => c => { if (x.tipo === 'tj') c.append(mdHtml(x.st.r, true, normaTj(x.st))); else if (x.tipo === 'tabla') { const t = el('div', 'mp-mtab'); t.append(vistaTabla(x.e.x)); c.append(t); } else x.e.x.replace(/\[\[|\]\]/g, '').split('\n').forEach(p => c.append(x.tipo === 'lista' ? mdInline(el('p', 'md'), p) : el('p', '', p))); };
   sec('Apartados', r.aps, a => { const f = linea(a); if (!todo || a.tema !== 'x') f.querySelector('.mp-li-t').append(el('span', '', [a.tema === 'x' ? '' : codigoTema(a.tema), pacDe(a)].filter(Boolean).join(', '))); return f; });
   sec('Tus ejercicios', r.mat, o => fila(o.x.e.ti, o.a, ver(o.x), [boton('mini', 'Practicar', () => empiezaSes([o.x], o.x.e.ti))]));
   sec('Artículos', r.ley, o => { const b = boton('mini', 'Ver entero', () => abreArticulo(zDe(o.n), o.art, b, null)); return fila('Art. ' + o.art + ', ' + zDe(o.n).corto + (o.y.t ? '. ' + o.y.t : ''), o.a, c => { const p = o.y.p.filter(s => { const t = plano(s); return ps.every(x => t.includes(x)); }); (p.length ? p : o.y.p).slice(0, 3).forEach(s => c.append(el('p', '', s.replace(/^§\s*/, '')))); }, [b]); });
@@ -702,7 +703,11 @@ function leeHuecos(x) {                                             // texto con
   return { ps: ps, hs: hs, n: hs.reduce((s, h) => s + h.length, 0) };
 }
 function leeItems(x) {                                              // «- G: texto», «a) texto», «1. texto» o «- texto»
-  return String(x || '').split('\n').map(s => s.trim()).filter(Boolean).map((s, i) => { const t = s.replace(/^[-*•–]\s+/, ''), m = /^(\p{L}|\d{1,2})\s*(?:[:)]|\.(?=\s))\s*(\S.*)$/u.exec(t); return { l: m ? m[1] : String(i + 1), t: m ? m[2] : t, letra: !!m && !/\d/.test(m[1]) }; });
+  return String(x || '').split('\n').map(s => s.trim()).filter(Boolean).map((s, i) => {   // la letra o el número pueden ir con formato: «**a)** texto»
+    const t = s.replace(/^[-*•–]\s+/, ''), pre = /^(?:\*\*|==|\+\+|~~|\{[ravngp]\||\*(?!\s))*/.exec(t)[0];
+    const m = /^(\p{L}|\d{1,2})((?:\*|=|\+|~|\})*)\s*(?:[:)]|\.(?=\s|\*|=|\+|~|\}))((?:\*|=|\+|~|\})*)\s*(\S.*)$/u.exec(t.slice(pre.length));
+    return { l: m ? m[1] : String(i + 1), t: m ? (pre ? (m[2] || m[3] ? m[4] : pre + m[4]) : m[3] + m[4]) : t, letra: !!m && !/\d/.test(m[1]) };
+  });
 }
 function ejPropio(id, v) {
   const e = { propio: true, id: id, tipo: v.k, ti: v.ti || '', x: v.x || '', mn: v.mn || '', pi: v.pi || [], tema: v.tema || '', apId: v.ap || '', n: '', art: '', ap: '', auto: true, key: 'propio:' + id + ':T' };
@@ -755,7 +760,8 @@ function editaLey(x, a) {                                          // copia edit
   $('p-ay').textContent += ' Al guardar, tu versión sustituye a la que sale de la ley.';
 }
 const AYP = { huecos: 'Escribe el texto y pon entre [[ ]] lo que quieras tapar. También puedes seleccionarlo y pulsar «Tapar lo seleccionado».', lista: 'Un elemento por línea. Si usas mnemotecnia, pon delante la letra: «G: Miembros y órganos del Gobierno».', hoja: 'El texto con el que compararás lo que escribas de memoria. Si pones algo entre [[ ]], la web comprobará si lo has incluido.' };
-function pintaPro() { const k = $('p-k').value; $('p-ay').textContent = AYP[k]; $('p-mn-c').classList.toggle('hide', k !== 'lista'); $('p-tapa').classList.toggle('hide', k === 'lista'); }
+function pintaPro() { const k = $('p-k').value; $('p-ay').textContent = AYP[k]; $('p-mn-c').classList.toggle('hide', k !== 'lista'); $('p-tapa').classList.toggle('hide', k === 'lista'); const t = $('p-x'); [t._bar, t._prev].forEach(n => n && n.classList.toggle('no-fmt', k !== 'lista')); if (t._fmt) t._fmt(); }
+montaFormato('p-x', true);
 function abrePropio(e, a) {
   proDe = null;
   $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); repPd(); $('p-del').textContent = e && (memoRaw()['p:' + e.id] || {}).de ? 'Volver a la original' : 'Borrar'; pintaPro();
@@ -902,7 +908,7 @@ function filaMat(g, i) {
   const c = el('p', 'mp-mt'), ic = icono(nom[3]); c.append(ic, el('b', '', { tj: 'Tarjeta', huecos: 'Huecos', lista: 'Lista', tabla: 'Tabla', hoja: 'Hoja en blanco' }[i.tipo])); t.append(c);
   if (i.tipo === 'tj') t.append(el('p', 'me-ip', i.p || '(sin pregunta)'), el('p', 'me-ir', i.r)); else {
     t.append(el('p', 'me-ip', i.ti || '(sin título)'));
-    if (i.tipo === 'tabla' && !i.er) { const q = el('div', 'mp-mtab'); q.append(vistaTabla(i.x)); t.append(q); } else if (i.tipo === 'lista') { const it = leeItems(i.x), u = el('ul', 'mp-mli'); it.forEach(q => u.append(el('li', '', q.l + (q.letra ? ': ' : '. ') + q.t))); t.append(u); } else { const h = leeHuecos(i.x); h.ps.forEach((p, j) => { const q = el('p', 'me-ir'); let pos = 0; h.hs[j].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a)), el('mark', 'mp-mh', p.t.slice(a, b))); pos = b; }); q.append(document.createTextNode(p.t.slice(pos))); t.append(q); }); }
+    if (i.tipo === 'tabla' && !i.er) { const q = el('div', 'mp-mtab'); q.append(vistaTabla(i.x)); t.append(q); } else if (i.tipo === 'lista') { const it = leeItems(i.x), u = el('ul', 'mp-mli'); it.forEach(q => u.append(mdInline(el('li', 'md', q.l + (q.letra ? ': ' : '. ')), q.t))); t.append(u); } else { const h = leeHuecos(i.x); h.ps.forEach((p, j) => { const q = el('p', 'me-ir'); let pos = 0; h.hs[j].forEach(([a, b]) => { q.append(document.createTextNode(p.t.slice(pos, a)), el('mark', 'mp-mh', p.t.slice(a, b))); pos = b; }); q.append(document.createTextNode(p.t.slice(pos))); t.append(q); }); }
   }
   if (i.mn) t.append(el('p', 'fine', 'Mnemotecnia: ' + i.mn)); if (i.pi.length) t.append(el('p', 'fine', (i.pi.length === 1 ? 'Pista: ' : 'Pistas: ') + i.pi.join(' / ')));
   const m = el('div', 'me-im'); if (!i.er) m.append(el('span', 'fc-st ' + EST_V[i.ver][1], EST_V[i.ver][0])); if (i.er) m.append(el('span', 'fc-st fc-st-dificil', 'Línea ' + i.ln + ': ' + i.er)); if (i.dup) m.append(el('span', 'fc-st fc-st-nueva', 'Ya lo tienes')); i.av.forEach(a => m.append(el('span', 'fc-st fc-st-aprendiendo', a)));
@@ -980,7 +986,7 @@ function coteja(i, ley, arts) {                                     // -> { e, a
   const cs = citasDe(i, ley, arts), ps = parrafos(cs), av = avisosMat(i, ley, arts || []);
   if (!ps.length) return { e: av.length ? 'duda' : 'sin', av: av.concat(av.length ? [] : ['No cita ningún artículo que pueda comprobar']), fr: [] };
   const T = ' ' + lit(ps.map(p => p.t).join(' ')) + ' ', fr = fragmentos(i, ps);
-  let partes = i.tipo === 'huecos' || i.tipo === 'hoja' ? leeHuecos(i.x).ps.map(p => p.t) : i.tipo === 'lista' ? leeItems(i.x).map(x => x.t) : null, ok = false;
+  let partes = i.tipo === 'huecos' || i.tipo === 'hoja' ? leeHuecos(i.x).ps.map(p => p.t) : i.tipo === 'lista' ? leeItems(i.x).map(x => sinFmt(x.t)) : null, ok = false;
   if (partes) {
     const r = partes.map(p => literal(p, T)); ok = r.every(x => x === 'si') && lit(partes.join(' ')).split(' ').length >= 4;
     if (r.includes('no')) av.push('En la ley esa frase va precedida de «no»'); else if (i.tipo === 'huecos' && r.includes('')) av.push('El texto no es literal de la ley: compáralo');
@@ -1279,7 +1285,9 @@ function editaSes(x) {
   const c = $('me-ses').querySelector('.me-ej'), e = x.e, tabla = x.tipo === 'tabla', st = estadoDe(x) || {}, ley = !tabla && !e.propio;
   const f = el('form', 'me-corr me-edita'), campo = (txt, n) => { const l = el('label', 'bf-f', txt); l.append(n); f.append(l); return n; };
   const ti = campo(x.tipo === 'lista' && !tabla ? 'Título o pregunta' : 'Título', el('input')); ti.type = 'text'; ti.maxLength = 160;
-  const tx = campo(tabla ? 'Tabla: columnas separadas por |' : x.tipo === 'lista' ? 'Un elemento por línea' : 'Texto. Lo que va entre [[ ]] se tapa', el('textarea')); tx.rows = 8;
+  const lista = !tabla && x.tipo === 'lista';
+  const tx = lista ? el('textarea') : campo(tabla ? 'Tabla: columnas separadas por |' : 'Texto. Lo que va entre [[ ]] se tapa', el('textarea')); tx.rows = 8;
+  if (lista) { const d = el('div', 'bf-f'), l = el('label', '', 'Un elemento por línea'); tx.id = 'me-lx'; l.htmlFor = tx.id; d.append(l, tx); f.append(d); }
   if (ley) {
     const nom = e.tipo === 'lista' && e.lead ? e.lead : artT(e) || 'Artículo ' + e.art;
     ti.value = tituloLey(nom) + ' (art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')';
@@ -1304,7 +1312,7 @@ function editaSes(x) {
     guardaMemo('e:' + x.key, { x: 1 }); releeEj(x, 'propio:' + id + ':T'); pintaSes();
   });
   [...c.children].forEach(n => n.classList.add('hide')); $('me-ses').querySelector('.me-pie').classList.add('hide'); $('me-ses').querySelector('.mp-pis').classList.add('hide');
-  c.append(f); tx.focus({ preventScroll: true }); c.scrollIntoView({ block: 'start' });
+  c.append(f); if (lista) montaFormato('me-lx', true); tx.focus({ preventScroll: true }); c.scrollIntoView({ block: 'start' });
 }
 function sesTj(c, pie, x, k) {
   const cab = el('div', 'me-cab'), def = normaTj(k); c.dataset.b = bloqueOf(k.tema) || 'x';
@@ -1345,7 +1353,7 @@ function sesLista(c, pie, x, st) {
     if (suyo) { const s = el('div', 'me-mia'); s.append(el('b', '', 'Lo que has escrito'), el('p', '', suyo)); c.append(s); }
     const cu = el('p', 'me-cu'); cu.setAttribute('aria-live', 'polite'); c.append(cu); if (e.mn) c.append(el('p', 'me-mne', e.mn)); const np = el('div'), ul = el('div', 'me-items'); c.append(ul);
     const pinta = () => { const k = ok.filter(Boolean).length; cu.textContent = k === n ? 'Completa: ' + n + ' de ' + n + '.' : k + ' de ' + n + '. Te ' + (n - k === 1 ? 'falta 1.' : 'faltan ' + (n - k) + '.'); x.fl = e.items.filter((_, i) => !ok[i]).map(i => i.l); np.replaceChildren(notas(x, k === n ? 's' : k >= n * .6 ? 'd' : 'n')); };
-    e.items.forEach((it, i) => { const l = el('label', 'me-it' + (ok[i] ? ' si' : '')), q = el('input'); q.type = 'checkbox'; q.checked = ok[i]; q.addEventListener('change', () => { ok[i] = q.checked; l.classList.toggle('si', q.checked); guardaFl(); pinta(); }); l.append(q, el('span', '', it.l + (/\d/.test(it.l) ? '. ' : ') ') + it.t)); ul.append(l); });
+    e.items.forEach((it, i) => { const l = el('label', 'me-it' + (ok[i] ? ' si' : '')), q = el('input'); q.type = 'checkbox'; q.checked = ok[i]; q.addEventListener('change', () => { ok[i] = q.checked; l.classList.toggle('si', q.checked); guardaFl(); pinta(); }); const tx = el('span', 'md', it.l + (/\d/.test(it.l) ? '. ' : ') ')); mdInline(tx, it.t); l.append(q, tx); ul.append(l); });
     const guardaFl = () => guardaMemo('e:' + x.key, { fl: e.items.filter((_, i) => !ok[i]).map(i => i.l).filter(l => l.length === 1).join('') });
     const ex = el('div', 'tj-fila me-extra'); extras(ex, x); c.append(el('p', 'fine', 'He marcado los que me parece que has puesto. Compara la redacción y corrige las marcas.'), ex); pie.append(np); guardaFl(); pinta(); cu.scrollIntoView({ block: 'nearest' });
   };

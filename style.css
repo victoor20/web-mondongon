@@ -1902,6 +1902,13 @@ html.anim-hoja .textLayer{visibility:hidden}
 .mp-bombilla{display:inline-flex;align-items:center;justify-content:center;width:2.9rem;height:2.9rem;padding:0;border:1.5px solid var(--linea2);border-radius:50%;background:var(--hoja);color:var(--aviso);cursor:pointer}
 .mp-bombilla svg{width:1.45rem;height:1.45rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mp-bombilla.on{background:var(--aviso-bg);border-color:currentColor}
+.mp-bombilla{transition:transform .15s,background-color .15s,border-color .15s,box-shadow .15s}
+.mp-bombilla svg{transition:filter .15s,fill .15s}
+@media(hover:hover){.mp-bombilla:hover,.fc-pie .mp-bombilla:hover{background:var(--aviso-bg);border-color:currentColor;transform:translateY(-2px);box-shadow:0 0 0 1px currentColor,0 0 18px 2px var(--aviso)}
+.mp-bombilla:hover svg{fill:var(--aviso-bg);filter:drop-shadow(0 0 5px var(--aviso))}}
+.mp-bombilla:focus-visible{box-shadow:0 0 0 1px currentColor,0 0 18px 2px var(--aviso)}
+@media(prefers-reduced-motion:reduce){.mp-bombilla,.mp-bombilla:hover,.fc-pie .mp-bombilla:hover{transition:none;transform:none}}
+.no-fmt{display:none!important}
 .mp-pi-n{margin:0 0 .25rem;font-size:.78rem;font-weight:700}
 .mp-pi-t{margin:0;overflow-wrap:anywhere}
 .mp-pi-ac{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
