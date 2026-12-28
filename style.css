@@ -542,14 +542,14 @@ option.opt-tm{padding-left:1.4rem}
    Estructura: menú lateral, barra inferior y cabeceras de página
    ========================================================================== */
 .brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;font:800 1.18rem/1 var(--display);letter-spacing:-.02em}
-.rail{position:fixed;inset:0 auto 0 0;z-index:30;width:15.5rem;display:flex;flex-direction:column;padding:1.6rem 1rem 1.2rem;background:var(--hoja);border-right:1px solid var(--linea)}
+.rail{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--rail,15.5rem);display:flex;flex-direction:column;padding:1.6rem 1rem 1.2rem;background:var(--hoja);border-right:1px solid var(--linea)}
 .rail .brand{padding:0 .6rem}
 .nav{display:flex;flex-direction:column;gap:.15rem;margin-top:2.2rem}
 .nav-i{position:relative;display:flex;align-items:center;gap:.8rem;padding:.72rem .85rem;border-radius:11px;color:var(--muted);text-decoration:none;font:600 .98rem/1.2 var(--sans)}
 .nav-i svg,.tab-i svg,.refresco svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .nav-i:hover{background:var(--sel-bg);color:var(--tinta)}
 button.nav-i{width:100%;border:0;background:transparent;text-align:left;cursor:pointer}
-.nav-i.gira svg{animation:giro .8s linear infinite}
+.nav-i.gira svg{animation:giro .8s linear infinite reverse}
 .btn.cancelar{background:rgba(200,40,40,.08);color:var(--ko);border-color:var(--ko)}
 .btn.cancelar:hover{background:rgba(200,40,40,.16);opacity:1}
 .bib-filtros{display:flex;flex-wrap:wrap;gap:.5rem .8rem;align-items:center;margin:0 0 .8rem;padding:0 0 .8rem;border-bottom:1px solid var(--linea)}
@@ -561,9 +561,9 @@ button.nav-i{width:100%;border:0;background:transparent;text-align:left;cursor:p
 .refresco{display:grid;place-items:center;width:2.3rem;height:2.3rem;border:1px solid var(--linea2);border-radius:10px;background:var(--hoja);color:var(--muted);padding:0;text-decoration:none;cursor:pointer}
 .refresco svg{width:1.1rem;height:1.1rem}
 .refresco:hover,.refresco[aria-current=page]{color:var(--azul);border-color:var(--azul)}
-.refresco.gira svg{animation:giro .8s linear infinite}
+.refresco.gira svg{animation:giro .8s linear infinite reverse}
 @keyframes giro{to{transform:rotate(360deg)}}
-.main{margin-left:15.5rem;min-height:100vh}
+.main{margin-left:var(--rail,15.5rem);min-height:100vh}
 .main .wrap{max-width:62rem;padding:2.6rem max(var(--pad),env(safe-area-inset-right)) 5rem max(var(--pad),env(safe-area-inset-left))}
 body[data-angosto] .main .wrap{max-width:50rem}
 .topbar,.tabbar{display:none}
@@ -1501,20 +1501,29 @@ html.anim-hoja .textLayer{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.lg-v,.lg-halo,.lg-emb,.lg-chispa,.lg-med.nuevo i,.lg-v.completa .lg-nom,.emb,.emb *{animation:none!important}}
 @media(max-width:860px){.lg-grid{grid-template-columns:1fr}.lg-hero{margin-bottom:1.1rem}}
 /* ---------- tanda 32: visor a todo el ancho con menú ocultable, historial de estudio en Ajustes, hueco fijo en Sesión de hoy ---------- */
-.vis-rail{display:none;align-items:center;padding:0 .65rem}
 .rail-toggle{display:none}
 @media(min-width:861px){
-  html.sin-rail .vis-rail{display:inline-flex}
   body[data-visor] .main .wrap{max-width:none;padding-top:1rem;padding-bottom:3rem}
   .rail-toggle{position:absolute;top:1.4rem;right:.8rem;display:grid;place-items:center;width:2.4rem;height:2.4rem;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+  .rail-toggle svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .rail-toggle:hover{background:rgba(127,127,127,.22);color:var(--tinta)}
   .rail-toggle:focus-visible{outline:3px solid var(--foco);outline-offset:2px}
-  .rail{transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s}
-  .main{transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
-  html.sin-rail .rail{transform:translateX(-100%);visibility:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s .3s}
-  html.sin-rail .main{margin-left:0}
+  .rail-asa{position:absolute;top:0;bottom:0;right:-4px;width:9px;cursor:col-resize;touch-action:none}
+  .rail-asa:hover,.rail-asa:focus-visible,html.rail-arrastra .rail-asa{outline:0;background:linear-gradient(90deg,transparent 3px,var(--azul) 3px,var(--azul) 6px,transparent 6px)}
+  html.rail-arrastra{cursor:col-resize;user-select:none}
+  html.rail-lista .rail{transition:width .3s cubic-bezier(.4,0,.2,1)}
+  html.rail-lista .main{transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+  html.rail-arrastra .rail,html.rail-arrastra .main{transition:none}
+  html.rail-mini{--rail:4.6rem}
+  html.rail-mini .rail{padding-left:.6rem;padding-right:.6rem}
+  html.rail-mini .rail .brand{justify-content:center;padding:0}
+  html.rail-mini .rail .brand span,html.rail-mini .nav-i span{display:none}
+  html.rail-mini .rail-toggle{position:static;align-self:center;margin-top:.9rem}
+  html.rail-mini .nav{margin-top:.9rem}
+  html.rail-mini .nav-i{justify-content:center;padding-left:0;padding-right:0}
+  html.rail-mini .nav-i[aria-current=page]::before{left:-.6rem}
 }
-@media(prefers-reduced-motion:reduce){.rail,.main,html.sin-rail .rail{transition:none}}
+@media(prefers-reduced-motion:reduce){html.rail-lista .rail,html.rail-lista .main{transition:none}}
 /* ---------- tanda 33: objetivo de estudio y racha ---------- */
 .obj{margin:.5rem 0 0;padding:0}
 .racha-card .sesion-s{margin:0 0 .8rem}
@@ -1884,7 +1893,7 @@ html.anim-hoja .textLayer{visibility:hidden}
 .fc-verley:hover,.fc-pie .mp-bombilla:hover{border-color:currentColor}
 .fc-pie .mp-bombilla:hover{background:var(--aviso-bg)}
 .nav-act svg,.refresco svg{transition:transform .4s}
-.nav-act:hover svg,.refresco:hover svg{transform:rotate(180deg)}
+.nav-act:hover svg,.refresco:hover svg{transform:rotate(-180deg)}
 }
 .fc-no:active,.fc-du:active,.fc-si:active,.fc-nav:not(:disabled):active{transform:translateY(0);box-shadow:none}
 @media(prefers-reduced-motion:reduce){.fc-no,.fc-du,.fc-si,.fc-nav,.nav-act svg,.refresco svg{transition:none}.fc-no:hover,.fc-du:hover,.fc-si:hover,.fc-nav:hover{transform:none}}
@@ -1921,6 +1930,7 @@ html.anim-hoja .textLayer{visibility:hidden}
 .me-ej{padding:1.4rem 1.5rem;border:1px solid var(--linea);border-top:5px solid var(--bc,var(--azul));border-radius:16px;background:var(--hoja)}
 .me-ej:focus{outline:none}
 .me-cab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 1rem;margin:0 0 .8rem;font:600 .84rem/1.35 var(--sans);color:var(--muted)}
+.me-cab a.me-ley{color:var(--azul);text-decoration:underline dotted;text-decoration-thickness:2px;text-underline-offset:3px}.me-cab a.me-ley:hover,.me-cab a.me-ley:focus-visible{text-decoration-style:solid}
 .me-tipo{color:var(--bc,var(--muted))}
 .me-art{margin:0 0 .5rem;color:var(--muted)}
 .me-q{margin:0 0 1.1rem;font:600 1.3rem/1.4 var(--display);overflow-wrap:anywhere}

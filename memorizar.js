@@ -394,10 +394,11 @@ const subObj = o => [o.n ? zDe(o.n).corto : '', o.n && o.arts.length ? resumeArt
 const etPropia = e => !!e && !ETQ_BASE.some(x => x.toLowerCase() === e.toLowerCase());   // «Plazo o número», «Lista»… dicen el tipo de tarjeta, no de qué trata
 function arbol() {
   const raw = memoRaw(), T = t => (_temario.byId[t] ? t : 'x'), aps = getObjetivos().map(o => ({ id: o.id, o: o, ti: nomObj(o), sub: subObj(o), tema: T(o.tema), l: [] })).reverse(), por = new Map(aps.map(a => [a.id, a])), porArt = {};
+  const sus = sustituidos(raw);
   aps.forEach(a => {
     a.arts = new Set(a.o.arts.map(x => a.o.n + ':' + x)); a.arts.forEach(x => (porArt[x] = porArt[x] || []).push(a));
     const no = a.o.no || [], vis = new Set();
-    if (a.o.n) ejsObj(a.o).forEach(e => { if (vis.has(e.key)) return; vis.add(e.key); const st = stEj(raw, e.key), hoja = e.tipo === 'hoja', act = hoja ? st.x !== 1 : ejActivo(e, st); a.l.push({ tipo: e.tipo, key: e.key, e: e, st: st, tema: a.tema, act: act, on: act && !no.includes(e.tipo) && (!hoja || !!a.o.hoja) }); });
+    if (a.o.n) ejsObj(a.o).forEach(e => { if (vis.has(e.key) || sus.has(e.key)) return; vis.add(e.key); const st = stEj(raw, e.key), hoja = e.tipo === 'hoja', act = hoja ? st.x !== 1 : ejActivo(e, st); a.l.push({ tipo: e.tipo, key: e.key, e: e, st: st, tema: a.tema, act: act, on: act && !no.includes(e.tipo) && (!hoja || !!a.o.hoja) }); });
   });
   const mejor = (cs, tema, min) => { const n = new Map(); cs.forEach(c => (porArt[c] || []).forEach(a => { if (tema === 'x' || a.tema === tema) n.set(a, (n.get(a) || 0) + 1); })); let m = null; n.forEach((v, a) => { if (!m || v > n.get(m)) m = a; }); return m && n.get(m) >= (min || 1) ? m : null; };
   const auto = (id, ti, tema, et) => { let a = por.get(id); if (!a) { a = { id: id, o: null, ti: ti, sub: '', tema: tema, et: et || '', l: [] }; por.set(id, a); aps.push(a); } return a; };
@@ -744,19 +745,20 @@ function cajaPistas(x) {                                            // bombilla 
 }
 
 /* escribir o corregir a mano un ejercicio propio */
+const tituloLey = s => (s.length > 130 ? s.slice(0, 130).replace(/\s+\S*$/, '') + '…' : s);
 let proEdit = null, proAp = '', proDe = null;                       // proDe: ejercicio sacado de la ley del que estás haciendo tu versión
 function editaLey(x, a) {                                          // copia editable de un ejercicio de la ley; al guardar, el original deja de salir
   const e = x.e, st = x.st, cita = '(art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')', nom = e.tipo === 'lista' && e.lead ? e.lead : artT(e) || 'Artículo ' + e.art; let tx;
   if (e.tipo === 'lista') tx = e.items.map(i => i.l + (/\d/.test(i.l) ? '. ' : ') ') + i.t.replace(/\n/g, ' ')).join('\n');
   else { const hs = e.tipo === 'huecos' ? huecosDe(e, st) : []; tx = e.ps.map((p, i) => (hs[i] || []).slice().reverse().reduce((s, [A, B]) => s.slice(0, A) + '[[' + s.slice(A, B) + ']]' + s.slice(B), p.t)).join('\n'); }
-  abrePropio(null, a); $('p-form-t').textContent = 'Editar ejercicio'; $('p-k').value = e.tipo; $('p-ti').value = nom.slice(0, 110) + ' ' + cita; $('p-x').value = tx; $('p-pi').value = pistasPropias(x, st).join('\n'); pintaPro(); proDe = { key: e.key };
-  $('p-ay').textContent += ' Al guardar se crea tu versión y la que sale de la ley queda desmarcada.';
+  abrePropio(null, a); $('p-form-t').textContent = 'Editar ejercicio'; $('p-k').value = e.tipo; $('p-ti').value = tituloLey(nom) + ' ' + cita; $('p-x').value = tx; $('p-pi').value = pistasPropias(x, st).join('\n'); pintaPro(); proDe = { key: e.key };
+  $('p-ay').textContent += ' Al guardar, tu versión sustituye a la que sale de la ley.';
 }
 const AYP = { huecos: 'Escribe el texto y pon entre [[ ]] lo que quieras tapar. También puedes seleccionarlo y pulsar «Tapar lo seleccionado».', lista: 'Un elemento por línea. Si usas mnemotecnia, pon delante la letra: «G: Miembros y órganos del Gobierno».', hoja: 'El texto con el que compararás lo que escribas de memoria. Si pones algo entre [[ ]], la web comprobará si lo has incluido.' };
 function pintaPro() { const k = $('p-k').value; $('p-ay').textContent = AYP[k]; $('p-mn-c').classList.toggle('hide', k !== 'lista'); $('p-tapa').classList.toggle('hide', k === 'lista'); }
 function abrePropio(e, a) {
   proDe = null;
-  $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); repPd(); pintaPro();
+  $('p-form-t').textContent = e ? 'Editar ejercicio' : 'Nuevo ejercicio'; $('p-k').value = e ? e.tipo : 'huecos'; $('p-ti').value = e ? e.ti : ''; $('p-x').value = e ? e.x : ''; $('p-mn').value = e ? e.mn : ''; $('p-pi').value = e ? e.pi.join('\n') : ''; $('p-msg').textContent = ''; $('p-del').classList.toggle('hide', !e); repPd(); $('p-del').textContent = e && (memoRaw()['p:' + e.id] || {}).de ? 'Volver a la original' : 'Borrar'; pintaPro();
   abreForm('p-form', 'p-ti'); proEdit = e || null; proAp = e ? e.apId : a && a.o ? a.id : ''; $('p-form').dataset.tema = e ? e.tema : a && a.tema !== 'x' ? a.tema : '';
 }
 $('p-k').addEventListener('change', pintaPro);
@@ -928,7 +930,7 @@ function tira(tipo, id) {                                           // borra y d
   me['x:' + tipo + ':' + id] = { tipo: tipo, id: id, nom: String(nom || '').slice(0, 140), d: v, pr: tj || !raw[ks[1]] || raw[ks[1]].del ? null : raw[ks[1]], f: hoyISO(), t: t };
   jset(localStorage, LS.memo, me);
   if (tj) delTarjeta(id); else if (tipo === 'o') delObjetivo(id); else { const r = memoRaw(); ks.forEach(k => { r[k] = { del: true, t: t }; }); jset(localStorage, LS.memo, r); scheduleSync(); }
-  if (tipo === 'p' && v.de) guardaMemo('e:' + v.de, { x: v.dx === undefined ? null : v.dx });   // si borras tu versión, vuelve la de la ley
+  if (tipo === 'p' && v.de && !sustituidos(memoRaw()).has(v.de)) guardaMemo('e:' + v.de, { x: v.dx === 0 ? 0 : null });   // si borras tu versión, vuelve la de la ley
   const orig = tipo === 'b' && TABLAS.some(t => t.id === id);
   avisa(orig ? 'Has vuelto a la tabla original. Tu versión está en la papelera.' : PAPN[tipo] + (tipo === 'o' ? ' quitado' : tipo === 'p' ? ' borrado' : ' borrada') + '. Está en la papelera.', () => { recupera(tipo, id); refresca(); });
 }
@@ -1220,7 +1222,15 @@ function cierraSes() { quitaSes(); renderHoy(); window.scrollTo(0, 0); }
 const estadoDe = x => (x.tipo === 'tj' ? getTarjetas().find(k => k.id === x.key) : stEj(memoRaw(), x.key));
 const cuando = s => { const d = Math.round((new Date(s + 'T12:00:00') - new Date(hoyISO() + 'T12:00:00')) / 864e5); return d <= 0 ? 'hoy' : d === 1 ? 'mañana' : 'en ' + d + ' días'; };
 const NOTAS = [['n', 'No lo sé', 'me-no'], ['d', 'Con dudas', 'me-du'], ['s', 'Lo sé', 'me-si']];
+function activaLey() {                                             // ya respondido: la norma y el artículo del encabezado pasan a ser enlace
+  const s = $('me-ses').querySelector('span.me-ley'); if (!s) return;
+  const z = zDe(s.dataset.n), art = s.dataset.art, ap = s.dataset.ap, a = el('a', 'me-ley', s.textContent);
+  a.href = urlBoe(z, art.replace(/\s+/g, '')); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Abrir el artículo ' + art;
+  a.addEventListener('click', ev => { if (ART_TXT.has(z.n)) { ev.preventDefault(); abreArticulo(z, art, a, ap ? { ap: ap, letra: '' } : null); } });
+  s.replaceWith(a);
+}
 function notas(x, sug) {
+  activaLey();
   if (x.pis && sug !== 'n') sug = 'd'; const ya = ses.h[ses.i]; const cp = $('me-ses').querySelector('.mp-pis'); if (cp) cp.fin();   // con pista no cuenta como sabido del todo
                                              // las tres respuestas, con cuándo volverá según cada una
   const st = ya ? ya.ant : estadoDe(x) || {}, w = el('div', 'me-notas'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', '¿Lo sabías?');
@@ -1244,11 +1254,12 @@ function pintaSes() {
   const ant = boton('mini', '‹ Anterior', () => { ses.i--; pintaSes(); }), ya = ses.h[ses.i]; ant.disabled = !ses.i;
   top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), ant, boton('mini', ya ? 'Siguiente ›' : 'Saltar ›', () => { ses.i++; pintaSes(); }));
   const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra); if (ya) m.append(el('p', 'mp-ya-r', 'Ya contestaste «' + NOTAS.find(n => n[0] === ya.v)[1] + '». Si contestas otra vez, cuenta la nueva.')); const pis = cajaPistas(x); m.append(c, pis, pie);
-  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); if (pis.bombilla && !ses.h[ses.i]) { c.classList.add('con-bombilla'); c.append(pis.bombilla); } c.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); if (pis.bombilla && !ses.h[ses.i]) { c.classList.add('con-bombilla'); c.append(pis.bombilla); } if (ses.h[ses.i]) activaLey(); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 function cabEj(x, txt) {                                            // norma y artículo, con acceso al texto completo
   if (x.e.propio) { const h = el('div', 'me-cab'); h.append(el('span', '', x.e.tema && _temario.byId[x.e.tema] ? temaLabel(x.e.tema) : 'Material tuyo'), el('span', 'me-tipo', txt)); return h; }
-  const h = el('div', 'me-cab'), z = zDe(x.e.n); h.append(el('span', '', z.corto + ', art. ' + x.e.art + (x.e.ap ? '.' + x.e.ap : ''))); h.append(el('span', 'me-tipo', txt)); return h;
+  const h = el('div', 'me-cab'), z = zDe(x.e.n); const a = el('span', 'me-ley', z.corto + ', art. ' + x.e.art + (x.e.ap ? '.' + x.e.ap : '')); a.dataset.n = z.n; a.dataset.art = x.e.art; a.dataset.ap = x.e.ap || '';
+  h.append(a, el('span', 'me-tipo', txt)); return h;
 }
 const verArt = x => { const b = boton('mini', 'Ver el artículo', () => abreArticulo(zDe(x.e.n), x.e.art, b, x.e.ap ? { ap: x.e.ap, letra: '' } : null)); return b; };
 /* botones de cada ejercicio: ver la ley, elegir los huecos y editar el texto, todo sin salir de la práctica */
@@ -1271,14 +1282,14 @@ function editaSes(x) {
   const tx = campo(tabla ? 'Tabla: columnas separadas por |' : x.tipo === 'lista' ? 'Un elemento por línea' : 'Texto. Lo que va entre [[ ]] se tapa', el('textarea')); tx.rows = 8;
   if (ley) {
     const nom = e.tipo === 'lista' && e.lead ? e.lead : artT(e) || 'Artículo ' + e.art;
-    ti.value = nom.slice(0, 110) + ' (art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')';
+    ti.value = tituloLey(nom) + ' (art. ' + e.art + (e.ap ? '.' + e.ap : '') + ' ' + zDe(e.n).corto + ')';
     tx.value = e.tipo === 'lista' ? e.items.map(i => i.l + (/\d/.test(i.l) ? '. ' : ') ') + i.t.replace(/\n/g, ' ')).join('\n') : textoCon(e, e.tipo === 'huecos' ? huecosDe(e, st) : []);
   } else { ti.value = e.ti; tx.value = e.x; }
   if (!tabla && x.tipo !== 'lista') f.append(boton('btn small ghost', 'Tapar lo seleccionado', () => { const a = tx.selectionStart, q = tx.value.slice(a, tx.selectionEnd).trim(); if (!q) { msg.textContent = 'Selecciona antes en el texto lo que quieras tapar.'; tx.focus(); return; } msg.textContent = ''; const i = tx.value.indexOf(q, a); tx.setRangeText('[[' + q.replace(/\[\[|\]\]/g, '') + ']]', i, i + q.length, 'end'); tx.focus(); }));
   const pi = campo('Pistas: una por línea, hasta tres', el('textarea')); pi.rows = 3; pi.value = (tabla ? e.pi || st.pi || [] : pistasPropias(x, st)).join('\n');
   const msg = el('p', 'bib-msg'); msg.setAttribute('role', 'alert'); const ac = el('div', 'tj-fila'), g = el('button', 'btn small', 'Guardar'); g.type = 'submit';
   ac.append(g, boton('btn small ghost', 'Cancelar', () => pintaSes())); f.append(msg, ac);
-  if (ley) f.append(el('p', 'fine', 'Se guarda tu versión; la que sale de la ley queda desmarcada.'));
+  if (ley) f.append(el('p', 'fine', 'Tu versión sustituye a la que sale de la ley. Si la borras, vuelve la original.'));
   f.addEventListener('submit', ev => {
     ev.preventDefault(); const t = ti.value.trim(), v = tx.value.trim(), p = limpiaPi(pi.value.split('\n'));
     if (tabla) {

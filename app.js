@@ -659,9 +659,10 @@ function guardaMemo(k, parche) { const raw = memoRaw(), a = raw[k] && !raw[k].de
 const getObjetivos = () => Object.entries(vivos(memoRaw())).filter(([k]) => k.startsWith('o:')).map(([k, v]) => ({ ...v, id: k.slice(2) })).filter(o => Array.isArray(o.arts) && (!o.n || NORMAS.some(z => z.n === o.n))).sort((a, b) => (a.cr || 0) - (b.cr || 0));
 function setObjetivo(id, d) { id = id || nowT().toString(36) + Math.random().toString(36).slice(2, 5); const a = memoRaw()['o:' + id]; guardaMemo('o:' + id, { ...d, cr: (a && a.cr) || nowT() }); return id; }
 function delObjetivo(id) { const raw = memoRaw(); raw['o:' + id] = { del: true, t: nowT() }; jset(localStorage, LS.memo, raw); scheduleSync(); }   // el progreso de los ejercicios se conserva por si vuelves a añadirlos
+const sustituidos = raw => new Set(Object.entries(vivos(raw)).filter(([k, v]) => k.startsWith('p:') && v.de).map(([, v]) => v.de));   // ejercicios de la ley que ya tienen tu versión
 function memoPend() {                                               // ejercicios que tocan hoy de los artículos que sigues memorizando
-  const arts = new Set(), raw = memoRaw(), T = { L: 'lista', H: 'huecos', B: 'hoja' }, h = hoyISO(); getObjetivos().forEach(o => o.arts.forEach(a => Object.keys(T).forEach(t => { if (!(o.no || []).includes(T[t]) && (t !== 'B' || o.hoja)) arts.add(o.n + ':' + a + ':' + t); })));
-  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && (k.startsWith('e:tabla:') || (k.startsWith('e:propio:') ? raw['p:' + k.slice(9, -2)] && !raw['p:' + k.slice(9, -2)].del : false) || arts.has(k.slice(2, k.lastIndexOf(':') + 2)))).length;
+  const arts = new Set(), raw = memoRaw(), sus = sustituidos(raw), T = { L: 'lista', H: 'huecos', B: 'hoja' }, h = hoyISO(); getObjetivos().forEach(o => o.arts.forEach(a => Object.keys(T).forEach(t => { if (!(o.no || []).includes(T[t]) && (t !== 'B' || o.hoja)) arts.add(o.n + ':' + a + ':' + t); })));
+  return Object.entries(vivos(memoRaw())).filter(([k, v]) => k.startsWith('e:') && v.s && v.s <= h && v.x !== 1 && !sus.has(k.slice(2)) && (k.startsWith('e:tabla:') || (k.startsWith('e:propio:') ? raw['p:' + k.slice(9, -2)] && !raw['p:' + k.slice(9, -2)].del : false) || arts.has(k.slice(2, k.lastIndexOf(':') + 2)))).length;
 }
 
 const esDificil = k => !!k.d;
@@ -1145,6 +1146,37 @@ function crearRefresco() {
   b.addEventListener('click', () => refrescarTodo(b));
   return b;
 }
+/* menú lateral: se pliega dejando logo e iconos, y su borde se arrastra para ensancharlo o estrecharlo. Es de cada dispositivo, no se sincroniza. */
+const RAIL = { clave: 'ma2_rail', min: 190, max: 360, corte: 160 };
+const ICO_RAIL = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="M9.5 4.5v15"/></svg>';
+function montarPlegado(rail) {
+  const raiz = document.documentElement; let est = {};
+  try { est = JSON.parse(localStorage.getItem(RAIL.clave)) || {}; } catch (e) { est = {}; }
+  const b = el('button', 'rail-toggle'); b.type = 'button'; b.insertAdjacentHTML('beforeend', ICO_RAIL); rail.querySelector('.brand').after(b);
+  const asa = el('div', 'rail-asa'); asa.tabIndex = 0; asa.setAttribute('role', 'separator'); asa.setAttribute('aria-orientation', 'vertical'); asa.setAttribute('aria-label', 'Ancho del menú'); asa.title = 'Arrastra para cambiar el ancho'; rail.append(asa);
+  const pinta = () => {
+    raiz.classList.toggle('rail-mini', !!est.m);
+    if (!est.m && est.w) raiz.style.setProperty('--rail', Math.min(RAIL.max, Math.max(RAIL.min, est.w)) + 'px'); else raiz.style.removeProperty('--rail');
+    const t = est.m ? 'Desplegar menú' : 'Plegar menú'; b.title = t; b.setAttribute('aria-label', t);
+    rail.querySelectorAll('.nav-i').forEach(n => { if (!n.dataset.t) n.dataset.t = n.title; n.title = est.m ? n.querySelector('span').textContent : n.dataset.t; });
+  };
+  const guarda = () => { try { localStorage.setItem(RAIL.clave, JSON.stringify(est)); } catch (e) { /* sin espacio */ } };
+  const ancho = x => { est = x < RAIL.corte ? { m: true } : { m: false, w: Math.round(Math.min(RAIL.max, Math.max(RAIL.min, x))) }; pinta(); };
+  b.addEventListener('click', () => {                               // plegar o desplegar devuelve el ancho por defecto
+    const cambia = () => { est = { m: !est.m }; pinta(); };
+    const deshaz = () => { const antes = est; return () => { est = antes; pinta(); }; };
+    if (window.alPlegarMenu) window.alPlegarMenu(cambia, deshaz()); else cambia();
+    guarda();
+  });
+  asa.addEventListener('pointerdown', e => {
+    e.preventDefault(); asa.setPointerCapture(e.pointerId); raiz.classList.add('rail-arrastra');
+    const mueve = ev => ancho(ev.clientX);
+    const fin = () => { raiz.classList.remove('rail-arrastra'); asa.removeEventListener('pointermove', mueve); asa.removeEventListener('pointerup', fin); asa.removeEventListener('pointercancel', fin); guarda(); dispatchEvent(new Event('resize')); };
+    asa.addEventListener('pointermove', mueve); asa.addEventListener('pointerup', fin); asa.addEventListener('pointercancel', fin);
+  });
+  asa.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); ancho(rail.offsetWidth + (e.key === 'ArrowLeft' ? -16 : 16) + (est.m && e.key === 'ArrowRight' ? 100 : 0)); guarda(); });
+  pinta(); requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.add('rail-lista')));
+}
 function montarShell() {
   const wrap = document.querySelector('.wrap');
   if (!wrap || document.querySelector('.rail')) return;
@@ -1175,6 +1207,7 @@ function montarShell() {
   const tab = el('nav', 'tabbar'); tab.setAttribute('aria-label', 'Secciones');
   NAV.forEach(([id, txt, href]) => tab.append(enlace(id, txt, href, 'tab-i')));
   wrap.before(main); main.append(top, wrap); document.body.prepend(rail); document.body.append(tab);
+  montarPlegado(rail);
   document.querySelectorAll('[data-tema-ctl]').forEach(mountThemeControl);
 }
 // aviso arriba de cada página cuando este dispositivo no tiene el token (o GitHub lo rechaza)

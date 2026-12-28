@@ -2,12 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261289"></script>
+<script src="puerta.js?v=20261290"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Visor - Mi Academia</title>
 <script>try{var t=JSON.parse(localStorage.getItem('ma2_prefs')||'{}').tema;if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch(e){}</script>
-<script>try{if(JSON.parse(localStorage.getItem('ma2_prefs')||'{}').visorRail)document.documentElement.classList.add('sin-rail')}catch(e){}</script>
 <meta name="theme-color" content="#E9ECF4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A0F1E" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261289">
+<link rel="stylesheet" href="style.css?v=20261290">
 <style>
 .vis-diag{margin:.8rem 0 0;padding:.6rem .75rem;border-radius:10px;background:var(--sel-bg);color:var(--tinta);font:.72rem/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:left;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .vis-diag b{display:block;margin:0 0 .3rem;font:700 .78rem/1.3 var(--sans)}
@@ -36,7 +35,6 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
 <div class="wrap">
   <div class="vis-barra" role="toolbar" aria-label="Controles del visor">
     <a class="btn small ghost" href="biblioteca.html#material" data-atras>← Biblioteca</a>
-    <button type="button" class="btn small ghost vis-rail" id="v-rail"></button>
     <h1 class="vis-t" id="v-titulo">Documento</h1>
     <button type="button" class="btn small" id="v-desc" disabled>Descargar</button>
     <button type="button" class="btn small ghost" id="v-buscar" aria-expanded="false" aria-controls="v-busca" disabled>Buscar</button>
@@ -87,8 +85,8 @@ window.addEventListener('unhandledrejection', function (e) { var r = e.reason; w
   <noscript><p class="vis-msg">Este visor necesita JavaScript.</p></noscript>
   <script nomodule>document.getElementById('v-msg').textContent = 'Este navegador es demasiado antiguo para el visor. Vuelve a la Biblioteca y usa «Descargar».';</script>
 </div>
-<script src="app.js?v=20261289"></script>
-<script src="biblioteca.js?v=20261289"></script>
+<script src="app.js?v=20261290"></script>
+<script src="biblioteca.js?v=20261290"></script>
 <script type="module">
 const VIS = { clave: 'ma2_visor', ancho: 900, min: .5, max: 3, paso: .25, maxPx: 16e6 };
 const id = new URLSearchParams(location.search).get('id') || '';
@@ -376,32 +374,25 @@ $('v-pag').addEventListener('change', () => irAPagina(+$('v-pag').value));
 $('v-pag').addEventListener('keydown', e => { if (e.key === 'Enter') { irAPagina(+$('v-pag').value); $('v-pag').blur(); } });
 let tR = 0, ancho0 = innerWidth;
 addEventListener('resize', () => { if (!n || innerWidth === ancho0) return; ancho0 = innerWidth; clearTimeout(tR); tR = setTimeout(() => { const i = paginaActual(); aplicaZoom({ i, f: 0 }); }, 250); });
-{                                                                 // menú lateral (solo en pantallas grandes): el icono junto a la marca lo oculta y el de esta barra lo vuelve a mostrar
-  const raiz = document.documentElement, rail = document.querySelector('.rail');
-  const ICONO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3.2"/><path d="M9.5 4.5v15"/><path d="M5.2 4.5h4.3v15H5.2A2.2 2.2 0 0 1 3 17.3V6.7a2.2 2.2 0 0 1 2.2-2.2z" fill="currentColor" stroke="none" opacity=".4"/></svg>';
-  const cierra = el('button', 'rail-toggle'); cierra.type = 'button'; cierra.insertAdjacentHTML('beforeend', ICONO); if (rail) rail.append(cierra);
-  const abre = $('v-rail'); abre.insertAdjacentHTML('afterbegin', ICONO);
-  const pinta = () => { const o = raiz.classList.contains('sin-rail'), t = o ? 'Mostrar menú' : 'Ocultar menú'; [cierra, abre].forEach(b => { b.title = t; b.setAttribute('aria-label', t); }); };
-  let anim = 0;
-  const alterna = () => {
-    const ajustada = !!n && Math.abs(z - zAncho()) < .01;
-    const i = n ? paginaActual() : 0, p = pags[i], r = p ? p.div.getBoundingClientRect() : null, f = r ? Math.max(0, (ancla() - r.top) / (p.h || 1)) : 0;
-    raiz.classList.add('sin-anim'); raiz.classList.toggle('sin-rail');   // mide el ancho que va a quedar, sin animar y sin que se llegue a pintar
-    const wFin = $('v-doc').clientWidth; raiz.classList.toggle('sin-rail'); void raiz.offsetWidth; raiz.classList.remove('sin-anim');
-    const o = raiz.classList.toggle('sin-rail'); setPref('visorRail', o); pinta();
-    if (!n) return;
+{                                                                 // al plegar o desplegar el menú, las hojas cambian de tamaño a la vez sin perder el sitio
+  const raiz = document.documentElement; let anim = 0;
+  window.alPlegarMenu = (cambia, deshaz) => {
+    if (!n) return cambia();
+    const ajustada = Math.abs(z - zAncho()) < .01;
+    const i = paginaActual(), p = pags[i], r = p ? p.div.getBoundingClientRect() : null, f = r ? Math.max(0, (ancla() - r.top) / (p.h || 1)) : 0;
+    raiz.classList.remove('rail-lista'); cambia();                  // mide el ancho que va a quedar, sin animar y sin que se llegue a pintar
+    const wFin = $('v-doc').clientWidth; deshaz(); void raiz.offsetWidth; raiz.classList.add('rail-lista'); void raiz.offsetWidth; cambia();
     if (ajustada) z = Math.min(VIS.max, wFin / Math.min(wFin, VIS.ancho));
     cancelAnimationFrame(anim); raiz.classList.add('anim-hoja');
-    aplicaZoom(null, true, wFin);                                  // las hojas crecen a la vez que el menú se desliza; las páginas pintadas se estiran y se afinan al terminar, sin pasar por blanco
+    aplicaZoom(null, true, wFin);
     const t0 = performance.now();
-    const sigue = t => {                                           // mantiene en su sitio lo que se estaba leyendo mientras cambia el tamaño
+    const sigue = t => {
       const pg = pags[i], rr = pg.div.getBoundingClientRect(), y = rr.top + scrollY - barra.offsetHeight - 8 + f * rr.height;
       if (Math.abs(y - scrollY) > .5) window.scrollTo(window.scrollX, y);
       if (t - t0 < 380) anim = requestAnimationFrame(sigue); else raiz.classList.remove('anim-hoja');
     };
     anim = requestAnimationFrame(sigue);
   };
-  [cierra, abre].forEach(b => b.addEventListener('click', alterna)); pinta();
 }
 /* ---- audio: reproductor propio (el archivo sale de la copia del dispositivo, así que también suena sin conexión) ---- */
 const tFmt = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
@@ -623,6 +614,6 @@ async function abreImagen() {
 
 abrir().catch(e => falla('abrir el visor', e, 'Ha ocurrido un error inesperado en el visor.'));
 </script>
-<script src="temporizador.js?v=20261289"></script>
+<script src="temporizador.js?v=20261290"></script>
 </body>
 </html>
