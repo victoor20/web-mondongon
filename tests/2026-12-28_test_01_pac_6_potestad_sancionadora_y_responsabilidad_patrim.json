@@ -1,0 +1,398 @@
+{
+  "titulo": "Test 01 — PAC 6: Potestad sancionadora y responsabilidad patrimonial",
+  "tema": "III-6",
+  "fecha": "2026-12-28",
+  "preguntas": [
+    {
+      "ref": "Ley 39/2015, artículo 63.1",
+      "q": "De acuerdo con el artículo 63 de la Ley 39/2015, ¿cuál de las siguientes afirmaciones es correcta?",
+      "opciones": [
+        "Los procedimientos sancionadores pueden iniciarse a solicitud del perjudicado cuando exista una infracción administrativa.",
+        "Los procedimientos sancionadores se iniciarán siempre de oficio, pudiendo encomendarse la instrucción y la sanción al mismo órgano si se garantiza su imparcialidad.",
+        "Los procedimientos sancionadores se iniciarán siempre de oficio por acuerdo del órgano competente, encomendándose la fase instructora y la sancionadora a órganos distintos.",
+        "Los procedimientos sancionadores deberán iniciarse por el órgano competente para sancionar, sin excepción."
+      ],
+      "correcta": 2,
+      "explicacion": "El procedimiento sancionador se inicia siempre de oficio por acuerdo del órgano competente. Las fases instructora y sancionadora se encomiendan a órganos distintos.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 67.1",
+      "q": "Una persona sufre lesiones físicas como consecuencia del funcionamiento de un servicio público. Conforme al artículo 67.1 de la Ley 39/2015, ¿cuándo comienza a computarse el plazo de prescripción de su derecho a reclamar?",
+      "opciones": [
+        "Desde la producción del daño, independientemente de su evolución posterior.",
+        "Desde la curación o la determinación del alcance de las secuelas.",
+        "Desde la fecha de presentación del primer informe médico.",
+        "Desde el día siguiente a aquel en que la Administración tenga conocimiento de las lesiones."
+      ],
+      "correcta": 1,
+      "explicacion": "En daños de carácter físico o psíquico a las personas, el plazo de un año empieza a computarse desde la curación o la determinación del alcance de las secuelas.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 25.1 y 25.2",
+      "q": "Según el principio de legalidad regulado en el artículo 25 de la Ley 40/2015, señale la afirmación correcta.",
+      "opciones": [
+        "Tanto el reconocimiento de la potestad sancionadora como la atribución de su ejercicio podrán establecerse reglamentariamente.",
+        "El reconocimiento de la potestad sancionadora y la atribución de su ejercicio deberán realizarse exclusivamente mediante norma con rango de ley.",
+        "El reconocimiento podrá realizarse mediante disposición reglamentaria, pero su ejercicio requerirá atribución mediante ley.",
+        "La potestad sancionadora deberá estar expresamente reconocida por norma con rango de ley y su ejercicio atribuido al órgano mediante disposición de rango legal o reglamentario."
+      ],
+      "correcta": 3,
+      "explicacion": "El reconocimiento requiere norma con rango de ley; la atribución expresa del ejercicio a un órgano puede hacerse por disposición de rango legal o reglamentario.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 81.2",
+      "q": "En un procedimiento de responsabilidad patrimonial de la AGE se reclama una indemnización de exactamente 50.000 euros. Según el artículo 81.2 de la Ley 39/2015, ¿qué procede?",
+      "opciones": [
+        "Solicitar facultativamente dictamen del Consejo de Estado, que deberá emitirse en dos meses.",
+        "Solicitar preceptivamente dictamen del Consejo de Estado, que se emitirá en dos meses.",
+        "Solicitar dictamen preceptivo y necesariamente favorable del Consejo de Estado, que se emitirá en un mes.",
+        "Solicitar preceptivamente dictamen del Consejo de Estado únicamente si la indemnización finalmente propuesta supera los 50.000 euros."
+      ],
+      "correcta": 1,
+      "explicacion": "El dictamen es preceptivo cuando la cuantía reclamada sea igual o superior a 50.000 euros en este supuesto. Se emite en dos meses; el artículo no exige que sea favorable.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 90.2",
+      "q": "Si el órgano competente para resolver un procedimiento sancionador aprecia que la infracción o la sanción revisten mayor gravedad que la determinada en la propuesta de resolución, ¿qué deberá hacer?",
+      "opciones": [
+        "Notificarlo al inculpado para que aporte alegaciones en el plazo de quince días.",
+        "Devolver el expediente al órgano instructor para formular una nueva propuesta en el plazo de diez días.",
+        "Conceder al inculpado un plazo de audiencia de entre diez y quince días, sin otra especialidad.",
+        "Resolver directamente si no se modifican los hechos determinados durante el procedimiento."
+      ],
+      "correcta": 0,
+      "explicacion": "Debe notificarse al inculpado para que pueda aportar alegaciones durante quince días. No procede sustituir este trámite por una devolución obligatoria al instructor.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 32.2",
+      "q": "Según el artículo 32.2 de la Ley 40/2015, el daño alegado en materia de responsabilidad patrimonial deberá ser, en todo caso:",
+      "opciones": [
+        "Efectivo, cuantificable económicamente e individualizado exclusivamente respecto de una persona física.",
+        "Real, antijurídico y directamente imputable al funcionamiento anormal del servicio público.",
+        "Efectivo, evaluable económicamente e individualizado con relación a una persona o grupo de personas.",
+        "Efectivo, evaluable económicamente y derivado necesariamente de un funcionamiento anormal de los servicios públicos."
+      ],
+      "correcta": 2,
+      "explicacion": "Los tres requisitos del daño son efectivo, evaluable económicamente e individualizado con relación a una persona o grupo de personas (EEI).",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 30.1",
+      "q": "En defecto de plazos específicos establecidos por las leyes, ¿cuáles son los plazos de prescripción de las infracciones leves y de las sanciones impuestas por faltas leves, respectivamente?",
+      "opciones": [
+        "Un año y seis meses.",
+        "Seis meses y un año.",
+        "Seis meses en ambos casos.",
+        "Un año en ambos casos."
+      ],
+      "correcta": 1,
+      "explicacion": "En defecto de plazos legales específicos, las infracciones leves prescriben a los seis meses y las sanciones por faltas leves al año.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 96.4 y 96.5",
+      "q": "Señale la afirmación correcta respecto a la tramitación simplificada regulada en el artículo 96 de la Ley 39/2015.",
+      "opciones": [
+        "En el procedimiento sancionador corresponde al órgano competente para tramitarlo decidir si la infracción puede calificarse como leve.",
+        "En responsabilidad patrimonial basta con que resulte inequívoca la relación de causalidad, aunque no se conozca la valoración del daño.",
+        "En los procedimientos sancionadores por infracciones leves, el interesado podrá oponerse expresamente a la tramitación simplificada.",
+        "En responsabilidad patrimonial, el órgano competente para tramitar el procedimiento podrá acordar de oficio su tramitación simplificada cuando concurran los requisitos específicos legalmente previstos."
+      ],
+      "correcta": 3,
+      "explicacion": "En RP, el órgano competente para tramitar puede acordar de oficio la suspensión del procedimiento general y el inicio del simplificado cuando sean inequívocos la causalidad, la valoración del daño y el cálculo de la cuantía. En PS la competencia corresponde al órgano competente para iniciar y no cabe oposición expresa.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 64.3",
+      "q": "Al dictarse el acuerdo de iniciación de un procedimiento sancionador no existen elementos suficientes para realizar la calificación inicial de los hechos. ¿Qué posibilidad contempla el artículo 64.3 de la Ley 39/2015?",
+      "opciones": [
+        "Excepcionalmente, realizar posteriormente dicha calificación mediante un pliego de cargos que deberá notificarse a los interesados.",
+        "Suspender obligatoriamente el procedimiento hasta disponer de elementos suficientes para efectuar la calificación.",
+        "Elaborar un pliego de cargos en el plazo máximo de un mes desde la incoación.",
+        "Archivar las actuaciones e iniciar un nuevo procedimiento sancionador cuando se disponga de elementos suficientes."
+      ],
+      "correcta": 0,
+      "explicacion": "Excepcionalmente se podrá realizar la calificación inicial en una fase posterior mediante un pliego de cargos, que debe notificarse a los interesados. El artículo no fija un plazo de un mes.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 36.2",
+      "q": "Una Administración ha indemnizado a un particular por los daños causados por uno de sus empleados públicos. Se acredita que existió negligencia grave. Según el artículo 36 de la Ley 40/2015, ¿cómo deberá actuar la Administración?",
+      "opciones": [
+        "Podrá exigir voluntariamente la responsabilidad del empleado, sin necesidad de instruir otro procedimiento.",
+        "Deberá exigir directamente al particular que reclame al empleado público la cuantía indemnizada.",
+        "Exigirá de oficio, en vía administrativa y previa instrucción del procedimiento correspondiente, la responsabilidad del empleado.",
+        "Exigirá responsabilidad exclusivamente en vía judicial, una vez firme la resolución indemnizatoria."
+      ],
+      "correcta": 2,
+      "explicacion": "Una vez indemnizados los lesionados, la Administración exigirá de oficio en vía administrativa la responsabilidad de sus autoridades y personal por dolo, o culpa o negligencia graves, previa instrucción del procedimiento.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 85.3",
+      "q": "En un procedimiento sancionador cuya única sanción propuesta es pecuniaria, el infractor reconoce su responsabilidad y realiza el pago voluntario antes de la resolución. Conforme al artículo 85.3 de la Ley 39/2015:",
+      "opciones": [
+        "El órgano competente podrá aplicar una reducción del 20 % por ambos motivos conjuntamente.",
+        "El órgano competente aplicará una reducción fija del 20 % por cada motivo, sin posibilidad de incremento reglamentario.",
+        "Las reducciones serán alternativas, debiendo el interesado elegir la que le resulte más favorable.",
+        "El órgano competente aplicará reducciones de al menos el 20 % por cada motivo, acumulables entre sí, condicionadas al desistimiento o renuncia de acciones o recursos en vía administrativa contra la sanción."
+      ],
+      "correcta": 3,
+      "explicacion": "Las reducciones son de al menos el 20 % cada una, acumulables y susceptibles de incremento reglamentario. Deben determinarse en la notificación de inicio y su efectividad exige desistir o renunciar a acciones o recursos administrativos contra la sanción.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 33.2",
+      "q": "Dos Administraciones Públicas intervienen en la producción de un daño, sin existir una fórmula conjunta de actuación. ¿Cómo se determina su responsabilidad según el artículo 33.2 de la Ley 40/2015?",
+      "opciones": [
+        "Será solidaria necesariamente, con independencia de la intervención de cada Administración.",
+        "Se fijará para cada Administración atendiendo a los criterios legalmente establecidos y será solidaria cuando no sea posible dicha determinación.",
+        "Se atribuirá exclusivamente a la Administración con mayor participación en la financiación del servicio.",
+        "Se distribuirá siempre en proporción a la aportación económica de cada Administración."
+      ],
+      "correcta": 1,
+      "explicacion": "En otros supuestos de concurrencia la responsabilidad se determina para cada Administración atendiendo a competencia, interés público tutelado e intensidad de la intervención. Si no puede determinarse, será solidaria.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 30.3",
+      "q": "Se interpone recurso de alzada contra una resolución sancionadora y se produce su desestimación presunta. Conforme al artículo 30.3 de la Ley 40/2015, ¿cuándo comienza a computarse la prescripción de la sanción?",
+      "opciones": [
+        "Desde el día en que se dictó la resolución sancionadora.",
+        "Desde el día siguiente al de la interposición del recurso de alzada.",
+        "Desde el día siguiente a aquel en que finalice el plazo legalmente previsto para resolver el recurso de alzada.",
+        "Desde el día en que finalice el plazo legalmente previsto para resolver el recurso de alzada."
+      ],
+      "correcta": 2,
+      "explicacion": "En caso de desestimación presunta de alzada contra la resolución sancionadora, la prescripción comienza el día siguiente al de finalización del plazo legal para resolver dicho recurso.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 65.2",
+      "q": "En un procedimiento de responsabilidad patrimonial iniciado de oficio, los particulares presuntamente lesionados no se personan dentro del plazo concedido. ¿Qué consecuencia establece el artículo 65.2 de la Ley 39/2015?",
+      "opciones": [
+        "El procedimiento iniciado se instruirá igualmente.",
+        "Se producirá la caducidad del procedimiento por falta de actuación del interesado.",
+        "La Administración deberá conceder un nuevo plazo de diez días antes de continuar la instrucción.",
+        "Se entenderá que los particulares renuncian a su derecho a la indemnización y se archivarán las actuaciones."
+      ],
+      "correcta": 0,
+      "explicacion": "El procedimiento iniciado se instruirá aunque los particulares presuntamente lesionados no se personen en el plazo establecido de diez días.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 32.8",
+      "q": "Cuando el Tribunal Constitucional declara, a instancia de parte interesada, la existencia de funcionamiento anormal en la tramitación de recursos de amparo o cuestiones de inconstitucionalidad, ¿quién fija el importe de la indemnización y quién tramita el procedimiento?",
+      "opciones": [
+        "El Tribunal Constitucional fija el importe y el Ministerio de Justicia tramita el procedimiento.",
+        "El Consejo de Ministros fija el importe y el Ministerio de Justicia tramita el procedimiento, con audiencia al Consejo de Estado.",
+        "El Ministerio de Justicia fija el importe y el Consejo de Estado tramita el procedimiento.",
+        "El Consejo de Ministros fija el importe y el Consejo General del Poder Judicial tramita el procedimiento."
+      ],
+      "correcta": 1,
+      "explicacion": "El Tribunal Constitucional declara el funcionamiento anormal, el Ministerio de Justicia tramita, el Consejo de Estado recibe audiencia y el Consejo de Ministros fija el importe.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 64.2.f",
+      "q": "¿En qué circunstancia podrá considerarse el acuerdo de iniciación de un procedimiento sancionador como propuesta de resolución?",
+      "opciones": [
+        "Cuando el presunto responsable no efectúe alegaciones, con independencia del contenido del acuerdo de iniciación.",
+        "Cuando el interesado reconozca su responsabilidad y el órgano instructor acuerde finalizar el procedimiento.",
+        "Cuando no se formulen alegaciones y el acuerdo contenga únicamente una descripción de los hechos imputados.",
+        "Cuando no se efectúen alegaciones en el plazo previsto sobre su contenido y el acuerdo contenga un pronunciamiento preciso acerca de la responsabilidad imputada."
+      ],
+      "correcta": 3,
+      "explicacion": "Deben concurrir la falta de alegaciones en el plazo previsto y un pronunciamiento preciso acerca de la responsabilidad imputada. La ausencia de alegaciones por sí sola no basta.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 26.2",
+      "q": "Una nueva disposición sancionadora resulta más favorable al infractor que la vigente en el momento de cometerse los hechos. ¿Cuál es el alcance del efecto retroactivo según el artículo 26.2 de la Ley 40/2015?",
+      "opciones": [
+        "Comprende la tipificación, la sanción y sus plazos de prescripción, incluso respecto de sanciones pendientes de cumplimiento.",
+        "Comprende únicamente la sanción y la tipificación, pero no los plazos de prescripción.",
+        "Comprende la tipificación, la sanción y la prescripción, salvo respecto de sanciones pendientes de cumplimiento.",
+        "Únicamente podrá aplicarse a procedimientos sancionadores en los que todavía no haya recaído resolución."
+      ],
+      "correcta": 0,
+      "explicacion": "La retroactividad favorable comprende la tipificación, la sanción y sus plazos de prescripción, incluso las sanciones pendientes de cumplimiento al entrar en vigor la nueva disposición.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 81.3",
+      "q": "En una reclamación de responsabilidad patrimonial del Estado por funcionamiento anormal de la Administración de Justicia, ¿qué establece el artículo 81.3 de la Ley 39/2015?",
+      "opciones": [
+        "Será preceptivo un informe del Consejo de Estado y podrá suspenderse la resolución durante un máximo de tres meses.",
+        "Será facultativo el informe del Consejo General del Poder Judicial, que deberá emitirse en dos meses.",
+        "Será preceptivo el informe del Consejo General del Poder Judicial, con un plazo máximo de dos meses para su emisión, quedando suspendido el plazo para resolver entre su solicitud y recepción por un máximo de dos meses.",
+        "Será preceptivo el informe del Consejo General del Poder Judicial, sin que su solicitud afecte al plazo máximo para resolver."
+      ],
+      "correcta": 2,
+      "explicacion": "El informe del CGPJ es preceptivo y se evacúa en un máximo de dos meses. El plazo para dictar resolución queda suspendido entre su solicitud y recepción, sin exceder dos meses.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 90.3",
+      "q": "¿Cuándo será ejecutiva la resolución que ponga fin al procedimiento sancionador, conforme al artículo 90.3 de la Ley 39/2015?",
+      "opciones": [
+        "En el momento de ser dictada por el órgano competente, salvo suspensión acordada de oficio.",
+        "Cuando ponga fin a la vía administrativa, aunque pueda interponerse recurso potestativo de reposición.",
+        "Cuando no quepa contra ella ningún recurso, ni ordinario ni extraordinario, en vía administrativa o judicial.",
+        "Cuando no quepa contra ella ningún recurso ordinario en vía administrativa."
+      ],
+      "correcta": 3,
+      "explicacion": "La resolución sancionadora será ejecutiva cuando no quepa contra ella ningún recurso ordinario en vía administrativa. No se exige la imposibilidad de recurrir judicialmente ni de interponer un recurso extraordinario.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 32.3",
+      "q": "En relación con la responsabilidad patrimonial derivada de actos legislativos de naturaleza no expropiatoria, el artículo 32.3 de la Ley 40/2015 establece que:",
+      "opciones": [
+        "Podrá reconocerse indemnización por lesiones en bienes y derechos que los particulares no tengan el deber jurídico de soportar, cuando así se establezca en los propios actos legislativos y en los términos que especifiquen.",
+        "La indemnización procederá automáticamente siempre que el acto legislativo produzca un perjuicio económico efectivo.",
+        "La indemnización únicamente procederá cuando el acto legislativo haya sido declarado inconstitucional mediante sentencia firme.",
+        "Será suficiente que el daño resulte individualizado y evaluable económicamente, aunque exista el deber jurídico de soportarlo."
+      ],
+      "correcta": 0,
+      "explicacion": "La indemnización exige que los particulares no tengan el deber jurídico de soportar la lesión y que esté prevista en los propios actos legislativos no expropiatorios, conforme a sus términos.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 91.3",
+      "q": "Transcurren seis meses desde la iniciación de un procedimiento de responsabilidad patrimonial sin haberse notificado resolución expresa ni formalizado acuerdo alguno. ¿Qué efecto establece el artículo 91.3 de la Ley 39/2015?",
+      "opciones": [
+        "Se produce necesariamente la caducidad del procedimiento.",
+        "Podrá entenderse que la resolución es contraria a la indemnización del particular.",
+        "Se entenderá estimada la indemnización solicitada, salvo que su importe supere los 50.000 euros.",
+        "Se produce la prescripción del derecho del particular a reclamar."
+      ],
+      "correcta": 1,
+      "explicacion": "Transcurridos seis meses desde el inicio sin resolución expresa notificada o acuerdo formalizado, podrá entenderse contraria a la indemnización del particular.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 61.2",
+      "q": "Un órgano administrativo sin competencia para iniciar un procedimiento sancionador formula una petición razonada al órgano competente. ¿Qué carácter tiene dicha petición?",
+      "opciones": [
+        "Vinculante, siempre que aquel órgano tenga atribuidas funciones de inspección o investigación.",
+        "Vinculante respecto a la iniciación, pero no respecto al contenido de la resolución.",
+        "No vinculante, debiendo comunicarse al órgano solicitante los motivos por los que, en su caso, no procede iniciar el procedimiento.",
+        "No vinculante, sin necesidad de comunicar al órgano solicitante los motivos de una eventual no iniciación."
+      ],
+      "correcta": 2,
+      "explicacion": "La petición razonada no vincula al órgano competente para iniciar; no obstante, este deberá comunicar al órgano que la formuló los motivos por los que, en su caso, no procede iniciar el procedimiento.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 34.3",
+      "q": "Según el artículo 34.3 de la Ley 40/2015, ¿qué fecha se toma como referencia para calcular la cuantía de la indemnización?",
+      "opciones": [
+        "La fecha de presentación de la reclamación, actualizándose al momento de notificación de la resolución.",
+        "La fecha de inicio del procedimiento, actualizándose conforme al Índice de Precios de Consumo.",
+        "La fecha de resolución del procedimiento, sin perjuicio de los intereses por demora.",
+        "El día en que la lesión efectivamente se produjo, sin perjuicio de su actualización a la fecha en que se ponga fin al procedimiento conforme al Índice de Garantía de la Competitividad."
+      ],
+      "correcta": 3,
+      "explicacion": "La cuantía se calcula tomando como referencia el día en que la lesión efectivamente se produjo y se actualiza al finalizar el procedimiento mediante el Índice de Garantía de la Competitividad, sin perjuicio de los intereses por demora.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 31.1",
+      "q": "Para que opere la prohibición de volver a sancionar hechos que ya hayan sido sancionados penal o administrativamente, el artículo 31.1 de la Ley 40/2015 exige identidad de:",
+      "opciones": [
+        "Sujeto, hecho y fundamento.",
+        "Sujeto, hecho y órgano sancionador.",
+        "Hecho, fundamento y naturaleza de la sanción.",
+        "Sujeto, infracción y cuantía de la sanción."
+      ],
+      "correcta": 0,
+      "explicacion": "La prohibición de doble sanción exige la identidad de sujeto, hecho y fundamento.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 89.1.c",
+      "q": "Durante la instrucción de un procedimiento sancionador se concluye que los hechos probados no constituyen, de modo manifiesto, infracción administrativa. ¿Qué actuación prevé el artículo 89.1 de la Ley 39/2015?",
+      "opciones": [
+        "El instructor formulará necesariamente propuesta de resolución absolutoria para su aprobación por el órgano sancionador.",
+        "El órgano instructor resolverá la finalización del procedimiento con archivo de las actuaciones, sin necesidad de formular propuesta de resolución.",
+        "El órgano competente para iniciar el procedimiento declarará su caducidad.",
+        "El órgano sancionador deberá acordar el archivo, previa propuesta obligatoria del instructor."
+      ],
+      "correcta": 1,
+      "explicacion": "El órgano instructor resolverá la finalización con archivo, sin necesidad de formular propuesta de resolución, cuando los hechos probados no constituyan manifiestamente infracción administrativa.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 92",
+      "q": "En el ámbito de la Administración General del Estado, ¿a quién corresponde resolver los procedimientos de responsabilidad patrimonial según el artículo 92 de la Ley 39/2015?",
+      "opciones": [
+        "Al ministro respectivo, salvo cuando la indemnización reclamada sea igual o superior a 50.000 euros, en cuyo caso resolverá el Consejo de Ministros.",
+        "Al Consejo de Ministros cuando el dictamen del Consejo de Estado tenga carácter preceptivo y al ministro respectivo en los restantes casos.",
+        "Al ministro respectivo o al Consejo de Ministros en los casos del artículo 32.3 de la Ley 40/2015 o cuando una ley así lo disponga.",
+        "Al órgano instructor del procedimiento, salvo que una ley atribuya expresamente la competencia al ministro respectivo."
+      ],
+      "correcta": 2,
+      "explicacion": "En la AGE resuelve el ministro respectivo o el Consejo de Ministros en los casos del artículo 32.3 de la Ley 40/2015 o cuando una ley así lo disponga. Los 50.000 euros no determinan la competencia para resolver.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 27.3",
+      "q": "Conforme al principio de tipicidad, ¿qué pueden hacer las disposiciones reglamentarias de desarrollo respecto de las infracciones y sanciones establecidas legalmente?",
+      "opciones": [
+        "Crear nuevas infracciones leves, siempre que no aumenten los límites de las sanciones legalmente establecidos.",
+        "Modificar la naturaleza de las sanciones, siempre que mantengan su cuantía máxima.",
+        "Crear nuevas infracciones o sanciones cuando exista una habilitación reglamentaria expresa de carácter general.",
+        "Introducir especificaciones o graduaciones sin constituir nuevas infracciones o sanciones ni alterar su naturaleza o límites."
+      ],
+      "correcta": 3,
+      "explicacion": "El desarrollo reglamentario puede introducir especificaciones o graduaciones, pero no crear nuevas infracciones o sanciones ni alterar su naturaleza o límites.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 90.4",
+      "q": "Unas conductas sancionadas han causado daños a una Administración Pública y la cuantía de la indemnización no se ha determinado en el expediente sancionador. ¿Qué prevé el artículo 90.4 de la Ley 39/2015?",
+      "opciones": [
+        "Un procedimiento complementario cuya resolución será inmediatamente ejecutiva y pondrá fin a la vía administrativa.",
+        "Un procedimiento de responsabilidad patrimonial a solicitud de la Administración cuya resolución no será ejecutiva hasta adquirir firmeza judicial.",
+        "La reapertura del procedimiento sancionador mediante actuaciones complementarias por un plazo máximo de quince días.",
+        "Un procedimiento complementario cuya terminación convencional implicará necesariamente el reconocimiento voluntario de responsabilidad."
+      ],
+      "correcta": 0,
+      "explicacion": "La cuantía se fija mediante procedimiento complementario. Su resolución será inmediatamente ejecutiva y pondrá fin a la vía administrativa; la terminación convencional o aceptación de la resolución no implican reconocimiento voluntario de responsabilidad.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 40/2015, artículo 30.2",
+      "q": "Se inicia un procedimiento sancionador con conocimiento del interesado, interrumpiéndose la prescripción de la infracción. ¿Cuándo se reiniciará el plazo de prescripción por paralización del expediente?",
+      "opciones": [
+        "Cuando permanezca paralizado durante un mes, cualquiera que sea la causa.",
+        "Cuando permanezca paralizado durante más de un mes por causa no imputable al presunto responsable.",
+        "Cuando permanezca paralizado durante más de tres meses por causa no imputable al presunto responsable.",
+        "Cuando permanezca paralizado durante más de un mes por causa imputable al presunto responsable."
+      ],
+      "correcta": 1,
+      "explicacion": "El plazo de prescripción se reinicia si el expediente sancionador se paraliza durante más de un mes por causa no imputable al presunto responsable.",
+      "tema": "III-6"
+    },
+    {
+      "ref": "Ley 39/2015, artículo 96.6",
+      "q": "Salvo que reste menos tiempo para la tramitación ordinaria, ¿cuál es el plazo para resolver un procedimiento administrativo tramitado de manera simplificada y desde cuándo se computa?",
+      "opciones": [
+        "Treinta días desde la fecha en que se adopte el acuerdo de tramitación simplificada.",
+        "Un mes desde el día siguiente al de la notificación del acuerdo de tramitación simplificada.",
+        "Treinta días desde el día siguiente al que se notifique al interesado el acuerdo de tramitación simplificada.",
+        "Treinta días desde el inicio del procedimiento administrativo, con independencia de la fecha en que se acuerde su tramitación simplificada."
+      ],
+      "correcta": 2,
+      "explicacion": "El plazo es de treinta días desde el siguiente al que se notifique al interesado el acuerdo de tramitación simplificada, salvo que reste menos para la ordinaria.",
+      "tema": "III-6"
+    }
+  ],
+  "fuente": "ChatGPT"
+}
