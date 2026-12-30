@@ -2007,3 +2007,14 @@ html.anim-hoja .textLayer{visibility:hidden}
 body.me-ancho #me-ses{max-width:68rem}
 @media(max-width:560px){.me-comp{grid-template-columns:1fr}
 .me-tab,.me-tab tbody,.me-tab tr,.me-tab td,.me-tab tbody th{display:block}.me-tab thead{display:none}.me-tab tr{margin:0 0 1rem}.me-tab tbody th{background:var(--papel)}.me-tab td:not(:empty)::before{content:attr(data-h);display:block;margin-bottom:.25rem;font-size:.8rem;color:var(--muted)}}
+
+/* preguntas sueltas: comparación al subir un test */
+#sueltas h3{margin:1.2rem 0 .2rem;font-size:1.05rem}
+.su-preg{padding:.75rem 0;border-bottom:1px solid rgba(127,127,127,.28)}
+.su-preg label{display:flex;align-items:flex-start;gap:.6rem}
+.su-preg label b,.su-ya b{font-weight:600}
+.su-preg small,.su-preg label b,.su-ya span,.su-ya b{display:block;overflow-wrap:anywhere}
+.su-ya{margin:.5rem 0 0 1.8rem;padding:.5rem .7rem;border-radius:8px;background:rgba(127,127,127,.12);font-size:.9rem}
+details .su-ya{margin-left:0}
+.su-ojo{color:var(--ko);font-weight:600}
+#su-lista input[type=checkbox]{flex:none;margin-top:.25rem}

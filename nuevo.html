@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261291"></script>
+<script src="puerta.js?v=20261301"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Añadir test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261291">
+<link rel="stylesheet" href="style.css?v=20261301">
 </head>
 <body data-pagina="tests" data-angosto>
 <div class="wrap">
@@ -106,8 +106,20 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
     </details>
   </section>
 
+  <section class="hoja paso hide" id="sueltas">
+    <h2>¿Solo las que no tienes?</h2>
+    <p id="su-res" aria-live="polite"></p>
+    <div id="su-cuerpo" class="hide">
+      <div class="campo"><label for="su-tema">Tema de las preguntas sueltas</label><select id="su-tema"></select></div>
+      <div id="su-lista"></div>
+      <div class="acciones" style="margin-top:.9rem"><button type="button" class="btn" id="su-guardar">Añadir las marcadas</button></div>
+      <p class="fine">Se guardan en tu repositorio privado, en «Preguntas sueltas» del tema. Saldrán en los tests mixtos y podrás incluirlas al hacer un test de ese tema.</p>
+    </div>
+    <div id="su-msg" class="fine" aria-live="polite"></div>
+  </section>
+
   <section class="hoja paso hide" id="descarga">
-    <h2>2. Revisa y publica</h2>
+    <h2>2. Revisa y publica el test entero</h2>
     <div class="campo"><label for="titulo">Título</label><input type="text" id="titulo"></div>
     <div class="fila2">
       <div class="campo"><label for="tema">Tema del programa</label><select id="tema"></select></div>
@@ -148,7 +160,7 @@ Reglas: 4 opciones por pregunta (A–D) sin numeraciones extra; el número de Bl
   </section>
 </div>
 
-<script src="app.js?v=20261291"></script>
+<script src="app.js?v=20261301"></script>
 <script>
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
@@ -219,7 +231,7 @@ function showIssues(box, errors, warnings) {
 }
 
 $('validar').addEventListener('click', () => {
-  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); current = null;
+  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); $('sueltas').classList.add('hide'); current = null;
   const text = stripFences($('json').value);
   if (!text) { box.append(el('p', 'aviso', 'Pega primero el documento.')); return; }
   let d, errors = [], warnings = [], origen;
@@ -249,7 +261,9 @@ $('validar').addEventListener('click', () => {
   updateName();
   setMsg('');
   $('descarga').classList.remove('hide');
-  $('descarga').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('sueltas').classList.remove('hide');
+  $('sueltas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  comparaSueltas(d);
 });
 
 $('pickpdf').addEventListener('click', () => $('filepdf').click());
@@ -289,7 +303,7 @@ function panelSinTexto(box) {
   w.append(b, m); box.append(w);
 }
 async function procesaPdf(claves) {
-  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); current = null;
+  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); $('sueltas').classList.add('hide'); current = null;
   try {
     const r = parsePdfAcademia(pdfActual.paginas, pdfActual.nombre, claves);
     if (r.errors.length) {
@@ -302,7 +316,7 @@ async function procesaPdf(claves) {
   } catch (err) { box.replaceChildren(el('p', 'aviso', 'No he podido leer el PDF: ' + err.message)); }
 }
 async function lanzaPdf(f) {
-  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); current = null;
+  const box = $('resultado'); box.replaceChildren(); $('descarga').classList.add('hide'); $('sueltas').classList.add('hide'); current = null;
   box.append(el('p', 'fine', 'Leyendo el PDF…'));
   try { pdfActual = { paginas: await pdfLineas(f), nombre: f.name }; }
   catch (err) { box.replaceChildren(el('p', 'aviso', 'No he podido leer el PDF: ' + err.message)); return; }
@@ -418,6 +432,118 @@ $('pub').addEventListener('click', async () => {
   } catch (e) {
     setMsg('No he podido conectar con GitHub. Revisa tu conexión e inténtalo de nuevo.');
   } finally { btn.disabled = false; }
+});
+
+/* ---------- preguntas sueltas: solo las que aún no tienes, por tema ---------- */
+const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
+const VACIAS = new Set('el la los las lo de del en y o u a al que un una unos unas se por con para su sus es son e'.split(' '));
+const plano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim();
+const palabras = s => new Set(plano(s).split(' ').filter(w => w && !VACIAS.has(w)));
+function parecido(a, b) { if (!a.size && !b.size) return 1; let n = 0; a.forEach(x => { if (b.has(x)) n++; }); return 2 * n / (a.size + b.size || 1); }
+function ficha(p) {
+  const enun = String(p.q).split('\n\n').pop(), corr = p.opciones[p.correcta];
+  return { p, q: palabras(enun), o: palabras(p.opciones.join(' ')), c: plano(corr), cw: palabras(corr),
+    neg: /\b(no|incorrect[ao]|fals[ao]|excepto|salvo)\b/.test(plano(enun)), num: (plano(enun).match(/\d+/g) || []).sort().join(),
+    id: plano(p.q) + '|' + p.opciones.map(plano).sort().join('|') + '|' + plano(corr) };
+}
+function juzga(a, b) {                                              // 2 = repetida, 1 = parecida, 0 = distinta
+  if (a.id === b.id) return [2, 9];
+  const sq = parecido(a.q, b.q), so = parecido(a.o, b.o), nums = x => (x.match(/\d+/g) || []).join();
+  const ok = a.c === b.c || (parecido(a.cw, b.cw) >= .9 && nums(a.c) === nums(b.c));
+  if (sq >= .9 && ok && so >= .6 && a.neg === b.neg && a.num === b.num) return [2, sq + so];
+  if ((sq >= .9 && (ok || so >= .4)) || (sq >= .55 && (ok || so >= .5)) || (ok && so >= .75 && sq >= .25)) return [1, sq + so];
+  return [0, 0];
+}
+let suSeq = 0, suFilas = [];
+async function comparaSueltas(d) {
+  const seq = ++suSeq, res = $('su-res');
+  $('su-cuerpo').classList.add('hide'); $('su-msg').textContent = ''; suFilas = [];
+  res.textContent = 'Comparando con todos tus tests…';
+  let mias = [], fallos = 0;
+  try {
+    await privRefrescar(true);
+    const { items } = await loadCatalog();
+    const r = await Promise.allSettled(items.filter(i => i.kind === 'json').map(i => loadTestData(i.id)));
+    r.forEach(x => { if (x.status !== 'fulfilled') { fallos++; return; } x.value.preguntas.forEach(p => mias.push({ ...ficha(p), de: x.value.data.titulo })); });
+  } catch (e) { if (seq === suSeq) res.textContent = 'No he podido leer tus tests para comparar. Revisa tu conexión y vuelve a pulsar «Leer documento».'; return; }
+  if (seq !== suSeq) return;
+  const grupos = [[], [], []], vistas = [];                          // nuevas, parecidas, repetidas
+  d.preguntas.forEach(p => {
+    const f = ficha(p); let mejor = [0, 0], con = null;
+    for (const m of mias.concat(vistas)) { const j = juzga(f, m); if (j[0] > mejor[0] || (j[0] === mejor[0] && j[1] > mejor[1])) { mejor = j; con = m; } }
+    grupos[mejor[0]].push({ f, con });
+    vistas.push({ ...f, de: 'este mismo documento' });
+  });
+  const [nuevas, pare, rep] = grupos;
+  res.textContent = `De ${plural(d.preguntas.length, 'pregunta', 'preguntas')}: ${plural(nuevas.length, 'nueva', 'nuevas')}, ${plural(pare.length, 'parecida', 'parecidas')} y ${plural(rep.length, 'repetida', 'repetidas')}.`
+    + (getToken() ? '' : ' Sin el token en este dispositivo no comparo con los tests de la academia ni puedo guardar.')
+    + (fallos ? ` Atención: ${plural(fallos, 'test no se ha podido leer', 'tests no se han podido leer')}.` : '');
+  const sel = $('su-tema'); sel.replaceChildren(new Option('Elige el tema', '')); llenaTemasPlanos(sel);
+  sel.value = _temario.byId[$('tema').value] && !_temario.byId[$('tema').value].general ? $('tema').value : '';
+  const box = $('su-lista'); box.replaceChildren();
+  const fila = (x, marcada, conTema) => {
+    const p = x.f.p, caja = el('div', 'su-preg'), l = el('label', 'fc-op'), c = el('input'); c.type = 'checkbox'; c.checked = marcada;
+    const tx = el('span'); tx.append(el('b', '', p.q), el('small', 'su-ok', 'Correcta: ' + p.opciones[p.correcta]));
+    l.append(c, tx); caja.append(l);
+    if (x.con) {
+      const y = el('div', 'su-ya'); y.append(el('span', '', `Ya tienes esta (${x.con.de}):`), el('b', '', x.con.p.q), el('small', '', 'Correcta: ' + x.con.p.opciones[x.con.p.correcta]));
+      if (x.f.c !== x.con.c) y.append(el('small', 'su-ojo', 'Ojo: la respuesta correcta no coincide. Compruébala en la norma antes de añadirla.'));
+      caja.append(y);
+    }
+    let st = null;
+    if (conTema && p.tema && _temario.byId[p.tema]) st = p.tema;
+    suFilas.push({ c, p, tema: st }); return caja;
+  };
+  if (nuevas.length) { box.append(el('h3', '', 'Nuevas')); nuevas.forEach(x => box.append(fila({ f: x.f }, true, true))); }
+  if (pare.length) { box.append(el('h3', '', 'Parecidas: marca las que quieras añadir')); pare.forEach(x => box.append(fila(x, false, true))); }
+  if (rep.length) {
+    const det = el('details', 'mas'); det.append(el('summary', '', `Ver las ${rep.length} repetidas (no se añaden)`));
+    rep.forEach(x => { const y = el('div', 'su-ya'); y.append(el('b', '', x.f.p.q), el('span', '', `Ya está en: ${x.con.de}`)); det.append(y); }); box.append(det);
+  }
+  $('su-cuerpo').classList.toggle('hide', !nuevas.length && !pare.length && !rep.length);
+  $('su-guardar').classList.toggle('hide', !nuevas.length && !pare.length);
+}
+async function guardaSueltas(tema, preguntas) {                     // añade al final del archivo del tema: las claves de las ya guardadas no cambian
+  const id = 'sueltas_' + tema, url = ghUrl(id + '.json', true);
+  const g = await fetch(url, { headers: ghHeaders(), cache: 'no-store' });
+  let d = { titulo: 'Preguntas sueltas · ' + codigoTema(tema), tema, fecha: '', fuente: 'Academia', preguntas: [] }, sha;
+  if (g.status === 200) { const j = await g.json(); sha = j.sha; d = JSON.parse(fromB64utf8(j.content)); }
+  else if (g.status !== 404) throw new Error(ghError(g.status));
+  const ya = new Set(d.preguntas.map(p => ficha(p).id));
+  const nuevas = preguntas.filter(p => !ya.has(ficha(p).id));
+  if (!nuevas.length) return 0;
+  nuevas.forEach(p => d.preguntas.push({ ref: p.ref || '', q: p.q, opciones: p.opciones, correcta: p.correcta, explicacion: p.explicacion || '', ...(p.fijo === true ? { fijo: true } : {}) }));
+  d.fecha = new Date().toISOString().slice(0, 10);
+  const txt = JSON.stringify(d, null, 2) + '\n', body = { message: `Preguntas sueltas ${codigoTema(tema)}: ${nuevas.length}`, content: b64utf8(txt) };
+  if (sha) body.sha = sha;
+  const r = await fetch(url, { method: 'PUT', headers: { ...ghHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(ghError(r.status));
+  try {                                                             // disponible al momento en este dispositivo
+    const j = await r.json(), meta = privMeta();
+    await (await caches.open(PRIV.cache)).put(privKey(id), new Response(txt, { headers: { 'Content-Type': 'application/json' } }));
+    meta[id] = { sha: j.content.sha, item: privItem(id, d) }; jset(localStorage, PRIV.meta, meta); localStorage.setItem(PRIV.t, String(Date.now()));
+  } catch (e) { localStorage.removeItem(PRIV.t); }
+  return nuevas.length;
+}
+$('su-guardar').addEventListener('click', async () => {
+  const m = $('su-msg'), di = (t, ok) => { m.replaceChildren(); m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; m.textContent = t; };
+  const marcadas = suFilas.filter(x => x.c.checked && !x.c.disabled);
+  if (!marcadas.length) { di('No has marcado ninguna pregunta.'); return; }
+  if (marcadas.some(x => !x.tema) && !$('su-tema').value) { di('Elige el tema de las preguntas sueltas.'); $('su-tema').focus(); return; }
+  if (!getToken()) { di('Primero configura el token en el recuadro de abajo.'); $('cfgdet').open = true; return; }
+  const porTema = {}; marcadas.forEach(x => { const t = x.tema || $('su-tema').value; (porTema[t] = porTema[t] || []).push(x); });
+  const btn = $('su-guardar'); btn.disabled = true; di('Guardando…', true);
+  const hechas = [];
+  try {
+    for (const t of Object.keys(porTema)) {
+      const n = await guardaSueltas(t, porTema[t].map(x => x.p));
+      porTema[t].forEach(x => { x.c.disabled = true; });
+      hechas.push(`${n} en ${codigoTema(t)}`);
+    }
+    di(`Guardadas en privado: ${hechas.join(', ')}. `, true);
+    const a = el('a', '', 'Ir a Tests'); a.href = 'tests.html'; m.append(a);
+  } catch (e) { di((hechas.length ? `Guardadas ${hechas.join(', ')}. ` : '') + 'No se han podido guardar las demás: ' + e.message); }
+  finally { btn.disabled = false; }
 });
 
 /* ---------- subida de varios tests a la vez ---------- */

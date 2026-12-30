@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261291"></script>
+<script src="puerta.js?v=20261301"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261291">
+<link rel="stylesheet" href="style.css?v=20261301">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -52,6 +52,7 @@
       <div class="opcion-n hide" id="o-ambito-box"><label for="o-ambito">Qué repasar</label><select id="o-ambito"></select><small id="o-ambito-h"></small></div>
       <div class="opcion-n hide" id="o-k-box"><label for="o-k">Cuántas</label><select id="o-k"></select><input type="number" id="o-k-n" class="hide" min="1" step="1" inputmode="numeric" aria-label="Cuántas preguntas"><small id="o-k-h"></small></div>
       <div class="opcion-n hide" id="o-n-box"><label for="o-n">Número de preguntas</label><select id="o-n"></select><small>Se eligen al azar entre todos tus tests (o del tema elegido).</small></div>
+      <label class="opcion hide" id="o-sueltas-box"><input type="checkbox" id="o-sueltas"><span><b id="o-sueltas-t"></b><small>Salen al final. La nota del test se calcula sin ellas y su resultado va aparte.</small></span></label>
       <label class="opcion"><input type="checkbox" id="o-cuenta" checked><span>Contar este intento en mis estadísticas<small id="o-cuenta-h"></small></span></label>
       <label class="opcion"><input type="checkbox" id="o-fb"><span>Mostrar la respuesta correcta y la explicación al responder<small id="o-fb-h"></small></span></label>
       <label class="opcion"><input type="checkbox" id="o-tiempo" checked><span>Mostrar el tiempo mientras respondo<small>Se mide siempre y lo verás al final. Puedes ocultarlo o mostrarlo durante el test.</small></span></label>
@@ -116,6 +117,7 @@
       <h2 id="result-title">Nota neta</h2>
       <div class="nota-big" id="r-nota-box" title="Nota neta sobre 10: (aciertos − errores/3) / total × 10. Es tu calificación real con la penalización."><b id="r-nota">0</b><span>/ 10</span></div>
       <p class="fine" id="summary" style="margin:0"></p>
+      <p class="fine hide" id="r-sueltas"></p>
       <span class="nocuenta hide" id="nocuenta">Práctica libre: no cuenta en tus estadísticas. Tus fallos sí van a tu lista de errores.</span>
       <div class="distri" id="r-barra" role="img"><i class="g"></i><i class="r"></i><i class="b"></i></div>
       <div class="cifras">
@@ -162,8 +164,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261291"></script>
-<script src="descarga.js?v=20261291"></script>
+<script src="app.js?v=20261301"></script>
+<script src="descarga.js?v=20261301"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -230,7 +232,17 @@ async function prepTest(id) {
   document.title = data.titulo + ' - Mi Academia';
   meta = { titulo: data.titulo, desc: data.descripcion || [...new Set(preguntas.map(q => q.tema))].map(temaLabel).join(' y ') + (data.fecha ? `. Hecho el ${fmtDate(data.fecha)}.` : '.') };
 }
-let mixtoAll = [];
+let mixtoAll = [], sueltas = [];
+async function prepSueltas(id) {                                   // preguntas sueltas de los temas de este test (repositorio privado)
+  sueltas = [];
+  if (/^sueltas_/.test(id) || !getToken()) return;
+  try {
+    await conTiempo(privRefrescar(), 4000);
+    for (const t of new Set(pool.map(q => q.tema))) if (privMeta()['sueltas_' + t]) sueltas.push(...(await loadTestData('sueltas_' + t)).preguntas);
+  } catch (e) { /* sin ellas: el test se hace igual */ }
+  $('o-sueltas-box').classList.toggle('hide', !sueltas.length);
+  $('o-sueltas-t').textContent = `Incluir las preguntas sueltas de este tema (${sueltas.length})`;
+}
 const descMixto = n => `${plural(n, 'pregunta', 'preguntas')} al azar${scopeName() ? ' de este ámbito' : ' de todos tus tests'}.`;
 function nMixto() { const v = $('o-n').value; return v === 'todas' ? mixtoAll.length : parseInt(v, 10); }
 async function prepMixto() {
@@ -682,6 +694,7 @@ function startExam() {
     try { const u = new URL(location.href); u.searchParams.set('n', String(pool.length)); history.replaceState(null, '', u); } catch (e) { /* nada */ }   // «otro test» conserva el número elegido
   }
   exam = shuffle(pool).slice(0, nRepaso()).map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
+  if (sueltas.length && $('o-sueltas').checked) exam = exam.concat(shuffle(sueltas).map(q => ({ ...q, suelta: true, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' })));
   elapsed = 0; startAt = Date.now();
   beginExam();
 }
@@ -706,6 +719,7 @@ function renderReview() {
     found++;
     const card = el('article', 'hoja rev'), head = el('div', 'rh');
     head.append(el('h3', '', `${i + 1}. ${String(q.q).split('\n\n').pop()}`), el('span', 'est ' + st, st === 'correct' ? 'Correcta' : st === 'wrong' ? 'Incorrecta' : 'En blanco'));
+    if (q.suelta) head.append(el('span', 'est blank', 'Suelta'));
     if (q.stars.length) head.append(el('span', 'est duda', st === 'correct' ? 'Correcta con duda' : 'Con duda'));
     card.append(head);
     if (st === 'blank') card.append(el('p', 'lin bad', 'No respondiste esta pregunta.'));
@@ -761,8 +775,10 @@ function finishExam() {
   }
   completed = true; enExamen = false; clearInterval(ticker);
   elapsed = Math.floor((Date.now() - startAt) / 1000);
-  const right = exam.filter(q => q.selected === q.correcta).length;
-  const wrong = exam.filter(q => q.selected !== null && q.selected !== q.correcta).length;
+  const propias = exam.filter(q => !q.suelta), extra = exam.filter(q => q.suelta);
+  const cuenta = l => ({ right: l.filter(q => q.selected === q.correcta).length, wrong: l.filter(q => q.selected !== null && q.selected !== q.correcta).length,
+    blank: l.filter(q => q.selected === null).length, dudas: l.filter(q => q.stars.length).length, total: l.length });
+  const c = cuenta(propias), right = c.right, wrong = c.wrong;
 
   // dudas (estrella): son decisiones tuyas, se guardan siempre
   const dud = jget(localStorage, LS.dud, {});
@@ -780,16 +796,24 @@ function finishExam() {
     else if (q.selected !== null) bankSet(LS.err, q.key, { testId: q.testId, tema: q.tema, n: ((errs[q.key] || {}).n || 0) + 1, ...conN(q) });
   });
   if (countIt) {
-    const byTema = {};
-    exam.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0, w: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; else if (q.selected !== null) byTema[q.tema].w++; });
-    const ar = {};                                                 // acierto por artículo (para la vista Estructura): clave = número (CE), L+número (LOTC), P+número (Ley 39/2015) o S+número (Ley 40/2015)
-    exam.forEach(q => new Set(refInfo(q).map(claveArt)).forEach(k => { const a = ar[k] = ar[k] || [0, 0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; else if (q.selected !== null) a[2]++; }));   // [aciertos, total, errores]
-    addHist({ id: T, titulo: meta.titulo, date: new Date().toISOString(), right, wrong, blank, dudas, neta: right - wrong / 3, total: exam.length, elapsed, mode, byTema, ar,
-      ...detPack(T, exam) });                                         // detalle pregunta a pregunta (compacto)
+    const apunta = (id, titulo, lista, seg) => {
+      const n = cuenta(lista), byTema = {};
+      lista.forEach(q => { byTema[q.tema] = byTema[q.tema] || { r: 0, t: 0, w: 0 }; byTema[q.tema].t++; if (q.selected === q.correcta) byTema[q.tema].r++; else if (q.selected !== null) byTema[q.tema].w++; });
+      const ar = {};                                               // acierto por artículo (para la vista Estructura): clave = número (CE), L+número (LOTC), P+número (Ley 39/2015) o S+número (Ley 40/2015)
+      lista.forEach(q => new Set(refInfo(q).map(claveArt)).forEach(k => { const a = ar[k] = ar[k] || [0, 0, 0]; a[1]++; if (q.selected === q.correcta) a[0]++; else if (q.selected !== null) a[2]++; }));   // [aciertos, total, errores]
+      addHist({ id, titulo, date: new Date().toISOString(), ...n, neta: n.right - n.wrong / 3, elapsed: seg, mode, byTema, ar,
+        ...detPack(id, lista) });                                  // detalle pregunta a pregunta (compacto)
+    };
+    const segExtra = Math.round(elapsed * extra.length / exam.length);   // el tiempo se reparte según el número de preguntas
+    for (const id of new Set(extra.map(q => q.testId))) { const l = extra.filter(q => q.testId === id); apunta(id, l[0].testTitulo, l, Math.round(segExtra * l.length / extra.length)); }
+    apunta(T, meta.titulo, propias, elapsed - segExtra);
   }
   cursoDel(CURSO);
 
-  pintaResultado({ right, wrong, blank, total: exam.length, elapsed }, dudas);
+  pintaResultado({ right, wrong, blank: c.blank, total: propias.length, elapsed: extra.length ? elapsed - Math.round(elapsed * extra.length / exam.length) : elapsed }, c.dudas);
+  const e = cuenta(extra);
+  $('r-sueltas').classList.toggle('hide', !extra.length);
+  $('r-sueltas').textContent = extra.length ? `Preguntas sueltas, aparte de la nota: ${e.right} de ${e.total} correctas, ${plural(e.wrong, 'error', 'errores')}, ${e.blank} en blanco.` : '';
   $('nocuenta').classList.toggle('hide', countIt);
   $('go-errores').classList.toggle('hide', !Object.keys(getErr()).length || T === 'errores');
   $('go-back').href = DEST_FIN; $('go-back').textContent = VOLVER[DEST_FIN.split(/[?#]/)[0]] || 'Volver';
@@ -855,7 +879,7 @@ window.addEventListener('pagehide', save);
   try {
     if (T === 'mixto') await prepMixto();
     else if (ES_BANCO) await prepBanco(T);
-    else await prepTest(T);
+    else { await prepTest(T); await prepSueltas(T); }
   } catch (e) { fail(e.message); return; }
   showWelcome();
 })();
