@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261311"></script>
+<script src="puerta.js?v=20261321"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tests - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261311">
+<link rel="stylesheet" href="style.css?v=20261321">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -58,8 +58,8 @@
     <div id="avisos"></div>
   </section>
 </div>
-<script src="app.js?v=20261311"></script>
-<script src="vistas.js?v=20261311"></script>
+<script src="app.js?v=20261321"></script>
+<script src="vistas.js?v=20261321"></script>
 <script>
 let fBloque = 'Todos', fTema = new URLSearchParams(location.search).get('tema'), fFuente = new URLSearchParams(location.search).get('fuente') || 'Todos', fEstado = 'Todos', pagina = 1;
 const ORDENES = {
@@ -194,7 +194,10 @@ function initControles() {
   });
 }
 /* ---------- test mixto a medida ---------- */
-const mx = { bloque: '', temas: new Set(), nuevos: false, abierto: false };
+const mx = { bloque: '', temas: new Set(), nuevos: false, abierto: false, peso: new Map() };
+const mxPesos = () => [...mx.peso].filter(([k]) => mx.bloque ? bloqueOf(k) === mx.bloque && mxVale(k) : !bloqueOf(k));   // sin bloque elegido pesan los bloques; con bloque, sus temas
+const PESOS_TXT = { 2: 'doble', 3: 'triple' };
+const mxPesoTxt = () => mxPesos().map(([k, v]) => `${bloqueOf(k) ? codigoTema(k) : 'Bloque ' + k} ${PESOS_TXT[v]}`).join(', ');
 let mxEl = null;
 const mxFuente = () => fFuente !== 'Todos' ? fFuente : '';
 const mxItems = () => items.filter(i => i.kind === 'json' && (!mxFuente() || i.fuente === mxFuente()) && (!mx.nuevos || !statsFor(i.id)));
@@ -203,6 +206,7 @@ const mxVale = t => mx.temas.size ? mx.temas.has(t) : (mx.bloque ? bloqueOf(t) =
 function mxUrl(n) {
   let u = 'test.html?t=mixto&n=' + n;
   if (mx.temas.size) u += '&temas=' + encodeURIComponent([...mx.temas].join(',')); else if (mx.bloque) u += '&bloque=' + mx.bloque;
+  if (mxPesos().length) u += '&peso=' + encodeURIComponent(mxPesos().map(([k, v]) => k + ':' + v).join(','));
   if (mx.nuevos) u += '&solo=nuevos'; if (mxFuente()) u += '&fuente=' + encodeURIComponent(mxFuente());
   return u;
 }
@@ -216,13 +220,13 @@ function mixtoCard() {
   const h = el('h3'), ic = el('span', 'mx-ico'); ic.setAttribute('aria-hidden', 'true');
   ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h3.5c3 0 4.5 2 6 5s3 5 6 5H21M3 17h3.5c1.4 0 2.5-.5 3.4-1.4M14.1 8.4C15 7.5 16.1 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>';
   h.append(ic, 'Test mixto');
-  m.append(h, el('p', '', hay ? `Preguntas al azar de ${mxResumen()}. Hay ${plural(total, 'pregunta', 'preguntas')} disponibles; ¿cuántas quieres?` : 'Aparecerá cuando haya tests publicados.'));
+  m.append(h, el('p', '', hay ? `Preguntas al azar de ${mxResumen()}. Hay ${plural(total, 'pregunta', 'preguntas')} disponibles; ¿cuántas quieres?${mxPesos().length ? ' Más peso: ' + mxPesoTxt() + '.' : ''}` : 'Aparecerá cuando haya tests publicados.'));
   const ch = el('div', 'nchips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', 'Número de preguntas');
   [10, 20, 30, 50, 70, 100].filter(x => x < total).forEach(x => { const a = el('a', '', String(x)); a.href = mxUrl(x); ch.append(a); });
   if (total) { const a = el('a', '', total < 10 ? `Las ${total}` : 'Todas'); a.href = mxUrl(total); ch.append(a); }
   m.append(ch);
   if (hay) {
-    const d = el('details', 'mx-opc'), s = el('summary', '', 'Personalizar'), act = mx.bloque || mx.temas.size || mx.nuevos;
+    const d = el('details', 'mx-opc'), s = el('summary', '', 'Personalizar'), act = mx.bloque || mx.temas.size || mx.nuevos || mxPesos().length;
     if (act) s.append(el('span', 'mx-act', 'activo'));
     d.open = mx.abierto; d.append(s);
     d.addEventListener('toggle', () => { mx.abierto = d.open; $('practica').classList.toggle('mx-abierto', d.open); });
@@ -244,6 +248,19 @@ function mixtoCard() {
       bx.append(li);
       if (mx.temas.size) { const q = el('button', 'btn small ghost', 'Quitar selección'); q.type = 'button'; q.addEventListener('click', () => { mx.temas.clear(); repintaMixto(); }); bx.append(q); }
       d.append(bx);
+    }
+    const filas = (bq ? bq.temas.filter(t => mxVale(t.id)).map(t => [t.id, `${codigoTema(t.id)}: ${t.corto}`, mxCuenta(x => x === t.id)])
+      : _temario.bloques.map(b => [b.id, `Bloque ${b.id}: ${b.titulo}`, mxCuenta(x => bloqueOf(x) === b.id)])).filter(f => f[2]);
+    if (filas.length > 1) {                                         // con un solo bloque o tema no hay nada que repartir
+      const px = el('fieldset', 'mx-temas mx-pesos'); px.append(el('legend', '', `Dar más peso a ${bq ? 'algún tema' : 'algún bloque'} (al pedir menos de «Todas»)`));
+      filas.forEach(([k, txt]) => {
+        const l = el('label', 'mx-peso'), s = el('select'); s.id = 'mx-p-' + k;
+        [['1', 'Normal'], ['2', 'Doble'], ['3', 'Triple']].forEach(([v, t]) => s.append(new Option(t, v)));
+        s.value = String(mx.peso.get(k) || 1);
+        s.addEventListener('change', () => { if (s.value === '1') mx.peso.delete(k); else mx.peso.set(k, +s.value); repintaMixto(s.id); });
+        l.append(el('span', '', txt), s); px.append(l);
+      });
+      d.append(px);
     }
     const ln = el('label', 'fc-op'), cn = el('input'); cn.type = 'checkbox'; cn.id = 'mx-n'; cn.checked = mx.nuevos;
     cn.addEventListener('change', () => { mx.nuevos = cn.checked; repintaMixto('mx-n'); });
@@ -282,6 +299,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20261311"></script>
+<script src="temporizador.js?v=20261321"></script>
 </body>
 </html>

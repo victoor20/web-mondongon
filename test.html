@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261311"></script>
+<script src="puerta.js?v=20261321"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261311">
+<link rel="stylesheet" href="style.css?v=20261321">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -164,8 +164,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261311"></script>
-<script src="descarga.js?v=20261311"></script>
+<script src="app.js?v=20261321"></script>
+<script src="descarga.js?v=20261321"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -233,6 +233,11 @@ async function prepTest(id) {
   meta = { titulo: data.titulo, desc: data.descripcion || [...new Set(preguntas.map(q => q.tema))].map(temaLabel).join(' y ') + (data.fecha ? `. Hecho el ${fmtDate(data.fecha)}.` : '.') };
 }
 let mixtoAll = [], sueltas = [];
+const PESOS = Object.fromEntries(String(params.get('peso') || '').split(',').map(x => x.split(':')).filter(x => +x[1] > 1).map(x => [x[0], Math.min(+x[1], 3)]));
+const pesoDe = q => PESOS[q.tema] || PESOS[bloqueOf(q.tema)] || 1;
+// sorteo sin repetir: una pregunta con peso doble o triple tiene más probabilidades de salir
+const sorteo = (lista, n) => shuffle(lista.map(q => [Math.random() ** (1 / pesoDe(q)), q]).sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]));
+const pesoTxt = () => { const l = Object.entries(PESOS).map(([k, v]) => `${bloqueOf(k) ? codigoTema(k) : 'Bloque ' + k} ${v === 2 ? 'doble' : 'triple'}`); return l.length ? ` Con más peso: ${l.join(', ')}.` : ''; };
 async function prepSueltas(id) {                                   // preguntas sueltas de los temas de este test (repositorio privado)
   sueltas = [];
   if (/^sueltas_/.test(id) || !getToken()) return;
@@ -243,7 +248,7 @@ async function prepSueltas(id) {                                   // preguntas 
   $('o-sueltas-box').classList.toggle('hide', !sueltas.length);
   $('o-sueltas-t').textContent = `Incluir las preguntas sueltas de este tema (${sueltas.length})`;
 }
-const descMixto = n => `${plural(n, 'pregunta', 'preguntas')} al azar${scopeName() ? ' de este ámbito' : ' de todos tus tests'}.`;
+const descMixto = n => `${plural(n, 'pregunta', 'preguntas')} al azar${scopeName() ? ' de este ámbito' : ' de todos tus tests'}.${pesoTxt()}`;
 function nMixto() { const v = $('o-n').value; return v === 'todas' ? mixtoAll.length : parseInt(v, 10); }
 async function prepMixto() {
   const n = Math.max(5, parseInt(params.get('n'), 10) || 20);
@@ -257,7 +262,7 @@ async function prepMixto() {
   sel.append(new Option(`Todas (${all.length})`, 'todas'));
   sel.value = n >= all.length ? 'todas' : String(n);
   $('o-n-box').classList.remove('hide');
-  pool = shuffle(all).slice(0, Math.min(n, all.length));
+  pool = sorteo(all, Math.min(n, all.length));
   meta = { titulo: scopeName() ? 'Test mixto. ' + scopeName() : 'Test mixto', desc: descMixto(pool.length) };
 }
 const almacen = () => T === 'errores' ? getErr() : PTIPO === 'blanco' ? getBlancos() : PTIPO === 'duda' ? getDudasSolo() : getDud();
@@ -691,7 +696,7 @@ function startExam() {
   feedback = $('o-fb').checked;
   countIt = $('o-cuenta').checked; showTimer = $('o-tiempo').checked; setPref('timer', showTimer);
   if (T === 'mixto') {
-    pool = shuffle(mixtoAll).slice(0, nMixto());
+    pool = sorteo(mixtoAll, nMixto());
     try { const u = new URL(location.href); u.searchParams.set('n', String(pool.length)); history.replaceState(null, '', u); } catch (e) { /* nada */ }   // «otro test» conserva el número elegido
   }
   const banco = ES_BANCO ? almacen() : null;                      // al repasar salen primero las que tocan hoy

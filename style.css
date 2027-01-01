@@ -2034,9 +2034,13 @@ details .su-ya{margin-left:0}
 .opt.wrong,.rv-opt.wrong{border:3px solid var(--no);background:var(--ko-bg)}
 .opt.right .let,.rv-opt.right .let{background:var(--si);border-color:var(--si);color:var(--hoja)}
 .opt.wrong .let,.rv-opt.wrong .let{background:var(--no);border-color:var(--no);color:#fff}
-.opt.right .otx::after{content:" ✓ Correcta";color:var(--ok);font-weight:800;white-space:nowrap}
-.opt.wrong .otx::after{content:" ✗ Incorrecta";color:var(--ko);font-weight:800;white-space:nowrap}
+.opt.right .otx::after{content:" ✓";color:var(--ok);font-weight:800;white-space:nowrap}
+.opt.wrong .otx::after{content:" ✗";color:var(--ko);font-weight:800;white-space:nowrap}
 .tag.ok,.est.correct{background:var(--si);border-color:var(--si);color:var(--hoja)}
 .tag.ko,.est.wrong{background:var(--no);border-color:var(--no);color:#fff}
 .afz{margin:.4rem 0;font-size:.85rem;font-weight:600;color:var(--muted)}
 .afz.fin{color:var(--ok)}
+
+.mx-peso{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin:0 0 .35rem;font-size:.88rem}
+.mx-peso span{min-width:0;overflow-wrap:anywhere}
+.mx-peso select{flex:none;width:auto;min-height:2.4rem}
