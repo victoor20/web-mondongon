@@ -2018,3 +2018,25 @@ body.me-ancho #me-ses{max-width:68rem}
 details .su-ya{margin-left:0}
 .su-ojo{color:var(--ko);font-weight:600}
 #su-lista input[type=checkbox]{flex:none;margin-top:.25rem}
+
+/* correcta e incorrecta: colores intensos y con símbolo, para distinguirlas de un vistazo */
+:root{--si:#0F7A34;--no:#C8161D;--sobre-marca:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--si:#22C55E;--no:#E5252A}}
+:root[data-tema=oscuro]{--si:#22C55E;--no:#E5252A}
+.gq.ok,.gq.ko{position:relative;color:var(--sobre-marca);font-weight:800}
+.gq.ok{background:var(--si);border-color:var(--si)}
+.gq.ko{background:var(--no);border-color:var(--no);border-radius:50%}
+.gq .gm{position:absolute;right:2px;bottom:1px;font:800 .72rem/1 var(--sans);font-style:normal}
+.gq.ok{--sobre-marca:#fff}
+:root[data-tema=oscuro] .gq.ok{--sobre-marca:#04210F}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .gq.ok{--sobre-marca:#04210F}}
+.opt.right,.rv-opt.right{border:3px solid var(--si);background:var(--ok-bg)}
+.opt.wrong,.rv-opt.wrong{border:3px solid var(--no);background:var(--ko-bg)}
+.opt.right .let,.rv-opt.right .let{background:var(--si);border-color:var(--si);color:var(--hoja)}
+.opt.wrong .let,.rv-opt.wrong .let{background:var(--no);border-color:var(--no);color:#fff}
+.opt.right .otx::after{content:" ✓ Correcta";color:var(--ok);font-weight:800;white-space:nowrap}
+.opt.wrong .otx::after{content:" ✗ Incorrecta";color:var(--ko);font-weight:800;white-space:nowrap}
+.tag.ok,.est.correct{background:var(--si);border-color:var(--si);color:var(--hoja)}
+.tag.ko,.est.wrong{background:var(--no);border-color:var(--no);color:#fff}
+.afz{margin:.4rem 0;font-size:.85rem;font-weight:600;color:var(--muted)}
+.afz.fin{color:var(--ok)}

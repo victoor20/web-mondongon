@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261301"></script>
+<script src="puerta.js?v=20261311"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test - Mi Academia</title>
@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261301">
+<link rel="stylesheet" href="style.css?v=20261311">
 </head>
 <body data-pagina="tests" data-enfoque data-angosto>
 <div class="wrap">
@@ -164,8 +164,8 @@
   <p class="fine" style="margin:.5rem 0 0">Se guarda solo en este navegador y está disponible en todos los tests. Para anotar algo de una pregunta concreta, usa «Nota» dentro de ella.</p>
 </aside>
 
-<script src="app.js?v=20261301"></script>
-<script src="descarga.js?v=20261301"></script>
+<script src="app.js?v=20261311"></script>
+<script src="descarga.js?v=20261311"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const T = params.get('t'), PTEMA = params.get('tema'), PBLOQUE = params.get('bloque'), PART = params.get('art'), PFUENTE = params.get('fuente'), PTEMAS = (params.get('temas') || '').split(',').filter(Boolean), PSOLO = params.get('solo') === 'nuevos';
@@ -260,8 +260,9 @@ async function prepMixto() {
   pool = shuffle(all).slice(0, Math.min(n, all.length));
   meta = { titulo: scopeName() ? 'Test mixto. ' + scopeName() : 'Test mixto', desc: descMixto(pool.length) };
 }
+const almacen = () => T === 'errores' ? getErr() : PTIPO === 'blanco' ? getBlancos() : PTIPO === 'duda' ? getDudasSolo() : getDud();
 async function prepBanco(tipo) {
-  const store = tipo === 'errores' ? getErr() : PTIPO === 'blanco' ? getBlancos() : PTIPO === 'duda' ? getDudasSolo() : getDud();
+  const store = almacen();
   const keys = new Set(Object.keys(store));
   if (!keys.size) throw new Error(tipo === 'errores' ? 'No tienes errores pendientes de repasar.' : PTIPO === 'blanco' ? 'No tienes preguntas en blanco.' : 'No tienes dudas marcadas con la estrella.');
   const all = (await allJsonTests()).flat().filter(q => keys.has(q.key) && scopeFilter(q));
@@ -269,9 +270,8 @@ async function prepBanco(tipo) {
   pool = poolAll = all;
   const base = tipo === 'errores' ? 'Repaso de errores' : PTIPO === 'blanco' ? 'Repaso de preguntas en blanco' : 'Repaso de dudas';
   meta = { titulo: scopeName() ? `${base}. ${scopeName()}` : base,
-    desc: tipo === 'errores' ? 'Si aciertas una pregunta aquí, sale de tu lista de errores. Si la fallas, se queda.'
-      : PTIPO === 'blanco' ? 'Son las preguntas que dejaste sin responder. Si esta vez la respondes, sale de la lista.'
-      : 'Son las preguntas que marcaste con la estrella. Si esta vez no la marcas, se da por resuelta y sale de la lista.' };
+    desc: (tipo === 'errores' ? 'Preguntas que has fallado.' : PTIPO === 'blanco' ? 'Preguntas que dejaste sin responder.' : 'Preguntas que marcaste con la estrella.')
+      + ` Cada una sale de la lista al acertarla sin dudar ${AFIANZA.veces} veces en días separados; si fallas, dudas o la dejas en blanco, vuelve a empezar. Hoy tocan ${all.filter(q => tocaHoy(store[q.key])).length} de ${all.length} y salen primero.` };
 }
 
 /* ---------- repaso por ámbito (errores, dudas y blancos): todo, un bloque entero o un tema ---------- */
@@ -659,7 +659,8 @@ function paintNav() {
     exam.forEach((q, i) => {
       const lock = feedback && q.selected !== null, bien = lock && q.selected === q.correcta, mal = lock && !bien;
       const b = el('button', 'gq' + (q.selected !== null ? ' hecha' : '') + (q.stars.length ? ' dud' : '') + (conNota(q) ? ' nota' : '') + (bien ? ' ok' : '') + (mal ? ' ko' : ''), String(i + 1));
-      b.type = 'button'; b.setAttribute('aria-label', `Pregunta ${i + 1}` + (q.selected !== null ? ', respondida' : ', sin responder') + (q.stars.length ? ', con estrella' : '') + (conNota(q) ? ', con nota' : ''));
+      if (bien || mal) { const m = el('i', 'gm', bien ? '✓' : '✗'); m.setAttribute('aria-hidden', 'true'); b.append(m); }
+      b.type = 'button'; b.setAttribute('aria-label', `Pregunta ${i + 1}` + (bien ? ', correcta' : mal ? ', incorrecta' : q.selected !== null ? ', respondida' : ', sin responder') + (q.stars.length ? ', con estrella' : '') + (conNota(q) ? ', con nota' : ''));
       b.addEventListener('click', () => { closePanels(); $('q-' + i).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
       grid.append(b);
     });
@@ -693,7 +694,10 @@ function startExam() {
     pool = shuffle(mixtoAll).slice(0, nMixto());
     try { const u = new URL(location.href); u.searchParams.set('n', String(pool.length)); history.replaceState(null, '', u); } catch (e) { /* nada */ }   // «otro test» conserva el número elegido
   }
-  exam = shuffle(pool).slice(0, nRepaso()).map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
+  const banco = ES_BANCO ? almacen() : null;                      // al repasar salen primero las que tocan hoy
+  const elegidas = !banco ? shuffle(pool).slice(0, nRepaso())
+    : shuffle(shuffle(pool).sort((a, b) => tocaHoy(banco[b.key]) - tocaHoy(banco[a.key])).slice(0, nRepaso()));
+  exam = elegidas.map(q => ({ ...q, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' }));
   if (sueltas.length && $('o-sueltas').checked) exam = exam.concat(shuffle(sueltas).map(q => ({ ...q, suelta: true, opts: mezclaOpc(q, (text, orig) => ({ text, orig })), selected: null, stars: [], nota: '' })));
   elapsed = 0; startAt = Date.now();
   beginExam();
@@ -708,6 +712,12 @@ function resumeExam() {
 
 /* ---------- resultados ---------- */
 function label(q, orig) { const pos = q.opts.findIndex(o => o.orig === orig); return `${LETTERS[pos]}) ${q.opciones[orig]}`; }
+const diaCorto = d => new Date(d + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+function textoAfz(a) {
+  if (a.estado === 'fuera') return `Afianzada: ${AFIANZA.veces} aciertos en días distintos. Sale de tus pendientes.`;
+  if (a.estado === 'sube') return `Afianzando ${a.ac} de ${AFIANZA.veces}. El siguiente acierto cuenta a partir del ${diaCorto(a.due)}.`;
+  return `Bien, pero aún no cuenta: llevas ${a.ac} de ${AFIANZA.veces} y toca a partir del ${diaCorto(a.due)}.`;
+}
 function renderReview() {
   const box = $('review-list'); box.replaceChildren(); let found = 0;
   exam.forEach((q, i) => {
@@ -722,6 +732,7 @@ function renderReview() {
     if (q.suelta) head.append(el('span', 'est blank', 'Suelta'));
     if (q.stars.length) head.append(el('span', 'est duda', st === 'correct' ? 'Correcta con duda' : 'Con duda'));
     card.append(head);
+    if (q.afz) card.append(el('p', 'afz' + (q.afz.estado === 'fuera' ? ' fin' : ''), textoAfz(q.afz)));
     if (st === 'blank') card.append(el('p', 'lin bad', 'No respondiste esta pregunta.'));
     const lista = el('div', 'rv-opts');                           // todas las opciones, con la correcta, la tuya y tus estrellas
     q.opts.forEach((o, j) => {
@@ -785,15 +796,17 @@ function finishExam() {
   const conN = q => (conNota(q) ? { nota: q.nota.trim() } : {});    // la nota del intento viaja con el error o la duda, no a Biblioteca > Notas
   exam.forEach(q => {
     if (q.stars.length || (q.selected === null && T !== 'errores')) bankSet(LS.dud, q.key, { testId: q.testId, tema: q.tema, n: ((dud[q.key] || {}).n || 0) + 1, ...(q.stars.length ? {} : { b: 1 }), ...conN(q) });   // con estrella, o en blanco (b: 1): lo que no contestas tampoco se pierde
-    else if (T === 'dudosas') bankDel(LS.dud, q.key);
+    else if (q.selected === q.correcta) q.afz = bankAcierto(LS.dud, q.key);
+    else if (q.selected !== null) { if (T === 'dudosas') bankDel(LS.dud, q.key); else bankReinicia(LS.dud, q.key); }   // fallada al repasar dudas: pasa a errores
   });
 
   // errores: los fallos siempre se guardan (también en modo Estudio), con la nota del intento;
   // las estadísticas solo cambian si el intento cuenta
   const errs = jget(localStorage, LS.err, {});
   exam.forEach(q => {
-    if (q.selected === q.correcta) { if (T === 'errores') bankDel(LS.err, q.key); }
-    else if (q.selected !== null) bankSet(LS.err, q.key, { testId: q.testId, tema: q.tema, n: ((errs[q.key] || {}).n || 0) + 1, ...conN(q) });
+    if (q.selected === q.correcta && !q.stars.length) q.afz = bankAcierto(LS.err, q.key) || q.afz;   // acierto seguro: cuenta en cualquier test
+    else if (q.selected === null || q.selected === q.correcta) bankReinicia(LS.err, q.key);
+    else bankSet(LS.err, q.key, { testId: q.testId, tema: q.tema, n: ((errs[q.key] || {}).n || 0) + 1, ...conN(q) });
   });
   if (countIt) {
     const apunta = (id, titulo, lista, seg) => {

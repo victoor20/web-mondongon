@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20261301"></script>
+<script src="puerta.js?v=20261311"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Errores y dudas - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261301">
+<link rel="stylesheet" href="style.css?v=20261311">
 </head>
 <body data-pagina="tests">
 <div class="wrap">
@@ -47,8 +47,8 @@
   </div>
   <div id="lista"><p class="vacio-msg">Cargando…</p></div>
 </div>
-<script src="app.js?v=20261301"></script>
-<script src="vistas.js?v=20261301"></script>
+<script src="app.js?v=20261311"></script>
+<script src="vistas.js?v=20261311"></script>
 <script>
 const F = { q: '', tipo: 'todos', est: 'pend', bloque: '', tema: '', orden: 'rec' };
 let datos = [], qs = {};
@@ -70,7 +70,7 @@ function leer() {
   const out = [];
   [['error', LS.err], ['duda', LS.dud]].forEach(([tipo, ls]) => Object.entries(jget(localStorage, ls, {})).forEach(([k, v]) => {
     if (!v || !v.testId || (v.del && !v.res)) return;
-    out.push({ k, tipo: ls === LS.dud && v.b ? 'blanco' : tipo, resuelto: !!v.del, n: v.n || 1, p: v.p || v.t, res: v.res || 0, rs: v.rs || 0, t: v.res || v.t || 0, testId: v.testId, tema: v.tema || 'General', nota: v.nota || '' });
+    out.push({ k, tipo: ls === LS.dud && v.b ? 'blanco' : tipo, resuelto: !!v.del, n: v.n || 1, ac: v.ac || 0, due: v.due || '', p: v.p || v.t, res: v.res || 0, rs: v.rs || 0, t: v.res || v.t || 0, testId: v.testId, tema: v.tema || 'General', nota: v.nota || '' });
   }));
   return out;
 }
@@ -92,6 +92,7 @@ function tarjeta(d) {
   const s = el('summary', 'rp-sum'), tit = el('span', 'rp-q', q ? q.q : 'Esta pregunta ya no está en los tests publicados.');
   const tg = el('span', 'rp-tags');
   tg.append(el('b', 'tag ' + (d.tipo === 'error' ? 'ko' : 'est'), d.tipo === 'error' ? 'Error' : d.tipo === 'blanco' ? 'En blanco' : 'Duda'), el('b', 'tag ' + (d.resuelto ? 'ok' : 'pend'), d.resuelto ? 'Resuelto' : 'Pendiente'));
+  if (!d.resuelto && d.ac) tg.append(el('b', 'tag est', `${d.ac} de ${AFIANZA.veces}`));
   s.append(tit, tg); c.append(s);
   const b = el('div', 'rp-cuerpo');
   b.append(el('p', 'rp-origen', [bloqueInfo(bloqueOf(d.tema)) ? 'Bloque ' + bloqueOf(d.tema) : '', temaLabel(d.tema)].filter(Boolean).join(' · ')));
@@ -150,7 +151,7 @@ function tarjeta(d) {
     if (q.ref) { const e = el('p', 'fine' + (jugar ? ' hide' : ''), 'Referencia: ' + q.ref); b.append(e); if (jugar) ocultos.push(e); }
   }
   const hist = [d.tipo === 'error' ? `Primer fallo: ${fecha(d.p)}.` : `Marcada por primera vez: ${fecha(d.p)}.`, d.n > 1 ? `${d.tipo === 'error' ? 'Fallos' : 'Veces marcada'}: ${d.n}.` : '',
-    d.resuelto ? `Resuelta el ${fecha(d.res)}${d.rs > 1 ? ` (${d.rs} veces resuelta)` : ''}.` : 'Sigue pendiente de repasar.'].filter(Boolean).join(' ');
+    d.resuelto ? `Resuelta el ${fecha(d.res)}${d.rs > 1 ? ` (${d.rs} veces resuelta)` : ''}.` : `Sigue pendiente: ${d.ac} de ${AFIANZA.veces} aciertos seguidos${d.due && d.due > diaMas(0) ? ', el siguiente cuenta a partir del ' + fecha(new Date(d.due + 'T12:00').getTime()) : ''}.`].filter(Boolean).join(' ');
   b.append(el('p', 'rp-hist', hist));
   if (d.nota) { const n = el('div', 'minota' + (jugar ? ' hide' : '')); n.append(el('b', '', 'Tu nota: '), d.nota); b.append(n); if (jugar) ocultos.push(n); }
   if (q) { const a = el('a', 'mini', 'Abrir el test de origen'); a.href = 'test.html?t=' + encodeURIComponent(d.testId); b.append(a); }

@@ -439,7 +439,7 @@ const getDudasSolo = () => Object.fromEntries(Object.entries(getDud()).filter(([
 const getBlancos = () => Object.fromEntries(Object.entries(getDud()).filter(([, v]) => v.b));
 function bankSet(store, key, entry) {                              // p = primera vez, rs = veces resuelta; nota = la de la última vez
   const raw = jget(localStorage, store, {}), ant = raw[key] || {};
-  const e = { ...entry, p: ant.p || nowT(), rs: ant.rs || 0, t: nowT() };
+  const e = { ...entry, p: ant.p || nowT(), rs: ant.rs || 0, t: nowT(), ac: 0, due: diaMas(1) };   // al fallar o dudar se empieza de cero
   if (e.nota == null && ant.nota) e.nota = ant.nota;
   if (e.nota == null) delete e.nota;
   raw[key] = e; jset(localStorage, store, raw); scheduleSync();
@@ -447,6 +447,24 @@ function bankSet(store, key, entry) {                              // p = primer
 function bankDel(store, key) {
   const raw = jget(localStorage, store, {});
   if (raw[key] && !raw[key].del) { raw[key] = { ...raw[key], del: true, res: nowT(), rs: (raw[key].rs || 0) + 1, t: nowT() }; jset(localStorage, store, raw); scheduleSync(); }   // resuelta: sale de pendientes pero se conserva en el historial
+}
+/* ---------- afianzar errores y dudas: salen tras 3 aciertos seguros y separados en días ---------- */
+const AFIANZA = { veces: 3, espera: [2, 5] };                      // días hasta el 2.º y el 3.er acierto que cuentan
+function diaMas(n) { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+const tocaHoy = e => !(e && e.due && e.due > diaMas(0));
+function bankAcierto(store, key) {                                 // null si esa pregunta no está pendiente
+  const raw = jget(localStorage, store, {}), e = raw[key];
+  if (!e || e.del) return null;
+  if (!tocaHoy(e)) return { estado: 'pronto', ac: e.ac || 0, due: e.due };
+  const ac = (e.ac || 0) + 1, fuera = ac >= AFIANZA.veces, due = fuera ? '' : diaMas(AFIANZA.espera[ac - 1]);
+  raw[key] = { ...e, ac, due, t: nowT() }; jset(localStorage, store, raw);
+  if (fuera) bankDel(store, key); else scheduleSync();
+  return { estado: fuera ? 'fuera' : 'sube', ac, due };
+}
+function bankReinicia(store, key) {                                // en blanco o acertada con duda: vuelve a empezar
+  const raw = jget(localStorage, store, {}), e = raw[key];
+  if (!e || e.del) return;
+  raw[key] = { ...e, ac: 0, due: diaMas(1), t: nowT() }; jset(localStorage, store, raw); scheduleSync();
 }
 function notasRaw() {                                              // admite el formato antiguo (texto suelto)
   const raw = jget(localStorage, LS.notas, {}), o = {};
