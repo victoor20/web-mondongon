@@ -2044,3 +2044,16 @@ details .su-ya{margin-left:0}
 .mx-peso{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin:0 0 .35rem;font-size:.88rem}
 .mx-peso span{min-width:0;overflow-wrap:anywhere}
 .mx-peso select{flex:none;width:auto;min-height:2.4rem}
+
+/* buscador por bloque y tema */
+.bs-caja{display:flex;gap:.4rem;align-items:center;padding:0 1.25rem .7rem}
+.bs-caja .mp-bus{flex:1;min-width:0;margin:0}
+.bs-vuelta{margin:0 0 .5rem}
+#bs-q{width:100%}
+.bs-acc{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+.bs-ops{list-style:none;padding:0;margin:0 0 .6rem}
+.bs-ops li{padding:.2rem 0}
+.bs-ops li.ok{color:var(--ok);font-weight:700}
+.bs-pags{padding-left:1.1rem;margin:0 0 .5rem}
+.bs-pags li{margin:0 0 .4rem;overflow-wrap:anywhere}
+.bs-pags a{color:inherit;text-decoration:none}

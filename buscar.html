@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<script src="puerta.js?v=20270110"></script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buscar - Mi Academia</title>
+<script>try{var t=JSON.parse(localStorage.getItem('ma2_prefs')||'{}').tema;if(t==='claro'||t==='oscuro')document.documentElement.dataset.tema=t}catch(e){}</script>
+<meta name="theme-color" content="#E9ECF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A0F1E" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Academia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=20270110">
+</head>
+<body data-pagina="temario">
+<div class="wrap">
+  <nav class="bs-vuelta"><a class="mini" id="bs-volver" href="temario.html">Volver al Temario</a></nav>
+  <div class="pagehead">
+    <h1 class="titular">Buscar</h1>
+    <p class="entradilla" id="bs-ambito"></p>
+  </div>
+  <input type="search" id="bs-q" class="mp-bus" autocomplete="off" aria-label="Buscar" placeholder="Palabras, o un artículo: art. 21">
+  <div id="bs-res" aria-live="polite"></div>
+</div>
+<script src="app.js?v=20270110"></script>
+<script src="vistas.js?v=20270110"></script>
+<script src="biblioteca.js?v=20270110"></script>
+<script>
+/* buscador de un bloque o de un tema: tu material de Memorizar, los artículos que estudias, las preguntas de los tests, tus documentos y tus notas */
+const par = new URLSearchParams(location.search);
+let B = '', T = '', preguntas = [], ARTS_B = {}, cargando = true, fallos = [];
+const enAmbito = tm => T ? tm === T : B ? (bloqueOf(tm) === B || tm === B + '-0') : true;
+const sinMarcas = s => String(s || '').replace(/\[\[|\]\]/g, '');
+const limpio = s => normaBusca(s).replace(/\s+/g, ' ');
+
+/* «art. 21 plazo» -> artículo 21 y la palabra «plazo». Todas las palabras tienen que estar, sin importar tildes ni mayúsculas. */
+function lee(q) {
+  let s = limpio(q).trim(), art = '';
+  const m = /\b(?:articulos?|arts?\.?)\s*(\d{1,3}(?:\s+(?:bis|ter|quater|quinquies|sexies))?)(?:\.\d+)*/.exec(s) || /^(\d{1,3}(?:\s+(?:bis|ter))?)$/.exec(s);
+  if (m) { art = m[1]; s = s.replace(m[0], ' '); }
+  return { art, ps: s.split(/[\s,;:«»"()]+/).filter(Boolean) };
+}
+const conNumero = (t, n) => new RegExp('(?:^|[^0-9])' + n.replace(/ /g, '\\s+') + '(?![0-9])').test(t);
+const casa = (texto, Q) => { const t = limpio(texto); return (!Q.art || conNumero(t, Q.art)) && Q.ps.every(p => /^\d+$/.test(p) ? conNumero(t, p) : t.includes(p)); };
+
+function seccion(w, titulo, lista, fila) {
+  if (!lista.length) return;
+  w.append(el('h3', 'mp-res-h', titulo + ' (' + lista.length + ')'));
+  const c = el('div'), mas = el('button', 'btn small ghost'); mas.type = 'button'; let i = 0;
+  const pon = () => { lista.slice(i, i + 10).forEach(x => c.append(fila(x))); i += 10; mas.textContent = 'Ver más (' + (lista.length - i) + ')'; mas.classList.toggle('hide', i >= lista.length); };
+  mas.addEventListener('click', pon); w.append(c, mas); pon();
+}
+function plegable(titulo, sitio, tema, pinta) {
+  const d = el('details', 'mp-re'), s = el('summary'); d.dataset.b = bloqueOf(tema) || 'x';
+  s.append(el('b', '', titulo), el('span', '', sitio)); d.append(s);
+  d.addEventListener('toggle', () => { if (!d.open || d.children.length > 1) return; const c = el('div', 'mp-re-c'); pinta(c); d.append(c); });
+  return d;
+}
+const enlace = (txt, href) => { const a = el('a', 'mini', txt); a.href = href; return a; };
+const botones = (...l) => { const f = el('div', 'bs-acc'); f.append(...l); return f; };
+const parrafos = (c, texto) => String(texto || '').split('\n').filter(x => x.trim()).forEach(x => c.append(mdInline(el('p', 'md'), x)));
+const nomTema = tm => tm ? temaLabel(tm) : 'Sin tema';
+const irMemo = (ap, tm) => ap && getObjetivos().some(o => o.id === ap) ? enlace('Ir al apartado', 'memorizar.html#a/' + encodeURIComponent(ap)) : enlace('Ir a Memorizar', 'memorizar.html#t/' + (tm || 'x'));
+
+function memorizar(Q) {
+  const obj = getObjetivos().filter(o => enAmbito(o.tema || ''));
+  const aps = obj.filter(o => casa([o.ti, o.nom, o.pac, normaDe(o), Q.art ? 'art ' + o.arts.join(' ') : ''].join(' '), Q));
+  const ej = Object.entries(vivos(memoRaw())).filter(([k, v]) => /^[pb]:/.test(k) && v.x && v.ti && enAmbito(v.tema || '') && casa([v.ti, sinMarcas(v.x), v.mn].join(' '), Q)).map(([k, v]) => v);
+  const tj = getTarjetas().filter(k => (enAmbito(k.tema || '') || (k.tm || []).some(enAmbito)) && casa([k.p, k.r, k.et].join(' '), Q));
+  const vistos = new Set(), ley = [];
+  obj.forEach(o => { if (!o.n || !ARTS_B[o.n]) return; o.arts.forEach(n => {
+    const k = o.n + ':' + n, y = ARTS_B[o.n][n]; if (vistos.has(k) || !y) return; vistos.add(k);
+    if (Q.art ? n === Q.art && casa(n + ' ' + y.t + ' ' + y.p.join(' '), { art: '', ps: Q.ps }) : casa(y.t + ' ' + y.p.join(' '), Q)) ley.push({ o, n, y });
+  }); });
+  return { aps, ej, tj, ley };
+}
+const normaDe = o => (NORMAS.find(z => z.n === o.n) || {}).corto || '';
+const nomAp = o => o.ti || o.nom || (normaDe(o) + ', art. ' + o.arts.slice(0, 6).join(', ') + (o.arts.length > 6 ? '…' : ''));
+
+function pintaPregunta(c, q) {
+  const ol = el('ul', 'bs-ops');
+  const ops = Array.isArray(q.opciones) ? q.opciones.map((t, i) => [i, t]) : Object.entries(q.opciones || {});
+  ops.forEach(([k, t]) => { const ok = String(k) === String(q.correcta); const li = el('li', ok ? 'ok' : '', (ok ? '✓ ' : '') + t); ol.append(li); });
+  c.append(ol);
+  if (q.explicacion) parrafos(c, q.explicacion);
+  if (q.ref) c.append(el('p', 'fine', q.ref));
+  c.append(botones(enlace('Abrir el test', 'test.html?t=' + encodeURIComponent(q.testId))));
+}
+
+async function documentos(Q, crudo) {
+  const docs = bibLista().filter(d => enAmbito(d.tema || ''));
+  if (!docs.length) return { lista: [], sinLeer: 0 };
+  const QB = leeBusqueda(crudo);
+  let con = []; try { con = await txtBusca(docs.filter(tieneTexto), QB); } catch (e) { /* sin texto guardado */ }
+  const ids = new Set(con.map(r => r.d.id)), porTitulo = docs.filter(d => !ids.has(d.id) && casaTitulo(d, QB)).map(d => ({ d, h: [] }));
+  const mem = await txtMemoria().catch(() => new Map());
+  return { lista: porTitulo.concat(con), sinLeer: docs.filter(d => tieneTexto(d) && !mem.has(d.id)).length };
+}
+function filaDoc(r) {
+  const d = r.d, visor = 'visor.html?id=' + encodeURIComponent(d.id);
+  return plegable(d.titulo, [nomTema(d.tema), d.tipo, r.h.length ? plural(r.h.length, 'página', 'páginas') : ''].filter(Boolean).join(', '), d.tema, c => {
+    const ul = el('ul', 'bs-pags');
+    r.h.slice().sort((a, b) => b.v - a.v).slice(0, 6).sort((a, b) => a.pag - b.pag).forEach(h => {
+      const t = r.p[h.pag - 1], a = enlace('', visor + (d.ext === 'pdf' ? '&p=' + h.pag + '&q=' + encodeURIComponent(t.slice(h.a, h.b)) : '')), li = el('li');
+      a.className = ''; a.append(el('b', '', d.ext === 'pdf' ? 'Página ' + h.pag + ': ' : ''), '…' + t.slice(Math.max(0, h.a - 60), h.a), el('mark', '', t.slice(h.a, h.b)), t.slice(h.b, h.b + 90) + '…'); li.append(a); ul.append(li);
+    });
+    if (r.h.length) c.append(ul);
+    c.append(botones(enlace('Abrir el documento', visor)));
+  });
+}
+
+let turno = 0;
+async function busca() {
+  const crudo = $('bs-q').value.trim(), w = $('bs-res'), n = ++turno;
+  try { const u = new URL(location.href); if (crudo) u.searchParams.set('q', crudo); else u.searchParams.delete('q'); history.replaceState(null, '', u); } catch (e) { /* nada */ }
+  const Q = lee(crudo);
+  if (!Q.art && Q.ps.join('').length < 2) { w.replaceChildren(el('p', 'mp-mres', 'Escribe al menos dos letras o un número de artículo.')); return; }
+  const m = memorizar(Q);
+  const pr = preguntas.filter(q => enAmbito(q.tema) && casa([q.q, Object.values(q.opciones || {}).join(' '), q.explicacion, q.ref].join(' '), Q));
+  const nt = getLibres().map(x => ({ ...x, de: 'notas' })).concat(getApuntes().map(x => ({ ...x, de: 'material' }))).filter(x => enAmbito(x.tema || '') && casa([x.ti, x.x, x.et].join(' '), Q));
+  const dc = await documentos(Q, crudo); if (n !== turno) return;
+  const total = m.aps.length + m.ej.length + m.tj.length + m.ley.length + pr.length + nt.length + dc.lista.length;
+  w.replaceChildren(el('p', 'mp-mres', total ? plural(total, 'resultado', 'resultados') + '.' : cargando ? 'Buscando…' : 'Nada con «' + crudo + '» aquí.'));
+  if (cargando && total) w.append(el('p', 'fine', 'Todavía estoy cargando tests y artículos…'));
+  fallos.forEach(f => w.append(el('p', 'fine', f)));
+  if (dc.sinLeer) w.append(el('p', 'fine', (dc.sinLeer === 1 ? 'Hay 1 documento que' : 'Hay ' + dc.sinLeer + ' documentos que') + ' solo se busca por el título: su texto aún no está leído en este dispositivo.'));
+  seccion(w, 'Apartados de Memorizar', m.aps, o => plegable(nomAp(o), nomTema(o.tema), o.tema, c => c.append(botones(irMemo(o.id, o.tema)))));
+  seccion(w, 'Tus ejercicios', m.ej, v => plegable(v.ti, nomTema(v.tema), v.tema, c => { parrafos(c, sinMarcas(v.x)); c.append(botones(irMemo(v.ap, v.tema))); }));
+  seccion(w, 'Tarjetas', m.tj, k => plegable(k.p, nomTema(k.tema), k.tema, c => { c.append(mdHtml(k.r, true)); c.append(botones(irMemo(k.ap, k.tema))); }));
+  seccion(w, 'Artículos', m.ley, x => plegable('Art. ' + x.n + ', ' + normaDe(x.o) + (x.y.t ? '. ' + x.y.t : ''), nomTema(x.o.tema), x.o.tema, c => { x.y.p.forEach(s => c.append(el('p', '', s.replace(/^§\s*/, '')))); c.append(botones(irMemo(x.o.id, x.o.tema))); }));
+  seccion(w, 'Preguntas de tests', pr, q => plegable(q.q, nomTema(q.tema) + ' · ' + q.testTitulo, q.tema, c => pintaPregunta(c, q)));
+  seccion(w, 'Documentos', dc.lista, filaDoc);
+  seccion(w, 'Notas y apuntes', nt, x => plegable(x.ti || x.x.slice(0, 60), nomTema(x.tema), x.tema, c => { c.append(mdHtml(x.x)); c.append(botones(enlace(x.de === 'notas' ? 'Ir a Notas' : 'Ir al material', x.de === 'notas' ? 'biblioteca.html#notas' : 'biblioteca.html' + (x.tema ? '?tema=' + encodeURIComponent(x.tema) : '') + '#material'))); }));
+}
+
+async function init() {
+  await loadTemario();
+  const t = par.get('tema') || '', b = par.get('bloque') || '';
+  if (_temario.byId[t]) { T = t; B = t.split('-')[0]; } else if (_temario.bloques.some(x => x.id === b)) B = b;
+  const bq = _temario.bloques.find(x => x.id === B);
+  $('bs-ambito').textContent = T ? 'En ' + temaLabel(T) + '.' : bq ? 'En el Bloque ' + B + ': ' + bq.titulo + '.' : 'En todo tu contenido.';
+  $('bs-volver').href = 'temario.html' + (T ? '#tema-' + T : B ? '#bloque-' + B : '');
+  $('bs-q').value = par.get('q') || '';
+  let tm = 0; $('bs-q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(busca, 250); });
+  if (!$('bs-q').value) $('bs-q').focus();
+  busca();
+  const arts = [...new Set(getObjetivos().filter(o => o.n && enAmbito(o.tema || '')).map(o => o.n))];
+  await Promise.all([
+    (async () => { try { const { items } = await loadCatalog(); const r = await Promise.allSettled(items.filter(i => i.kind === 'json').map(i => loadTestData(i.id))); preguntas = r.filter(x => x.status === 'fulfilled').flatMap(x => x.value.preguntas); } catch (e) { fallos.push('No he podido cargar los tests. Conéctate y recarga la página.'); } })(),
+    ...arts.map(async n => { const z = NORMAS.find(x => x.n === n); if (!z) return; try { ARTS_B[n] = await cargaArts(z); } catch (e) { fallos.push('No he podido cargar el texto de ' + z.corto + '.'); } })
+  ]);
+  cargando = false; busca();
+  try { txtIndexa(() => { }).then(() => { TXT.cargado = false; busca(); }); } catch (e) { /* sin base de datos local */ }
+}
+init();
+</script>
+<script src="temporizador.js?v=20270110"></script>
+</body>
+</html>
