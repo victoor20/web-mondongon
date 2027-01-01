@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20270111"></script>
+<script src="puerta.js?v=20270112"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buscar - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270111">
+<link rel="stylesheet" href="style.css?v=20270112">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -29,9 +29,9 @@
   <input type="search" id="bs-q" class="mp-bus" autocomplete="off" aria-label="Buscar" placeholder="Palabras, o un artículo: art. 21">
   <div id="bs-res" aria-live="polite"></div>
 </div>
-<script src="app.js?v=20270111"></script>
-<script src="vistas.js?v=20270111"></script>
-<script src="biblioteca.js?v=20270111"></script>
+<script src="app.js?v=20270112"></script>
+<script src="vistas.js?v=20270112"></script>
+<script src="biblioteca.js?v=20270112"></script>
 <script>
 /* buscador de un bloque o de un tema: tu material de Memorizar, los artículos que estudias, las preguntas de los tests, tus documentos y tus notas */
 const par = new URLSearchParams(location.search);
@@ -48,25 +48,57 @@ function lee(q) {
   return { art, ps: s.split(/[\s,;:«»"()]+/).filter(Boolean) };
 }
 const conNumero = (t, n) => new RegExp('(?:^|[^0-9])' + n.replace(/ /g, '\\s+') + '(?![0-9])').test(t);
-const casa = (texto, Q) => { const t = limpio(texto); return (!Q.art || conNumero(t, Q.art)) && Q.ps.every(p => /^\d+$/.test(p) ? conNumero(t, p) : t.includes(p)); };
+const reArt = n => '\\b(?:articulos?|arts?\\.?)\\s*(?:\\d{1,3}(?:\\.\\d+)*(?:\\s+(?:bis|ter))?\\s*(?:,|-|–|\\by\\b|\\be\\b|\\bal?\\b)\\s*)*' + n.replace(/ /g, '\\s+') + '(?![0-9])';
+const casa = (texto, Q) => { const t = limpio(texto); return (!Q.art || new RegExp(reArt(Q.art)).test(t)) && Q.ps.every(p => /^\d+$/.test(p) ? conNumero(t, p) : t.includes(p)); };
 
-function seccion(w, titulo, lista, fila) {
-  if (!lista.length) return;
-  w.append(el('h3', 'mp-res-h', titulo + ' (' + lista.length + ')'));
-  const c = el('div'), mas = el('button', 'btn small ghost'); mas.type = 'button'; let i = 0;
-  const pon = () => { lista.slice(i, i + 10).forEach(x => c.append(fila(x))); i += 10; mas.textContent = 'Ver más (' + (lista.length - i) + ')'; mas.classList.toggle('hide', i >= lista.length); };
-  mas.addEventListener('click', pon); w.append(c, mas); pon();
+/* marca en amarillo lo buscado dentro de lo ya pintado (no distingue tildes ni mayúsculas) */
+let MARCA = null;
+const reMarca = Q => { const l = (Q.art ? [reArt(Q.art)] : []).concat(Q.ps.filter(p => p.length > 1).map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))); return l.length ? new RegExp(l.join('|'), 'g') : null; };
+function trozos(texto) {
+  const t = txtNorma(texto), out = []; if (!MARCA) return out; MARCA.lastIndex = 0; let m;
+  while ((m = MARCA.exec(t))) { if (!m[0]) break; out.push([m.index, m.index + m[0].length]); }
+  return out;
 }
-function plegable(titulo, sitio, tema, pinta) {
-  const d = el('details', 'mp-re'), s = el('summary'); d.dataset.b = bloqueOf(tema) || 'x';
-  s.append(el('b', '', titulo), el('span', '', sitio)); d.append(s);
-  d.addEventListener('toggle', () => { if (!d.open || d.children.length > 1) return; const c = el('div', 'mp-re-c'); pinta(c); d.append(c); });
+function resalta(nodo) {
+  const w = document.createTreeWalker(nodo, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode);
+  l.forEach(n => {
+    const x = n.nodeValue, h = trozos(x); if (!h.length) return;
+    const f = document.createDocumentFragment(); let p = 0;
+    h.forEach(([a, b]) => { f.append(x.slice(p, a), el('mark', 'bs-m', x.slice(a, b))); p = b; });
+    f.append(x.slice(p)); n.replaceWith(f);
+  });
+  return nodo;
+}
+function muestra(texto) {                                          // la frase donde aparece, para saber por qué sale sin abrirlo
+  const t = String(texto || '').replace(/\[\[|\]\]|\*\*|==|§/g, '').replace(/\|[\s:|-]*\|/g, ' · ').replace(/[|#>*_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  const h = trozos(t)[0], a = h ? Math.max(0, h[0] - 50) : 0, ini = a ? t.indexOf(' ', a) + 1 : 0;
+  return (ini ? '… ' : '') + t.slice(ini, ini + 150) + (t.length > ini + 150 ? ' …' : '');
+}
+function seccion(w, id, titulo, ayuda, lista, fila) {
+  if (!lista.length) return;
+  const sec = el('details', 'bs-sec'), s = el('summary'), tt = el('span', 'bs-sec-t'); sec.id = 'bs-' + id; sec.open = !cerradas.has(id);
+  tt.append(el('h2', '', titulo), el('span', '', ayuda)); s.append(tt, el('b', 'bs-num', String(lista.length)), el('span', 'chev')); sec.append(s);
+  s.addEventListener('click', () => setTimeout(() => { if (sec.open) cerradas.delete(id); else cerradas.add(id); }, 0));
+  const c = el('div', 'bs-lista'), mas = el('button', 'btn small ghost bs-mas'); mas.type = 'button'; let i = 0;
+  const pon = () => { lista.slice(i, i + 5).forEach(x => c.append(fila(x))); i += 5; mas.textContent = 'Ver más (' + (lista.length - i) + ')'; mas.classList.toggle('hide', i >= lista.length); };
+  mas.addEventListener('click', pon); sec.append(c, mas); w.append(sec); pon();
+}
+const cerradas = new Set();
+function plegable(titulo, sitio, tema, pinta, texto) {
+  const d = el('details', 'bs-item'), s = el('summary'); d.dataset.b = bloqueOf(tema) || (tema || '').split('-')[0] || 'x';
+  const t = el('span', 'bs-item-t'), donde = el('span', 'bs-donde'), m = trozos(titulo).length ? '' : muestra(texto);
+  donde.append(el('span', 'bs-cod', tema ? codigoTema(tema) : 'Sin tema'), sitio || '');
+  t.append(resalta(el('b', '', titulo)), donde); if (m) t.append(resalta(el('span', 'bs-muestra', m)));
+  s.append(t, el('span', 'chev')); d.append(s);
+  d.addEventListener('toggle', () => { if (!d.open || d.children.length > 1) return; const c = el('div', 'bs-cuerpo'); pinta(c); resalta(c); d.append(c); });
   return d;
 }
 const enlace = (txt, href) => { const a = el('a', 'mini', txt); a.href = href; return a; };
 const botones = (...l) => { const f = el('div', 'bs-acc'); f.append(...l); return f; };
 const parrafos = (c, texto) => String(texto || '').split('\n').filter(x => x.trim()).forEach(x => c.append(mdInline(el('p', 'md'), x)));
-const nomTema = tm => tm ? temaLabel(tm) : 'Sin tema';
+const nomTema = tm => tm && _temario.byId[tm] ? _temario.byId[tm].corto : '';
+const etiqueta = t => el('p', 'bs-etq', t);
 const irMemo = (ap, tm) => ap && getObjetivos().some(o => o.id === ap) ? enlace('Ir al apartado', 'memorizar.html#a/' + encodeURIComponent(ap)) : enlace('Ir a Memorizar', 'memorizar.html#t/' + (tm || 'x'));
 
 function memorizar(Q) {
@@ -85,13 +117,13 @@ const normaDe = o => (NORMAS.find(z => z.n === o.n) || {}).corto || '';
 const nomAp = o => o.ti || o.nom || (normaDe(o) + ', art. ' + o.arts.slice(0, 6).join(', ') + (o.arts.length > 6 ? '…' : ''));
 
 function pintaPregunta(c, q) {
-  const ol = el('ul', 'bs-ops');
+  const ol = el('ol', 'bs-ops');
   const ops = Array.isArray(q.opciones) ? q.opciones.map((t, i) => [i, t]) : Object.entries(q.opciones || {});
-  ops.forEach(([k, t]) => { const ok = String(k) === String(q.correcta); const li = el('li', ok ? 'ok' : '', (ok ? '✓ ' : '') + t); ol.append(li); });
-  c.append(ol);
-  if (q.explicacion) parrafos(c, q.explicacion);
-  if (q.ref) c.append(el('p', 'fine', q.ref));
-  c.append(botones(enlace('Abrir el test', 'test.html?t=' + encodeURIComponent(q.testId))));
+  ops.forEach(([k, t]) => { const ok = String(k) === String(q.correcta); ol.append(el('li', ok ? 'ok' : '', t + (ok ? '  ✓' : ''))); });
+  c.append(etiqueta('Opciones (la correcta, en verde)'), ol);
+  if (q.explicacion) { c.append(etiqueta('Explicación')); parrafos(c, q.explicacion); }
+  if (q.ref) c.append(etiqueta('Referencia'), el('p', '', q.ref));
+  c.append(botones(enlace('Abrir el test: ' + q.testTitulo, 'test.html?t=' + encodeURIComponent(q.testId))));
 }
 
 async function documentos(Q, crudo) {
@@ -105,7 +137,7 @@ async function documentos(Q, crudo) {
 }
 function filaDoc(r) {
   const d = r.d, visor = 'visor.html?id=' + encodeURIComponent(d.id);
-  return plegable(d.titulo, [nomTema(d.tema), d.tipo, r.h.length ? plural(r.h.length, 'página', 'páginas') : ''].filter(Boolean).join(', '), d.tema, c => {
+  return plegable(d.titulo, [nomTema(d.tema), d.tipo, r.h.length ? 'aparece en ' + plural(r.h.length, 'página', 'páginas') : 'coincide el título'].filter(Boolean).join(' · '), d.tema, c => {
     const ul = el('ul', 'bs-pags');
     r.h.slice().sort((a, b) => b.v - a.v).slice(0, 6).sort((a, b) => a.pag - b.pag).forEach(h => {
       const t = r.p[h.pag - 1], a = enlace('', visor + (d.ext === 'pdf' ? '&p=' + h.pag + '&q=' + encodeURIComponent(t.slice(h.a, h.b)) : '')), li = el('li');
@@ -120,24 +152,31 @@ let turno = 0;
 async function busca() {
   const crudo = $('bs-q').value.trim(), w = $('bs-res'), n = ++turno;
   try { const u = new URL(location.href); if (crudo) u.searchParams.set('q', crudo); else u.searchParams.delete('q'); history.replaceState(null, '', u); } catch (e) { /* nada */ }
-  const Q = lee(crudo);
+  const Q = lee(crudo); MARCA = reMarca(Q);
   if (!Q.art && Q.ps.join('').length < 2) { w.replaceChildren(el('p', 'mp-mres', 'Escribe al menos dos letras o un número de artículo.')); return; }
   const m = memorizar(Q);
   const pr = preguntas.filter(q => enAmbito(q.tema) && casa([q.q, Object.values(q.opciones || {}).join(' '), q.explicacion, q.ref].join(' '), Q));
   const nt = getLibres().map(x => ({ ...x, de: 'notas' })).concat(getApuntes().map(x => ({ ...x, de: 'material' }))).filter(x => enAmbito(x.tema || '') && casa([x.ti, x.x, x.et].join(' '), Q));
   const dc = await documentos(Q, crudo); if (n !== turno) return;
   const total = m.aps.length + m.ej.length + m.tj.length + m.ley.length + pr.length + nt.length + dc.lista.length;
-  w.replaceChildren(el('p', 'mp-mres', total ? plural(total, 'resultado', 'resultados') + '.' : cargando ? 'Buscando…' : 'Nada con «' + crudo + '» aquí.'));
+  const res = el('p', 'bs-total'); res.textContent = total ? plural(total, 'resultado', 'resultados') + ' para «' + crudo + '»' : cargando ? 'Buscando…' : 'Nada con «' + crudo + '» aquí.';
+  w.replaceChildren(res);
   if (cargando && total) w.append(el('p', 'fine', 'Todavía estoy cargando tests y artículos…'));
   fallos.forEach(f => w.append(el('p', 'fine', f)));
   if (dc.sinLeer) w.append(el('p', 'fine', (dc.sinLeer === 1 ? 'Hay 1 documento que' : 'Hay ' + dc.sinLeer + ' documentos que') + ' solo se busca por el título: su texto aún no está leído en este dispositivo.'));
-  seccion(w, 'Apartados de Memorizar', m.aps, o => plegable(nomAp(o), nomTema(o.tema), o.tema, c => c.append(botones(irMemo(o.id, o.tema)))));
-  seccion(w, 'Tus ejercicios', m.ej, v => plegable(v.ti, nomTema(v.tema), v.tema, c => { parrafos(c, sinMarcas(v.x)); c.append(botones(irMemo(v.ap, v.tema))); }));
-  seccion(w, 'Tarjetas', m.tj, k => plegable(k.p, nomTema(k.tema), k.tema, c => { c.append(mdHtml(k.r, true)); c.append(botones(irMemo(k.ap, k.tema))); }));
-  seccion(w, 'Artículos', m.ley, x => plegable('Art. ' + x.n + ', ' + normaDe(x.o) + (x.y.t ? '. ' + x.y.t : ''), nomTema(x.o.tema), x.o.tema, c => { x.y.p.forEach(s => c.append(el('p', '', s.replace(/^§\s*/, '')))); c.append(botones(irMemo(x.o.id, x.o.tema))); }));
-  seccion(w, 'Preguntas de tests', pr, q => plegable(q.q, nomTema(q.tema) + ' · ' + q.testTitulo, q.tema, c => pintaPregunta(c, q)));
-  seccion(w, 'Documentos', dc.lista, filaDoc);
-  seccion(w, 'Notas y apuntes', nt, x => plegable(x.ti || x.x.slice(0, 60), nomTema(x.tema), x.tema, c => { c.append(mdHtml(x.x)); c.append(botones(enlace(x.de === 'notas' ? 'Ir a Notas' : 'Ir al material', x.de === 'notas' ? 'biblioteca.html#notas' : 'biblioteca.html' + (x.tema ? '?tema=' + encodeURIComponent(x.tema) : '') + '#material'))); }));
+  const grupos = [['ap', 'Apartados de Memorizar', m.aps.length], ['ej', 'Tus ejercicios', m.ej.length], ['tj', 'Tarjetas', m.tj.length], ['ley', 'Artículos de la ley', m.ley.length], ['pr', 'Preguntas de tests', pr.length], ['dc', 'Documentos', dc.lista.length], ['nt', 'Notas y apuntes', nt.length]].filter(g => g[2]);
+  if (grupos.length > 1) {
+    const ind = el('nav', 'bs-indice'); ind.setAttribute('aria-label', 'Ir a un grupo de resultados');
+    grupos.forEach(([id, t, n]) => { const b = el('button', 'chip', t); b.type = 'button'; b.append(el('span', 'n', String(n))); b.addEventListener('click', () => { const d = $('bs-' + id); d.open = true; cerradas.delete(id); d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); ind.append(b); });
+    w.append(ind);
+  }
+  seccion(w, 'ap', 'Apartados de Memorizar', 'Lo que tienes organizado para estudiar', m.aps, o => plegable(nomAp(o), nomTema(o.tema), o.tema, c => c.append(etiqueta((normaDe(o) ? normaDe(o) + ': ' : '') + 'artículos ' + o.arts.join(', ')), botones(irMemo(o.id, o.tema)))));
+  seccion(w, 'ej', 'Tus ejercicios', 'Listas, huecos y tablas que has creado', m.ej, v => plegable(v.ti, nomTema(v.tema), v.tema, c => { c.append(mdHtml(sinMarcas(v.x), true)); c.append(botones(irMemo(v.ap, v.tema))); }, v.x));
+  seccion(w, 'tj', 'Tarjetas', 'Pregunta y respuesta', m.tj, k => plegable(k.p, nomTema(k.tema), k.tema, c => { c.append(etiqueta('Respuesta'), mdHtml(k.r, true)); c.append(botones(irMemo(k.ap, k.tema))); }, k.r));
+  seccion(w, 'ley', 'Artículos de la ley', 'El texto de los artículos que estudias', m.ley, x => plegable('Artículo ' + x.n + ' · ' + normaDe(x.o), x.y.t || nomTema(x.o.tema), x.o.tema, c => { x.y.p.forEach(s => c.append(el('p', '', s.replace(/^§\s*/, '')))); c.append(botones(irMemo(x.o.id, x.o.tema))); }, x.y.p.join(' ')));
+  seccion(w, 'pr', 'Preguntas de tests', 'Preguntas que mencionan lo que buscas', pr, q => plegable(q.q, nomTema(q.tema), q.tema, c => pintaPregunta(c, q), [q.explicacion, q.ref, ...Object.values(q.opciones || {})].filter(x => x && trozos(x).length)[0]));
+  seccion(w, 'dc', 'Documentos', 'Tus archivos de la Biblioteca', dc.lista, filaDoc);
+  seccion(w, 'nt', 'Notas y apuntes', 'Lo que has escrito tú', nt, x => plegable(x.ti || x.x.slice(0, 60), nomTema(x.tema), x.tema, c => { c.append(mdHtml(x.x)); c.append(botones(enlace(x.de === 'notas' ? 'Ir a Notas' : 'Ir al material', x.de === 'notas' ? 'biblioteca.html#notas' : 'biblioteca.html' + (x.tema ? '?tema=' + encodeURIComponent(x.tema) : '') + '#material'))); }, x.x));
 }
 
 async function init() {
@@ -161,6 +200,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20270111"></script>
+<script src="temporizador.js?v=20270112"></script>
 </body>
 </html>
