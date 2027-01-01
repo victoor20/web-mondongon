@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20270110"></script>
+<script src="puerta.js?v=20270111"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Temario - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270110">
+<link rel="stylesheet" href="style.css?v=20270111">
 </head>
 <body data-pagina="temario">
 <div class="wrap">
@@ -29,8 +29,8 @@
   <details class="itin" id="itin"><summary class="itin-sum"><span class="itin-t">Itinerario de estudio de la academia</span><span class="itin-res" id="itin-res"></span><span class="chev"></span></summary><div id="itin-cuerpo"></div></details>
   <div id="temario"></div>
 </div>
-<script src="app.js?v=20270110"></script>
-<script src="vistas.js?v=20270110"></script>
+<script src="app.js?v=20270111"></script>
+<script src="vistas.js?v=20270111"></script>
 <script>
 const ITIN = [
   ["B1T01 01", "Constitución Española", "I-1"],
@@ -166,7 +166,6 @@ function temaRow(t) {
     if (nm) { const m = el('a', 'mini', `Material (${nm})`); m.href = `biblioteca.html?tema=${encodeURIComponent(t.id)}#material`; act.append(m); }
     if (nej) { const m = el('a', 'mini', `Ejercicios (${nej})`); m.href = `biblioteca.html?tema=${encodeURIComponent(t.id)}&ej=1#material`; act.append(m); }
     { const m = el('a', 'mini', 'Memorizar'); m.href = 'memorizar.html#t/' + t.id; act.append(m); }
-    { const m = el('a', 'mini', 'Buscar'); m.href = 'buscar.html?tema=' + encodeURIComponent(t.id); act.append(m); }
     row.append(act);
   }
   return row;
@@ -190,9 +189,6 @@ function renderTemario() {
     const bp = el('div', 'bpract');
     if (con) { const a = el('a', 'mini azul', 'Practicar este bloque'); a.href = `test.html?t=mixto&bloque=${b.id}&n=20${qFuente()}`; bp.append(a); }
     (ESTRUCTURAS[b.id] || []).forEach(k => { const es = el('a', 'mini', k[1]); es.href = 'estructura.html?n=' + k[0]; es.title = 'Títulos, capítulos y secciones con sus preguntas'; bp.append(es); });
-    const fb = el('form', 'bs-caja'), iq = el('input', 'mp-bus'), ib = el('button', 'mini', 'Buscar'); iq.type = 'search'; iq.placeholder = 'Buscar en el Bloque ' + b.id; iq.setAttribute('aria-label', iq.placeholder); ib.type = 'submit';
-    fb.append(iq, ib); fb.addEventListener('submit', e => { e.preventDefault(); location.href = `buscar.html?bloque=${b.id}` + (iq.value.trim() ? '&q=' + encodeURIComponent(iq.value.trim()) : ''); });
-    d.append(fb);
     if (bp.childNodes.length) d.append(bp);
     b.temas.forEach(t => d.append(temaRow(t)));
     box.append(d);
@@ -216,6 +212,6 @@ async function init() {
 window.addEventListener('hashchange', irAHash);
 init();
 </script>
-<script src="temporizador.js?v=20270110"></script>
+<script src="temporizador.js?v=20270111"></script>
 </body>
 </html>

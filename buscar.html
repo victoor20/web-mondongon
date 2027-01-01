@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20270110"></script>
+<script src="puerta.js?v=20270111"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Buscar - Mi Academia</title>
@@ -17,11 +17,11 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270110">
+<link rel="stylesheet" href="style.css?v=20270111">
 </head>
-<body data-pagina="temario">
+<body data-pagina="biblioteca">
 <div class="wrap">
-  <nav class="bs-vuelta"><a class="mini" id="bs-volver" href="temario.html">Volver al Temario</a></nav>
+  <nav class="bs-vuelta"><a class="mini" id="bs-volver" href="biblioteca.html">Volver a la Biblioteca</a></nav>
   <div class="pagehead">
     <h1 class="titular">Buscar</h1>
     <p class="entradilla" id="bs-ambito"></p>
@@ -29,9 +29,9 @@
   <input type="search" id="bs-q" class="mp-bus" autocomplete="off" aria-label="Buscar" placeholder="Palabras, o un artículo: art. 21">
   <div id="bs-res" aria-live="polite"></div>
 </div>
-<script src="app.js?v=20270110"></script>
-<script src="vistas.js?v=20270110"></script>
-<script src="biblioteca.js?v=20270110"></script>
+<script src="app.js?v=20270111"></script>
+<script src="vistas.js?v=20270111"></script>
+<script src="biblioteca.js?v=20270111"></script>
 <script>
 /* buscador de un bloque o de un tema: tu material de Memorizar, los artículos que estudias, las preguntas de los tests, tus documentos y tus notas */
 const par = new URLSearchParams(location.search);
@@ -146,7 +146,7 @@ async function init() {
   if (_temario.byId[t]) { T = t; B = t.split('-')[0]; } else if (_temario.bloques.some(x => x.id === b)) B = b;
   const bq = _temario.bloques.find(x => x.id === B);
   $('bs-ambito').textContent = T ? 'En ' + temaLabel(T) + '.' : bq ? 'En el Bloque ' + B + ': ' + bq.titulo + '.' : 'En todo tu contenido.';
-  $('bs-volver').href = 'temario.html' + (T ? '#tema-' + T : B ? '#bloque-' + B : '');
+  $('bs-volver').href = T ? 'biblioteca.html?tema=' + encodeURIComponent(T) + '#material' : B ? 'biblioteca.html#material/' + B : 'biblioteca.html';
   $('bs-q').value = par.get('q') || '';
   let tm = 0; $('bs-q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(busca, 250); });
   if (!$('bs-q').value) $('bs-q').focus();
@@ -161,6 +161,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20270110"></script>
+<script src="temporizador.js?v=20270111"></script>
 </body>
 </html>

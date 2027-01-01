@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20270110"></script>
+<script src="puerta.js?v=20270111"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Biblioteca - Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270110">
+<link rel="stylesheet" href="style.css?v=20270111">
 </head>
 <body data-pagina="biblioteca">
 <div class="wrap">
@@ -94,9 +94,9 @@
     <p class="vacio-msg hide" id="n-nada">Ninguna nota coincide con la búsqueda.</p>
   </div>
 </div>
-<script src="app.js?v=20270110"></script>
-<script src="vistas.js?v=20270110"></script>
-<script src="biblioteca.js?v=20270110"></script>
+<script src="app.js?v=20270111"></script>
+<script src="vistas.js?v=20270111"></script>
+<script src="biblioteca.js?v=20270111"></script>
 <script>
 if (/^#tarjetas/.test(location.hash)) location.replace('memorizar.html#tarjetas');   // las tarjetas viven ahora en Memorizar
 const TABS = ['material', 'notas'];
@@ -355,6 +355,11 @@ function menuSecciones(items) {
   m.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
   w.append(b, m); return w;
 }
+function cajaBuscar(param, valor, donde) {                          // buscador de un bloque o de un tema (abre buscar.html)
+  const f = el('form', 'bs-caja'), i = el('input', 'mp-bus'), b = el('button', 'mini', 'Buscar'); i.type = 'search'; i.autocomplete = 'off'; i.placeholder = 'Buscar en ' + donde; i.setAttribute('aria-label', i.placeholder); b.type = 'submit';
+  f.append(i, b); f.addEventListener('submit', e => { e.preventDefault(); location.href = 'buscar.html?' + param + '=' + encodeURIComponent(valor) + (i.value.trim() ? '&q=' + encodeURIComponent(i.value.trim()) : ''); });
+  return f;
+}
 function vistaBloque(box, sub) {
   const general = sub === 'general', b = general ? null : bloqueInfo(sub);
   if (!general && !b) { vista.sub = ''; history.replaceState(null, '', '#material'); renderMaterial(); return; }
@@ -369,6 +374,7 @@ function vistaBloque(box, sub) {
     bp.addEventListener('click', () => { persAbierto = persAbierto === b.id ? '' : b.id; renderMaterial(); }); cab.append(bp);
   }
   w.append(vol, cab); if (!general && persAbierto === b.id) w.append(panelPers(b));
+  if (!general) w.append(cajaBuscar('bloque', b.id, 'el Bloque ' + b.id));
   const subirAqui = tema => { const s = el('button', 'mini azul', 'Subir aquí'); s.type = 'button'; s.addEventListener('click', () => abrirForm(null, tema)); return s; };
   const docs = bibVisibles();
   const listaDocs = (c, todos, key, tema) => {                      // la lista de un tema (o de General), con su propio filtro por tipo y orden
@@ -436,6 +442,7 @@ function vistaBloque(box, sub) {
       if (vis.length) sum.append(menuSecciones(vis));
       sum.append(el('span', 'chev'));
       det.append(sum);
+      if (!t.general) det.append(cajaBuscar('tema', t.id, codigoTema(t.id)));
       const c = el('div', 'bib-tb'); listaDocs(c, lista, t.id, t.id); det.append(c);
       apartes.forEach(({ g, l, d2 }) => {                           // cada grupo, aparte y plegado
         const eb = el('div', 'bib-tb bib-ejw'), s2 = el('summary', '', g.titulo + ' (' + l.length + ')');
@@ -772,6 +779,6 @@ async function init() {
 }
 init();
 </script>
-<script src="temporizador.js?v=20270110"></script>
+<script src="temporizador.js?v=20270111"></script>
 </body>
 </html>
