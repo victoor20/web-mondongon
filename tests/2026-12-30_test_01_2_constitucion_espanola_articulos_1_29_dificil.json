@@ -1,0 +1,398 @@
+{
+  "titulo": "Test 01-2: Constitución Española (artículos 1–29) [difícil]",
+  "tema": "I-1",
+  "fecha": "2026-12-30",
+  "preguntas": [
+    {
+      "ref": "Constitución Española, art. 17.2",
+      "q": "Un detenido lleva 30 horas privado de libertad y ya han concluido las averiguaciones que justificaban su detención preventiva. Atendiendo al artículo 17.2 CE, señale la respuesta correcta.",
+      "opciones": [
+        "Podrá mantenerse la detención hasta las 72 horas, aunque hayan concluido las averiguaciones.",
+        "Deberá mantenerse la detención hasta que se cumpla el plazo máximo, salvo resolución judicial.",
+        "No cabe prolongar la detención por el mero hecho de no haberse alcanzado el límite de 72 horas.",
+        "Cabe prolongar la detención hasta las 72 horas si todavía no se ha iniciado el procedimiento de habeas corpus."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 17.2 limita la detención preventiva al tiempo estrictamente necesario para esclarecer los hechos. Las 72 horas son un máximo absoluto, no un plazo que deba agotarse.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 1.1 y 9.3",
+      "q": "¿Cuál de las siguientes parejas está correctamente clasificada conforme a los artículos 1.1 y 9.3 CE, respectivamente?",
+      "opciones": [
+        "Responsabilidad como valor superior y publicidad de las normas como garantía constitucional.",
+        "Pluralismo político como valor superior y jerarquía normativa como garantía constitucional.",
+        "Seguridad jurídica como valor superior e igualdad como garantía del artículo 9.3.",
+        "Libertad como valor superior y justicia como garantía del artículo 9.3."
+      ],
+      "correcta": 1,
+      "explicacion": "El pluralismo político es un valor superior del art. 1.1; la jerarquía normativa figura en el art. 9.3. La justicia y la igualdad son valores superiores, y responsabilidad y seguridad jurídica son garantías del art. 9.3.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 20.1.a y d",
+      "q": "Respecto de las libertades reconocidas en el artículo 20.1 CE, señale la afirmación que se ajusta a su redacción.",
+      "opciones": [
+        "La letra a) se refiere a expresar y difundir pensamientos, ideas y opiniones; la letra d), a comunicar o recibir información veraz.",
+        "La letra a) se refiere a expresar y recibir libremente opiniones veraces; la letra d), a difundir información.",
+        "La letra a) exige la veracidad de los pensamientos, ideas y opiniones; la letra d), la libertad de difusión.",
+        "La letra a) se refiere a comunicar libremente información; la letra d), a expresar y difundir opiniones."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 20.1.a protege expresar y difundir libremente pensamientos, ideas y opiniones; el art. 20.1.d protege comunicar o recibir libremente información veraz. La exigencia de veracidad corresponde a la información.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 22.2 y 22.4",
+      "q": "Una autoridad administrativa acuerda suspender las actividades de una asociación al considerar que sus fines están tipificados como delito. Conforme al artículo 22 CE, señale la opción correcta.",
+      "opciones": [
+        "La suspensión administrativa es suficiente cuando los fines de la asociación están tipificados como delito.",
+        "La suspensión puede acordarse administrativamente, pero la disolución exige resolución judicial motivada.",
+        "Tanto la suspensión como la disolución requieren resolución judicial, aunque no necesariamente motivada.",
+        "La suspensión de actividades y la disolución solo podrán producirse en virtud de resolución judicial motivada."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 22.4 exige resolución judicial motivada tanto para disolver una asociación como para suspender sus actividades. La ilegalidad prevista en el art. 22.2 no elimina dicha garantía.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 10.1",
+      "q": "¿Cuál de las siguientes expresiones NO figura entre los fundamentos del orden político y de la paz social enumerados en el artículo 10.1 CE?",
+      "opciones": [
+        "El libre desarrollo de la personalidad.",
+        "Los derechos inviolables inherentes a la persona.",
+        "La promoción de la igualdad real y efectiva de los individuos.",
+        "El respeto a la ley y a los derechos de los demás."
+      ],
+      "correcta": 2,
+      "explicacion": "La promoción de condiciones para una libertad e igualdad reales y efectivas se recoge en el art. 9.2, no entre los fundamentos enumerados en el art. 10.1.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 2",
+      "q": "Conforme al artículo 2 CE, señale la formulación correcta.",
+      "opciones": [
+        "La Constitución se fundamenta en la indisoluble unidad de la Nación española y reconoce y garantiza el derecho a la autonomía de las nacionalidades y regiones que la integran.",
+        "La Constitución se fundamenta en la indivisible unidad de la Nación española y garantiza la autonomía de las comunidades autónomas que la integran.",
+        "La Constitución se fundamenta en la indisoluble unidad del Estado español y reconoce la autonomía de las nacionalidades y regiones que lo integran.",
+        "La Constitución se fundamenta en la indivisible unidad del Estado español y reconoce y garantiza el derecho a la autonomía de las regiones y nacionalidades."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 2 establece la indisoluble unidad de la Nación española, patria común e indivisible, y reconoce y garantiza el derecho a la autonomía de las nacionalidades y regiones que la integran, así como la solidaridad entre todas ellas.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 17.3",
+      "q": "En los términos del artículo 17.3 CE, ¿en qué diligencias se garantiza la asistencia de abogado al detenido?",
+      "opciones": [
+        "En las diligencias judiciales y administrativas, en los términos que establezca la ley.",
+        "En las diligencias policiales y judiciales, en los términos que establezca la ley.",
+        "En las diligencias policiales y judiciales, siempre que el detenido la solicite previamente.",
+        "En las diligencias policiales, sin perjuicio de su eventual reconocimiento en las diligencias judiciales."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 17.3 garantiza la asistencia de abogado al detenido en las diligencias policiales y judiciales, en los términos que la ley establezca. No condiciona expresamente esa garantía a una solicitud previa.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 27.4",
+      "q": "Señale la combinación que se corresponde con el artículo 27 CE.",
+      "opciones": [
+        "La educación básica será obligatoria y la enseñanza pública será gratuita.",
+        "La enseñanza primaria será obligatoria y gratuita.",
+        "La enseñanza obligatoria será gratuita en los términos que determine la ley.",
+        "La enseñanza básica es obligatoria y gratuita."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 27.4 dispone exactamente que la enseñanza básica es obligatoria y gratuita.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 18.2",
+      "q": "En relación con la inviolabilidad del domicilio del artículo 18.2 CE, ¿qué formulación es correcta?",
+      "opciones": [
+        "El consentimiento del titular y la resolución judicial son requisitos concurrentes, salvo flagrante delito.",
+        "El consentimiento del titular o la resolución judicial permiten la entrada o registro, sin perjuicio de la excepción de flagrante delito.",
+        "El consentimiento del titular permite la entrada, pero el registro exige resolución judicial en todo caso.",
+        "La resolución judicial es necesaria tanto para la entrada como para el registro, salvo consentimiento del titular en caso de flagrante delito."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 18.2 contempla el consentimiento del titular o la resolución judicial como alternativas y añade la excepción del flagrante delito. No exige que concurran ambas autorizaciones.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 6 y 7",
+      "q": "¿Cuál de las siguientes afirmaciones distingue correctamente los artículos 6 y 7 CE?",
+      "opciones": [
+        "Ambos atribuyen a las organizaciones que regulan la formación y manifestación de la voluntad popular.",
+        "El artículo 6 atribuye a los partidos la defensa de los intereses económicos y sociales, además de expresar el pluralismo político.",
+        "El artículo 6 atribuye a los partidos la expresión del pluralismo político; el artículo 7 se refiere a la defensa y promoción de intereses económicos y sociales.",
+        "El artículo 7 atribuye a sindicatos y asociaciones empresariales la expresión del pluralismo político en sus respectivos ámbitos de actuación."
+      ],
+      "correcta": 2,
+      "explicacion": "Los partidos expresan el pluralismo político y concurren a la formación y manifestación de la voluntad popular (art. 6). Los sindicatos y asociaciones empresariales defienden y promueven sus intereses económicos y sociales (art. 7).",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 14",
+      "q": "¿Cuál de las siguientes enumeraciones reproduce los motivos de discriminación mencionados expresamente en el artículo 14 CE, sin incluir su cláusula final abierta?",
+      "opciones": [
+        "Nacimiento, raza, sexo, religión y opinión.",
+        "Nacimiento, origen, sexo, religión y opinión.",
+        "Nacimiento, raza, género, creencias y opinión.",
+        "Nacimiento, raza, sexo, ideología y religión."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 14 enumera nacimiento, raza, sexo, religión y opinión, y añade cualquier otra condición o circunstancia personal o social. Las demás opciones sustituyen términos de la enumeración expresa.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 28.1",
+      "q": "Respecto de las peculiaridades y posibles limitaciones de la libertad sindical previstas en el artículo 28.1 CE, indique la respuesta correcta.",
+      "opciones": [
+        "La ley podrá exceptuar su ejercicio a los funcionarios públicos y regulará las peculiaridades de los cuerpos sometidos a disciplina militar.",
+        "La ley deberá exceptuar su ejercicio a las Fuerzas o Institutos armados y podrá limitarlo a los funcionarios públicos.",
+        "La ley podrá limitar su ejercicio a los funcionarios públicos y regulará necesariamente la afiliación de los miembros de cuerpos militares.",
+        "La ley podrá limitar o exceptuar su ejercicio a las Fuerzas o Institutos armados y demás Cuerpos sometidos a disciplina militar, y regulará las peculiaridades de su ejercicio para los funcionarios públicos."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 28.1 diferencia la posibilidad de limitar o exceptuar a las Fuerzas o Institutos armados y demás Cuerpos sometidos a disciplina militar de la regulación de peculiaridades para los funcionarios públicos.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 13.2",
+      "q": "Según el artículo 13.2 CE, ¿qué excepción se contempla respecto de la titularidad de los derechos reconocidos en el artículo 23?",
+      "opciones": [
+        "El sufragio activo en las elecciones municipales, cuando así lo establezca un tratado o una ley.",
+        "El sufragio activo y pasivo en las elecciones municipales, cuando así lo disponga exclusivamente un tratado internacional.",
+        "El sufragio activo y pasivo en las elecciones municipales, atendiendo a criterios de reciprocidad y conforme a lo que pueda establecerse por tratado o ley.",
+        "El sufragio activo y pasivo en las elecciones autonómicas y municipales, atendiendo a criterios de reciprocidad."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 13.2 exceptúa el sufragio activo y pasivo en elecciones municipales, atendiendo a criterios de reciprocidad y conforme a lo que pueda establecerse por tratado o ley.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 21.2",
+      "q": "Una manifestación se desarrolla en una vía pública. Conforme al artículo 21.2 CE, ¿en qué supuesto podrá prohibirla la autoridad?",
+      "opciones": [
+        "Cuando existan razones fundadas de alteración del orden público, aunque no exista peligro para personas o bienes.",
+        "Cuando existan razones fundadas de alteración del orden público, con peligro para personas o bienes.",
+        "Cuando exista peligro para personas y bienes, con independencia de que pueda alterarse el orden público.",
+        "Cuando existan razones de seguridad pública, aunque no estén fundadas en una posible alteración del orden público."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 21.2 exige razones fundadas de alteración del orden público con peligro para personas o bienes. No basta una alteración sin peligro ni se exige peligro simultáneo para personas y bienes.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 8.1",
+      "q": "Según el artículo 8.1 CE, ¿cuál de estas actuaciones se vincula literalmente al verbo «defender»?",
+      "opciones": [
+        "La integridad territorial de España y el ordenamiento constitucional.",
+        "La independencia de España y su integridad territorial.",
+        "La soberanía de España y el ordenamiento constitucional.",
+        "La independencia y el ordenamiento constitucional de España."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 8.1 distingue garantizar la soberanía e independencia de España de defender su integridad territorial y el ordenamiento constitucional.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 18.3",
+      "q": "De acuerdo con el artículo 18.3 CE, ¿cuál de las siguientes formulaciones se ajusta a la garantía del secreto de las comunicaciones?",
+      "opciones": [
+        "Se garantiza el secreto de las comunicaciones postales, telegráficas y telefónicas, salvo resolución judicial o flagrante delito.",
+        "Se garantiza el secreto de las comunicaciones y, en particular, de las postales y telefónicas, salvo autorización administrativa motivada.",
+        "Se garantiza el secreto exclusivamente de las comunicaciones postales, telegráficas y telefónicas, salvo resolución judicial.",
+        "Se garantiza el secreto de las comunicaciones y, en especial, de las postales, telegráficas y telefónicas, salvo resolución judicial."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 18.3 protege el secreto de las comunicaciones en general, destacando las postales, telegráficas y telefónicas, salvo resolución judicial. No incluye la excepción de flagrante delito del art. 18.2.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 24.2",
+      "q": "Según el artículo 24.2 CE, señale la pareja de derechos que figura expresamente en dicho apartado.",
+      "opciones": [
+        "A un juez ordinario elegido por las partes y a la presunción de inocencia.",
+        "A utilizar todos los medios de prueba propuestos y a no declarar contra sí mismo.",
+        "A un proceso público sin dilaciones indebidas y con todas las garantías, y a no confesarse culpable.",
+        "A un proceso reservado con todas las garantías y a la asistencia de letrado."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 24.2 garantiza el proceso público sin dilaciones indebidas y con todas las garantías y el derecho a no confesarse culpable. El juez es predeterminado por la ley y los medios de prueba deben ser pertinentes para la defensa.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 29.2",
+      "q": "Conforme al artículo 29 CE, los miembros de las Fuerzas o Institutos armados o de los Cuerpos sometidos a disciplina militar:",
+      "opciones": [
+        "Podrán ejercer el derecho de petición solo individualmente y con arreglo a su legislación específica.",
+        "Podrán ejercer el derecho de petición individual y colectiva con arreglo a su legislación específica.",
+        "Podrán ejercer el derecho de petición solo individualmente y en los mismos términos que los demás ciudadanos.",
+        "Podrán ejercer el derecho de petición individualmente o mediante las organizaciones profesionales a las que pertenezcan."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 29.2 limita el ejercicio del derecho de petición a su modalidad individual y remite a la legislación específica de estos colectivos.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 9.2",
+      "q": "Una disposición pretende eliminar obstáculos que dificultan la plenitud de la libertad y la igualdad. ¿Qué precepto del Título Preliminar recoge expresamente esa actuación de los poderes públicos?",
+      "opciones": [
+        "El artículo 1.1, al enumerar los valores superiores del ordenamiento jurídico.",
+        "El artículo 9.1, al establecer la sujeción al ordenamiento jurídico.",
+        "El artículo 9.3, al enumerar los principios y garantías constitucionales.",
+        "El artículo 9.2, al establecer las actuaciones que corresponden a los poderes públicos."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 9.2 encomienda a los poderes públicos promover las condiciones para la libertad e igualdad reales y efectivas, remover los obstáculos que impidan o dificulten su plenitud y facilitar la participación ciudadana.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 20.5",
+      "q": "¿Qué requisito establece expresamente el artículo 20.5 CE para acordar el secuestro de publicaciones, grabaciones y otros medios de información?",
+      "opciones": [
+        "Resolución judicial o autorización administrativa cuando concurran causas de urgencia.",
+        "Resolución judicial.",
+        "Resolución judicial y autorización del Ministerio Fiscal.",
+        "Resolución de la autoridad competente, sometida posteriormente a control judicial."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 20.5 exige resolución judicial para acordar el secuestro. No prevé en ese apartado una autorización administrativa alternativa ni autorización adicional del Ministerio Fiscal.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 15 y 16.1",
+      "q": "En relación con los artículos 15 y 16.1 CE, señale la afirmación correcta atendiendo al texto constitucional.",
+      "opciones": [
+        "Ambos artículos permiten limitar los derechos que reconocen por razones de orden público protegido por la ley.",
+        "La prohibición de los tratos degradantes admite las mismas limitaciones que las manifestaciones de libertad religiosa.",
+        "La limitación por razón de orden público protegido por la ley se refiere a las manifestaciones de la libertad ideológica, religiosa y de culto.",
+        "El artículo 16.1 permite limitar la libertad ideológica y religiosa en sí misma, con independencia de sus manifestaciones."
+      ],
+      "correcta": 2,
+      "explicacion": "El límite del orden público protegido por la ley del art. 16.1 se refiere a las manifestaciones de dichas libertades. El art. 15 prohíbe en todo caso las torturas y las penas o tratos inhumanos o degradantes.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 23.2",
+      "q": "¿Qué garantiza expresamente el artículo 23.2 CE?",
+      "opciones": [
+        "El acceso en condiciones de igualdad a las funciones y cargos públicos, con los requisitos que señalen las leyes.",
+        "El acceso en condiciones de igualdad a los empleos y cargos públicos, con los requisitos que establezca el Gobierno.",
+        "El acceso en condiciones de mérito y capacidad a las funciones públicas, con los requisitos que señalen las leyes.",
+        "El acceso en condiciones de igualdad a los cargos representativos, con los requisitos que establezca la ley orgánica."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 23.2 reconoce el acceso en condiciones de igualdad a las funciones y cargos públicos, con los requisitos que señalen las leyes. Mérito y capacidad figuran específicamente en el art. 103.3.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 3.1 y 3.2",
+      "q": "Atendiendo exclusivamente a los apartados 1 y 2 del artículo 3 CE, señale la afirmación correcta.",
+      "opciones": [
+        "El deber constitucional de conocer una lengua se establece en ambos apartados respecto de todas las lenguas oficiales.",
+        "El artículo 3.1 establece el deber y el derecho relativos al castellano; el 3.2 vincula la cooficialidad de las demás lenguas españolas a los respectivos Estatutos.",
+        "El artículo 3.2 atribuye a una ley orgánica estatal el reconocimiento de la oficialidad de las demás lenguas españolas.",
+        "El artículo 3.1 reconoce el derecho a conocer el castellano, mientras que el artículo 3.2 establece el derecho a usar las demás lenguas oficiales."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 3.1 establece el deber de conocer el castellano y el derecho a usarlo. El art. 3.2 dispone la cooficialidad de las demás lenguas españolas en las respectivas comunidades autónomas conforme a sus Estatutos.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 25.3 y 26",
+      "q": "En relación con las prohibiciones de los artículos 25.3 y 26 CE, señale la combinación correcta.",
+      "opciones": [
+        "La Administración pública no podrá imponer sanciones privativas de libertad; se prohíben los Tribunales de Honor en el ámbito de las organizaciones sindicales.",
+        "La Administración civil no podrá imponer sanciones que impliquen directamente privación de libertad; se prohíben los Tribunales de Honor en todas las Administraciones públicas.",
+        "La Administración civil no podrá imponer sanciones privativas de libertad salvo subsidiariamente; se prohíben los Tribunales de Honor en las organizaciones profesionales.",
+        "La Administración civil no podrá imponer sanciones que directa o subsidiariamente impliquen privación de libertad; se prohíben los Tribunales de Honor en la Administración civil y las organizaciones profesionales."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 25.3 prohíbe las sanciones de la Administración civil que impliquen privación de libertad directa o subsidiariamente. El art. 26 prohíbe los Tribunales de Honor en la Administración civil y las organizaciones profesionales.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 27.1",
+      "q": "Señale la formulación correspondiente al artículo 27.1 CE.",
+      "opciones": [
+        "Todos tienen derecho a la enseñanza y se reconoce la libertad de educación.",
+        "Todos los españoles tienen derecho a la educación y se garantiza la libertad de enseñanza.",
+        "Todos tienen el derecho a la educación. Se reconoce la libertad de enseñanza.",
+        "Los poderes públicos garantizan el derecho a la educación y reconocen la libertad de enseñanza."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 27.1 reconoce el derecho a la educación a todos y la libertad de enseñanza. No restringe la titularidad a los españoles.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 17.4",
+      "q": "¿Cuál de las siguientes afirmaciones diferencia correctamente las dos previsiones contenidas en el artículo 17.4 CE?",
+      "opciones": [
+        "El habeas corpus determina el plazo máximo de la detención preventiva y la ley regula la puesta en libertad del preso provisional.",
+        "El habeas corpus busca la inmediata puesta a disposición judicial de la persona detenida ilegalmente; la ley determina el plazo máximo de duración de la prisión provisional.",
+        "El habeas corpus implica la inmediata puesta en libertad del detenido; la Constitución fija el plazo máximo de prisión provisional en 72 horas.",
+        "El habeas corpus permite determinar la duración de la detención preventiva; una ley orgánica fija necesariamente el plazo máximo de la prisión provisional."
+      ],
+      "correcta": 1,
+      "explicacion": "El art. 17.4 prevé la inmediata puesta a disposición judicial de toda persona detenida ilegalmente mediante habeas corpus y remite a la ley la duración máxima de prisión provisional. No fija esta última en 72 horas ni garantiza por sí solo la puesta en libertad.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 28.2",
+      "q": "En relación con el derecho reconocido en el artículo 28.2 CE, ¿cuál es la formulación constitucionalmente correcta?",
+      "opciones": [
+        "Se reconoce el derecho a la huelga de los trabajadores para la defensa de sus intereses y la ley establecerá las garantías precisas para asegurar el mantenimiento de los servicios esenciales de la comunidad.",
+        "Se reconoce el derecho a la huelga de trabajadores y empresarios y la ley garantizará el funcionamiento de los servicios esenciales de la comunidad.",
+        "Se reconoce el derecho a la huelga de los trabajadores para la defensa de sus intereses económicos y la ley podrá establecer las garantías de mantenimiento de los servicios públicos.",
+        "Se reconoce el derecho a la huelga de los trabajadores y la ley establecerá las garantías necesarias para asegurar el mantenimiento de todos los servicios públicos."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 28.2 reconoce el derecho de huelga de los trabajadores para defender sus intereses. La ley establecerá garantías precisas para el mantenimiento de los servicios esenciales de la comunidad, no de todos los servicios públicos.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 9.3",
+      "q": "¿Cuál de las siguientes formulaciones NO reproduce una garantía expresamente enumerada en el artículo 9.3 CE?",
+      "opciones": [
+        "La irretroactividad de las disposiciones sancionadoras no favorables o restrictivas de derechos individuales.",
+        "La interdicción de la arbitrariedad de los poderes públicos.",
+        "La jerarquía normativa y la publicidad de las normas.",
+        "La responsabilidad y la interdicción de la discrecionalidad de los poderes públicos."
+      ],
+      "correcta": 3,
+      "explicacion": "El art. 9.3 garantiza la responsabilidad y la interdicción de la arbitrariedad, no de la discrecionalidad. Una actuación discrecional no es necesariamente arbitraria.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 22.2",
+      "q": "Según el artículo 22.2 CE, ¿cuándo son ilegales las asociaciones?",
+      "opciones": [
+        "Cuando persigan fines prohibidos por la ley y utilicen medios tipificados como delito.",
+        "Cuando persigan fines ilícitos o utilicen medios constitutivos de infracción administrativa.",
+        "Cuando persigan fines o utilicen medios tipificados como delito.",
+        "Cuando persigan fines tipificados como delito y utilicen necesariamente medios también tipificados como delito."
+      ],
+      "correcta": 2,
+      "explicacion": "El art. 22.2 declara ilegales las asociaciones que persigan fines o utilicen medios tipificados como delito. La conjunción o indica que no se exige la concurrencia de ambos supuestos.",
+      "tema": "I-1"
+    },
+    {
+      "ref": "Constitución Española, art. 19",
+      "q": "Respecto a los derechos recogidos en el artículo 19 CE, señale la afirmación correcta.",
+      "opciones": [
+        "Los españoles tienen derecho a entrar y salir libremente de España en los términos que establezca la ley, sin que este derecho pueda limitarse por motivos políticos o ideológicos.",
+        "Todos los ciudadanos tienen derecho a entrar y salir libremente de España, sin que dicho derecho pueda limitarse por motivos políticos o económicos.",
+        "Los españoles tienen derecho a entrar y salir libremente de España en los términos que establezca la ley orgánica, sin limitaciones por motivos ideológicos.",
+        "Los españoles tienen derecho a entrar y salir libremente de España, salvo limitaciones establecidas por ley por motivos políticos o ideológicos."
+      ],
+      "correcta": 0,
+      "explicacion": "El art. 19 reconoce a los españoles la libertad de entrada y salida de España en los términos de la ley y prohíbe limitar este derecho por motivos políticos o ideológicos.",
+      "tema": "I-1"
+    }
+  ],
+  "fuente": "ChatGPT"
+}
