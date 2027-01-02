@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<script src="puerta.js?v=20270112"></script>
+<script src="puerta.js?v=20270113"></script>
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi Academia</title>
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20270112">
+<link rel="stylesheet" href="style.css?v=20270113">
 </head>
 <body data-pagina="inicio">
 <div class="wrap">
@@ -64,8 +64,8 @@
     <div id="ultimos"></div>
   </section>
 </div>
-<script src="app.js?v=20270112"></script>
-<script src="vistas.js?v=20270112"></script>
+<script src="app.js?v=20270113"></script>
+<script src="vistas.js?v=20270113"></script>
 <script>
 let selTema = null, primera = true;
 
@@ -87,7 +87,7 @@ function temaFlojoAhora() {
 let catListo = false;                                              // el catálogo de tests llega después de la primera pintada
 function renderSesion() {                                        // un orden sencillo para hoy, sin objetivos ni contadores de cumplimiento
   const box = $('sesion'); box.replaceChildren();
-  const nTj = getTarjetas().filter(tarjetaToca).length, nTn = getTarjetas().filter(k => !k.s).length, nMe = nTj - nTn + memoPend(), nErr = Object.keys(getErr()).length, total = totalPreguntas(), flojo = temaFlojoAhora();
+  const tjs = getTarjetas().filter(k => !tjFuera(k.id)), nTj = tjs.filter(tarjetaToca).length, nTn = tjs.filter(k => !k.s).length, nMe = nTj - nTn + memoPend(), nErr = Object.keys(getErr()).length, total = totalPreguntas(), flojo = temaFlojoAhora();
   box.append(el('h2', 'sesion-t', 'Sesión de hoy'), el('p', 'sesion-s', 'Un orden sencillo para empezar. Haz lo que te dé tiempo.'));
   const pasos = [];
   if (nMe) pasos.push(['Memoriza', plural(nMe, 'repaso pendiente', 'repasos pendientes') + ' de artículos y tarjetas.', 'memorizar.html', 'Empezar', 'p-tj']);
@@ -167,7 +167,7 @@ function pintaObjetivo(ob) {                                       // progreso d
 }
 function renderRepasar() {
   const box = $('repasar'); box.replaceChildren();
-  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDudasSolo()).length, nBl = Object.keys(getBlancos()).length, nTj = getTarjetas().filter(k => k.s && tarjetaToca(k)).length + memoPend();
+  const nErr = Object.keys(getErr()).length, nDud = Object.keys(getDudasSolo()).length, nBl = Object.keys(getBlancos()).length, nTj = getTarjetas().filter(k => !tjFuera(k.id) && k.s && tarjetaToca(k)).length + memoPend();
   const tarjeta = (cls, n, titulo, vacio, lleno, href) => {
     const a = el('a', 'accion ' + cls + (n ? '' : ' off')); a.href = href;
     a.append(el('span', 'accion-n', String(n)), el('h3', '', titulo), el('p', '', n ? lleno : vacio)); return a;
@@ -320,6 +320,6 @@ window.addEventListener('online', () => { if (getToken()) sincronizar(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && getToken() && items.length) sincronizar(); });
 init();
 </script>
-<script src="temporizador.js?v=20270112"></script>
+<script src="temporizador.js?v=20270113"></script>
 </body>
 </html>

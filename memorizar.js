@@ -275,7 +275,9 @@ function itemTj(k) {
   bE.type = 'button'; bB.type = 'button';
   bE.addEventListener('click', () => abreTj(k));
   confirma(bB, '¿Seguro? Pulsa otra vez', () => { tira('tj', k.id); quitaEst(k.id); refresca(); });
-  ac.append(bE, bD, bB); w.append(carta(k), m, ac); return w;
+  ac.append(bE, bD, bB);
+  if (tjFuera(k.id)) { m.append(el('span', 'fc-st fc-st-nueva', 'Quitada de tus repasos')); ac.prepend(boton('mini azul', 'Volver a repasarla', () => { guardaMemo('e:' + k.id, { x: 0 }); refresca(); })); }
+  w.append(carta(k), m, ac); return w;
 }
 
 /* ---------- rutas y formularios ----------
@@ -403,7 +405,7 @@ function arbol() {
   });
   const mejor = (cs, tema, min) => { const n = new Map(); cs.forEach(c => (porArt[c] || []).forEach(a => { if (tema === 'x' || a.tema === tema) n.set(a, (n.get(a) || 0) + 1); })); let m = null; n.forEach((v, a) => { if (!m || v > n.get(m)) m = a; }); return m && n.get(m) >= (min || 1) ? m : null; };
   const auto = (id, ti, tema, et) => { let a = por.get(id); if (!a) { a = { id: id, o: null, ti: ti, sub: '', tema: tema, et: et || '', l: [] }; por.set(id, a); aps.push(a); } return a; };
-  const mete = (a, k) => a.l.push({ tipo: 'tj', key: k.id, st: k, tema: a.tema, act: true, on: !(a.o && (a.o.no || []).includes('tj')), suelta: !a.o });
+  const mete = (a, k) => a.l.push({ tipo: 'tj', key: k.id, st: k, tema: a.tema, act: !tjFuera(k.id), on: !tjFuera(k.id) && !(a.o && (a.o.no || []).includes('tj')), suelta: !a.o });
   const grupos = {}, libres = [];
   getTarjetas().forEach(k => { const a = k.ap && por.get(k.ap); if (a) mete(a, k); else if (etPropia(k.et)) (grupos[T(k.tema) + '|' + k.et] = grupos[T(k.tema) + '|' + k.et] || []).push(k); else libres.push(k); });
   Object.keys(grupos).sort((a, b) => a.localeCompare(b, 'es')).forEach(g => {
@@ -659,7 +661,7 @@ const corta = s => (s.length > 85 ? s.slice(0, 85).replace(/\s+\S*$/, '') + '…
 const NIV = { nueva: ['Sin empezar', 'nueva'], practicada: ['Practicado', 'aprendiendo'], recordada: ['Recordado', 'dominada'] };
 function detalle(det, a, k, l) {
   if (k === 'tj') { const g = el('div', 'fc-grid'); let n = 0; const mas = boton('btn small ghost', '', () => pon()), pon = () => { l.slice(n, n + 12).forEach(x => g.append(itemTj(x.st))); n += 12; mas.textContent = 'Ver más (' + (l.length - n) + ')'; mas.classList.toggle('hide', n >= l.length); }; det.append(g, mas); pon(); return; }
-  if (k === 'tabla') { l.forEach(x => { const f = el('div', 'me-fila'), nv = NIV[nivel(x.st)]; f.append(el('b', '', x.e.ti), el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); f.append(boton('mini', 'Editar', () => abreTabla(x.e))); det.append(f); }); return; }
+  if (k === 'tabla') { l.forEach(x => { const f = el('div', 'me-fila'), nv = NIV[nivel(x.st)]; const q = el('label', 'mp-ej'), i = el('input'); i.type = 'checkbox'; i.checked = x.act; i.addEventListener('change', () => { guardaMemo('e:' + x.key, { x: i.checked ? 0 : 1 }); renderHoy(); }); q.append(i, el('b', '', x.e.ti)); f.append(q, el('span', 'fc-st fc-st-' + nv[1], nv[0]), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); f.append(boton('mini', 'Editar', () => abreTabla(x.e))); det.append(f); }); return; }
   const pr = l.filter(x => x.e.propio); l = l.filter(x => !x.e.propio);
   pr.forEach(x => { const f = el('div', 'me-fila'), q = el('label', 'mp-ej'), i = el('input'), nv = NIV[nivel(x.st)], tx = el('span', '', x.e.ti); i.type = 'checkbox'; i.checked = x.act; i.addEventListener('change', () => { guardaMemo('e:' + x.key, { x: i.checked ? 0 : 1 }); renderHoy(); }); tx.append(el('span', 'mp-tuyo', ' (tuyo)')); q.append(i, tx); f.append(q); if (x.st.s) f.append(el('span', 'fc-st fc-st-' + nv[1], nv[0])); f.append(boton('mini', 'Editar', () => abrePropio(x.e)), boton('mini', 'Practicar', () => empiezaSes([x], x.e.ti))); det.append(f); });
   if (l.length) det.append(el('p', 'fine', k === 'huecos' ? 'Lo marcado entra al practicar. Con «Elegir huecos» decides tú qué palabras se tapan.' : 'Lo marcado entra al practicar.'));
@@ -1054,7 +1056,7 @@ const SVG = {
   de: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' };
 /* modo estudio: una tarjeta grande; se gira, se marca ✕ (no la sabía) o ✓ (la sabía) y se pasa a la siguiente */
 function estudiar(todas) {
-  const base = filtraTj(getTarjetas()), lista = todas ? base : tjHoy(base);
+  const base = filtraTj(getTarjetas()).filter(k => !tjFuera(k.id)), lista = todas ? base : tjHoy(base);
   if (!lista.length) {
     est = null; const m = $('t-rep'); m.classList.remove('hide'); $('panel-tarjetas').classList.add('en-estudio'); m.replaceChildren(el('p', 'fc-msg', 'No hay tarjetas pendientes hoy. Vuelve mañana o estudia todas a la vez.'));
     const ac = el('div', 'fc-fin-ac'), b = el('button', 'btn small', 'Estudiar todas'), c = el('button', 'btn small ghost', 'Cerrar'); b.type = 'button'; c.type = 'button';
@@ -1115,7 +1117,7 @@ function pintaFin(m) {
   b3.focus({ preventScroll: true });
 }
 $('t-repasar').addEventListener('click', () => estudiar(false));
-$('t-dif').addEventListener('click', () => { const l = filtraTj(getTarjetas()).filter(esDificil); if (!l.length) return; cierraTj(); cierraLote(); empieza(l.map(k => k.id)); });
+$('t-dif').addEventListener('click', () => { const l = filtraTj(getTarjetas()).filter(k => esDificil(k) && !tjFuera(k.id)); if (!l.length) return; cierraTj(); cierraLote(); empieza(l.map(k => k.id)); });
 $('t-todas').addEventListener('click', () => estudiar(true));
 $('t-azar').checked = !!getPrefs().tjAzar; $('t-inv').checked = !!getPrefs().tjInv;
 $('t-azar').addEventListener('change', () => setPref('tjAzar', $('t-azar').checked));
@@ -1253,6 +1255,18 @@ function puntua(v) {
   ses.h[i] = h;
   ses.i++; pintaSes();
 }
+function quitaEj(x) {                                               // «No me interesa»: fuera de los repasos, sin borrar nada
+  const S = ses, k = x.key, antes = stEj(memoRaw(), k).x, i0 = S.i, res = S.res[k], quitados = [];
+  guardaMemo('e:' + k, { x: 1 });
+  for (let j = S.cola.length - 1; j >= 0; j--) if (S.cola[j].key === k) { quitados.unshift({ j: j, q: S.cola[j], h: S.h[j] }); S.cola.splice(j, 1); S.h.splice(j, 1); }
+  S.i -= quitados.filter(q => q.j < i0).length; delete S.res[k]; pintaSes();
+  let hecho = false;
+  avisa('Quitado de tus repasos.', () => {
+    if (hecho) return; hecho = true; guardaMemo('e:' + k, { x: antes === undefined ? null : antes }); $('me-aviso').classList.add('hide');
+    if (ses !== S) { if (!ses) refresca(); return; }
+    quitados.forEach(q => { S.cola.splice(q.j, 0, q.q); S.h.splice(q.j, 0, q.h); }); if (res) S.res[k] = res; S.i = i0; pintaSes();
+  });
+}
 function pintaSes() {
   const m = $('me-ses'); m.replaceChildren(); if (!ses) return; if (ses.i >= ses.cola.length) return finSes(m);
   const x = ses.cola[ses.i], st = estadoDe(x); if (x) document.body.classList.toggle('me-ancho', x.tipo === 'tabla' || x.tipo === 'hoja'); if (!st) { ses.cola.splice(ses.i, 1); ses.h.splice(ses.i, 1); return pintaSes(); }
@@ -1260,7 +1274,7 @@ function pintaSes() {
   const ant = boton('mini', '‹ Anterior', () => { ses.i--; pintaSes(); }), ya = ses.h[ses.i]; ant.disabled = !ses.i;
   top.append(boton('btn small ghost', 'Salir', cierraSes), el('span', 'fc-pos', (ses.i + 1) + ' / ' + ses.cola.length), el('span', 'fc-tema', ses.nom), ant, boton('mini', ya ? 'Siguiente ›' : 'Saltar ›', () => { ses.i++; pintaSes(); }));
   const c = el('section', 'me-ej'), pie = el('div', 'me-pie'); c.tabIndex = -1; m.append(top, barra); if (ya) m.append(el('p', 'mp-ya-r', 'Ya contestaste «' + NOTAS.find(n => n[0] === ya.v)[1] + '». Si contestas otra vez, cuenta la nueva.')); const pis = cajaPistas(x); m.append(c, pis, pie);
-  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); if (pis.bombilla && !ses.h[ses.i]) { c.classList.add('con-bombilla'); c.append(pis.bombilla); } if (ses.h[ses.i]) activaLey(); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
+  ({ tj: sesTj, lista: sesLista, huecos: sesHuecos, tabla: sesTabla, hoja: sesHoja })[x.tipo](c, pie, x, st); if (pis.bombilla && !ses.h[ses.i]) { c.classList.add('con-bombilla'); c.append(pis.bombilla); } if (ses.h[ses.i]) activaLey(); const fu = el('div', 'me-quita'), bf = boton('mini', 'No me interesa', () => {}); confirma(bf, '¿Quitarlo de tus repasos? Pulsa otra vez', () => quitaEj(x)); fu.append(bf); m.append(fu); c.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
 function cabEj(x, txt) {                                            // norma y artículo, con acceso al texto completo
   if (x.e.propio) { const h = el('div', 'me-cab'); h.append(el('span', '', x.e.tema && _temario.byId[x.e.tema] ? temaLabel(x.e.tema) : 'Material tuyo'), el('span', 'me-tipo', txt)); return h; }

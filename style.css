@@ -2085,3 +2085,4 @@ details.bib-tema>.bs-caja{margin:.2rem .8rem .6rem}
 .bs-ops li.ok{color:var(--ok);font-weight:700}
 .bs-mas{margin-top:.6rem}
 mark.bs-m{background:#FFE27A;color:#1A1400;border-radius:3px;padding:0 .1em}
+.me-quita{display:flex;justify-content:flex-end;margin:1.2rem 0 0}

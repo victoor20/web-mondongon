@@ -642,6 +642,7 @@ function delApunte(id) {
   if (raw[id] && !raw[id].del) { raw[id] = { del: true, t: nowT() }; jset(localStorage, LS.apuntes, raw); scheduleSync(); }
 }
 function setItin(k, parche) { const raw = itinRaw(), ant = raw[k] || {}; raw[k] = { d: ant.d || 0, f: ant.f || '', ...parche, t: nowT() }; jset(localStorage, LS.itin, raw); scheduleSync(); }
+const tjFuera = id => { const v = memoRaw()['e:' + id]; return !!v && !v.del && v.x === 1; };   // tarjeta quitada con «No me interesa»
 const getTarjetas = () => Object.entries(vivos(tarjetasRaw())).map(([id, v]) => ({ ...v, id: id })).sort((a, b) => (a.t || 0) - (b.t || 0));
 const CAJAS = [0, 1, 3, 7, 14, 30];                                  // días hasta el siguiente repaso según la caja (0 = vuelve hoy)
 const tarjetaToca = k => !k.s || k.s <= hoyISO();
